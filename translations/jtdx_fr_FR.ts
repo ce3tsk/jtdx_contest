@@ -1018,6 +1018,16 @@ Format:
         <source>TQSL gave no answer within %1 seconds and was stopped.</source>
         <translation>TQSL n'a pas répondu dans les %1 secondes et a été arrêté.</translation>
     </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Vert : TQSL a répondu et a l'emplacement de la station choisi. Orange : TQSL a répondu, mais n'a pas l'emplacement de la station choisi pour signer. Rouge : TQSL n'a pas pu être démarré, ou n'a pas répondu. Gris : pas encore testé avec le programme affiché, ou un test est en cours.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
+        <translation>TQSL n'a aucun emplacement de la station nommé « %1 » : choisissez-en un qu'il a, ou ajoutez-le dans TQSL (Emplacement de la Station, Ajouter l'emplacement de la station), puis rouvrez les paramètres.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>

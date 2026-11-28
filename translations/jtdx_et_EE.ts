@@ -1018,6 +1018,16 @@ Vorming:
         <source>TQSL gave no answer within %1 seconds and was stopped.</source>
         <translation>TQSL ei vastanud %1 sekundi jooksul ja peatati.</translation>
     </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Roheline: TQSL vastas ja tal on valitud jaama asukoht. Oranž: TQSL vastas, kuid tal pole valitud jaama asukohta, millega allkirjastada. Punane: TQSL-i ei õnnestunud käivitada või see ei vastanud. Hall: näidatud programmiga pole veel testitud või test käib.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
+        <translation>TQSL-il pole jaama asukohta nimega „%1“: valige mõni, mis tal on, või lisage see TQSL-is (Station Location, Add Station Location), seejärel avage seaded uuesti.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>

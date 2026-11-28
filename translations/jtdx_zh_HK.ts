@@ -1018,6 +1018,16 @@ Format:
         <source>TQSL gave no answer within %1 seconds and was stopped.</source>
         <translation>TQSL 在 %1 秒內沒有回應，已被停止。</translation>
     </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>綠色：TQSL 已回覆，並且有所選的電台位置。橙色：TQSL 已回覆，但沒有用於簽署的所選電台位置。紅色：無法啟動 TQSL，或它沒有回覆。灰色：尚未用顯示的程式測試，或正在測試。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
+        <translation>TQSL 沒有名為「%1」的電台位置：請選擇它已有的一個，或在 TQSL 中加入（電台位置，增加電台位置），然後重新開啟設定。</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>

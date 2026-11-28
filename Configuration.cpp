@@ -771,6 +771,13 @@ private:
   Q_SLOT void tqsl_choose (QString const& path);   // a slot: a test chooses by name (Browse's file window)
   Q_SLOT void on_tqsl_test_push_button_clicked (bool);
   void tqsl_tested (bool started, QByteArray const& output);
+  /* CE3TSK 2026-11-28 (TODO.md 3.-305): the Test button coloured by the last Test of the program shown (statuslamp.h) - green
+     TQSL answered and has a Station Location, orange it answered but has none, red it could not be started or gave no answer,
+     grey none yet, one running or another program since; its tooltip what the colours mean and that Test's words */
+  void show_tqsl_test ();
+  QString tqsl_test_text () const;   // the last Test's words, and what is missing when TQSL has no Station Location
+  // (3.-305, the review) what TQSL lacks to sign with the Station Location chosen - none at all, or not that one; "": nothing
+  QString tqsl_station_missing () const;
   Q_SLOT void on_callNotif_check_box_clicked(bool checked);
   Q_SLOT void on_otherMessagesMarker_check_box_clicked(bool checked);
   Q_SLOT void on_RR73_marker_check_box_clicked(bool checked);
@@ -908,6 +915,11 @@ private:
   bool tqsl_test_killed_ {false};    // (3.-304) the limit stopped it
   QString tqsl_program_;             // (3.-304) the program the rows show - found when they are refreshed, not at each line
   QString lotw_refused_by_ {"TQSL"}; // (3.-304) who refused: TQSL, or LoTW (2) - the kept QSOs' notes name it
+  QString tqsl_tested_;              // (3.-305) the program the last Test ran - "": none, one running, or the program changed since
+  bool tqsl_test_answered_ {false};  // (3.-305) it answered with its version
+  QString tqsl_test_said_;           // (3.-305) its words, as its box said them
+  QString tqsl_test_tip_;            // (3.-305) the Test button's own tooltip, the form's
+  QStringList tqsl_locations_;       // (3.-305, the review) TQSL's own Station Locations, as the rows read them
   qrz_xml::Lookup qrz_xml_;          // CE3TSK 2026-11-24 (TODO.md 3.-283, stage 3)
   qrz_xml::Login qrz_xml_login_;
   FileDownload clublog_users_download_;   // (stage 4) Club Log's users file: the ZIP as an answer (reply_only)
@@ -2703,6 +2715,7 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
   eqsl_upload_tip_ = ui_->eqsl_check_box->toolTip ();   // (3.-284) eQSL's line follows its box as the others' do
   // CE3TSK 2026-11-25 (TODO.md 3.-303): LoTW's through TQSL - its own handlers, the others' words where they fit
   lotw_upload_tip_ = ui_->lotw_upload_check_box->toolTip ();
+  tqsl_test_tip_ = ui_->tqsl_test_push_button->toolTip ();   // (3.-305) the colours' meaning and the last Test's words after it
   connect (&lotw_upload_, &qso_upload::Uploader::done, this, [this] (qso_upload::Result const& r, QString const& call, int) {
       lotw_upload_done (r, call);
     });
@@ -2718,7 +2731,7 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
     });
   connect (ui_->lotw_upload_check_box, &QCheckBox::toggled, this, &Configuration::impl::update_lotw_upload_label);
   connect (ui_->tqsl_station_combo_box, static_cast<void (QComboBox::*) (int)> (&QComboBox::currentIndexChanged), this,
-           [this] {update_lotw_upload_label ();});
+           [this] {update_lotw_upload_label (); show_tqsl_test ();});   // (3.-305, the review) Test's colour too
   tqsl_test_timer_.setSingleShot (true);   // (3.-304) one limit, restarted at each Test
   connect (&tqsl_test_timer_, &QTimer::timeout, this, [this] {
       if (QProcess::NotRunning != tqsl_test_.state ()) {tqsl_test_killed_ = true; tqsl_test_.kill ();}
@@ -6403,13 +6416,15 @@ void Configuration::impl::refresh_tqsl_rows (bool opening)
   tqsl_program_ = tqsl::program (tqsl_pending_);   // (3.-304) found here, read by the line and the buttons
   auto const& program = tqsl_program_;
   ui_->tqsl_path_edit->setText (QDir::toNativeSeparators (program));
-  ui_->tqsl_test_push_button->setEnabled (!program.isEmpty ());
+  ui_->tqsl_test_push_button->setEnabled (!program.isEmpty () && QProcess::NotRunning == tqsl_test_.state ());   // (3.-305, the review) not while one runs
   {
     // the Station Locations TQSL has; the saved one kept even when TQSL no longer has it (TQSL then says so); else the
     // one whose call is My Call, else the first
     QSignalBlocker block {ui_->tqsl_station_combo_box};
     auto const keep = opening ? tqsl_station_ : ui_->tqsl_station_combo_box->currentText ();
     auto const locations = tqsl::station_locations (tqsl::station_file ());
+    tqsl_locations_.clear ();
+    for (auto const& l : locations) tqsl_locations_ << l.first;   // (3.-305, the review) what the chosen one is judged by
     ui_->tqsl_station_combo_box->clear ();
     for (auto const& l : locations) ui_->tqsl_station_combo_box->addItem (l.first);
     int pick {keep.isEmpty () ? -1 : ui_->tqsl_station_combo_box->findText (keep)};
@@ -6434,6 +6449,8 @@ void Configuration::impl::refresh_tqsl_rows (bool opening)
         send_box->setChecked (lotw_upload_on_);   // (3.-304) greyed: the saved choice shown, the line says what is missing
       }
   }
+  if (tqsl_tested_ != tqsl_program_) tqsl_tested_.clear ();   // (3.-305) TQSL gone, or another chosen: not tested
+  show_tqsl_test ();
   update_lotw_upload_label ();
 }
 
@@ -6454,6 +6471,11 @@ void Configuration::impl::update_lotw_upload_label ()
   else if (!ui_->tqsl_station_combo_box->count ())
     {
       text << tr ("TQSL has no Station Location: add one in TQSL (Station Location, Add Station Location), then open Settings again.");
+      bad = on;
+    }
+  else if (!tqsl_station_missing ().isEmpty ())   // (3.-305, the review) the one chosen - a saved one kept in the list - not TQSL's
+    {
+      text << tqsl_station_missing ();
       bad = on;
     }
   if (on && !lotw_upload_text_.isEmpty ()) {text << lotw_upload_text_; bad = bad || !lotw_upload_good_;}
@@ -6542,6 +6564,8 @@ void Configuration::impl::on_tqsl_test_push_button_clicked (bool)
   auto const& program = tqsl_program_;
   if (program.isEmpty () || QProcess::NotRunning != tqsl_test_.state ()) return;
   ui_->tqsl_test_push_button->setEnabled (false);
+  tqsl_tested_.clear ();   // (3.-305) grey while it runs - the last result no longer stands
+  show_tqsl_test ();
   tqsl_test_.setProgram (program);
   tqsl_test_.setArguments ({"-q", "-v"});
   tqsl_test_.setProcessChannelMode (QProcess::MergedChannels);
@@ -6555,12 +6579,53 @@ void Configuration::impl::tqsl_tested (bool started, QByteArray const& output)
   tqsl_test_timer_.stop ();
   ui_->tqsl_test_push_button->setEnabled (!tqsl_program_.isEmpty ());
   auto const answer = started ? tqsl::version (output) : QString::fromUtf8 (output);
+  tqsl_tested_ = tqsl_test_.program ();   // (3.-305) the program it ran - Browse may have chosen another meanwhile
+  tqsl_test_answered_ = false;
   if (tqsl_test_killed_)   // (3.-304, the review) stopped by its limit: it started, and said nothing in time
-    JTDXMessageBox::warning_message (this, "TQSL", tr ("TQSL gave no answer within %1 seconds and was stopped.").arg (tqsl::test_timeout_ms () / 1000));
+    tqsl_test_said_ = tr ("TQSL gave no answer within %1 seconds and was stopped.").arg (tqsl::test_timeout_ms () / 1000);
   else if (started && !answer.isEmpty ())
-    JTDXMessageBox::information_message (this, "TQSL", tr ("TQSL answered: %1").arg (answer));
+    {
+      tqsl_test_answered_ = true;
+      tqsl_test_said_ = tr ("TQSL answered: %1").arg (answer);
+    }
   else
-    JTDXMessageBox::warning_message (this, "TQSL", tr ("TQSL could not be started: %1").arg (answer.isEmpty () ? tr ("no answer") : answer));
+    tqsl_test_said_ = tr ("TQSL could not be started: %1").arg (answer.isEmpty () ? tr ("no answer") : answer);
+  show_tqsl_test ();   // (3.-305) the colour first - behind the box; the box a warning unless all is well
+  if (tqsl_test_answered_ && tqsl_station_missing ().isEmpty ())
+    JTDXMessageBox::information_message (this, "TQSL", tqsl_test_text ());
+  else
+    JTDXMessageBox::warning_message (this, "TQSL", tqsl_test_text ());
+}
+
+// (3.-305) the operator: "green if everything is OK and red if there is an error, while orange could be reserved for warning
+// (in case something like that is needed). Grey is basically for the untested case." The warning: TQSL answered, but it has
+// not the Station Location chosen - none at all (the send box is greyed for it too), or (the review) not that one: a saved
+// one kept in the list after TQSL lost it
+void Configuration::impl::show_tqsl_test ()
+{
+  bool const tested {!tqsl_program_.isEmpty () && tqsl_tested_ == tqsl_program_};
+  auto const state = !tested ? status_lamp::Idle
+                     : !tqsl_test_answered_ ? status_lamp::Bad
+                     : tqsl_station_missing ().isEmpty () ? status_lamp::Good : status_lamp::Warn;
+  auto tip = tr ("Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.");
+  if (tested) tip += "\n\n" + tqsl_test_text ();
+  status_lamp::paint (ui_->tqsl_test_push_button, state, tqsl_test_tip_ + "\n\n" + wrap_tooltip (tip));
+}
+
+QString Configuration::impl::tqsl_test_text () const
+{
+  auto const missing = tqsl_station_missing ();
+  if (!tqsl_test_answered_ || missing.isEmpty ()) return tqsl_test_said_;
+  return tqsl_test_said_ + "\n\n" + missing;
+}
+
+QString Configuration::impl::tqsl_station_missing () const
+{
+  auto const chosen = ui_->tqsl_station_combo_box->currentText ();
+  if (!chosen.isEmpty () && tqsl_locations_.contains (chosen)) return {};
+  if (tqsl_locations_.isEmpty ())
+    return tr ("TQSL has no Station Location: add one in TQSL (Station Location, Add Station Location), then open Settings again.");
+  return tr ("TQSL has no Station Location named \"%1\": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.").arg (chosen);
 }
 
 /* CE3TSK 2026-11-22 (TODO.md 3.-280): QRZ.com's LoTW confirmations (qrzlogbook.h), added to Club Log's. The button downloads

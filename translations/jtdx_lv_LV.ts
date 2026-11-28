@@ -1018,6 +1018,16 @@ Formāts:
         <source>TQSL gave no answer within %1 seconds and was stopped.</source>
         <translation>TQSL neatbildēja %1 sekunžu laikā un tika apturēts.</translation>
     </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Zaļš: TQSL atbildēja, un tam ir izvēlētā stacijas atrašanās vieta. Oranžs: TQSL atbildēja, bet tam nav izvēlētās stacijas atrašanās vietas, ar ko parakstīt. Sarkans: TQSL nevarēja palaist, vai tas neatbildēja. Pelēks: ar parādīto programmu vēl nav pārbaudīts, vai notiek pārbaude.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
+        <translation>TQSL nav stacijas atrašanās vietas ar nosaukumu “%1”: izvēlieties kādu, kas tam ir, vai pievienojiet to TQSL (Station Location, Add Station Location), pēc tam vēlreiz atveriet iestatījumus.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>

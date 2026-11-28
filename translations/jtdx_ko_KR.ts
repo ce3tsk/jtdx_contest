@@ -1018,6 +1018,16 @@ Format:
         <source>TQSL gave no answer within %1 seconds and was stopped.</source>
         <translation>TQSL이 %1초 안에 응답하지 않아 중지했습니다.</translation>
     </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>초록: TQSL이 응답했고 선택한 국 위치가 있음. 주황: TQSL이 응답했지만 서명에 쓸 선택한 국 위치가 없음. 빨강: TQSL을 시작할 수 없었거나 응답이 없었음. 회색: 표시된 프로그램으로 아직 테스트하지 않았거나 테스트 중임.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
+        <translation>TQSL에 '%1'(이)라는 국 위치가 없습니다: TQSL에 있는 것을 고르거나, TQSL에서 추가한 뒤(Station Location, Add Station Location) 설정을 다시 여십시오.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
