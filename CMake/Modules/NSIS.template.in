@@ -574,6 +574,14 @@ FunctionEnd
 @CPACK_NSIS_INSTALLER_ICON_CODE@
 @CPACK_NSIS_INSTALLER_MUI_COMPONENTS_DESC@
 @CPACK_NSIS_INSTALLER_MUI_FINISHPAGE_RUN_CODE@
+; CE3TSK 2026-11-28 (TODO.md 3.-306, OA4DOS's report): "Run JTDX_contest" on the finish page. Exec'd from here the program ran
+; as this installer runs - as Administrator - and so did every TQSL it started (TQSL refuses that, and asks each time). Handed
+; to the desktop's Explorer instead, it runs as the user logged in. (CMakeCPackOptions.cmake.in no longer sets cpack's own.)
+  !define MUI_FINISHPAGE_RUN
+  !define MUI_FINISHPAGE_RUN_FUNCTION RunAsTheUser
+Function RunAsTheUser
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\bin\jtdx.exe"'
+FunctionEnd
 
 ;--------------------------------
 ;Pages

@@ -83,7 +83,9 @@ if (CPACK_GENERATOR MATCHES "NSIS")
   set (CPACK_NSIS_HELP_LINK "@PROJECT_HOMEPAGE@")   # CE3TSK: was the SourceForge manual
   set (CPACK_NSIS_URL_INFO_ABOUT "@PROJECT_HOMEPAGE@")
   set (CPACK_NSIS_CONTACT "${CPACK_PACKAGE_CONTACT}")
-  set (CPACK_NSIS_MUI_FINISHPAGE_RUN "jtdx.exe")
+  # CE3TSK 2026-11-28 (TODO.md 3.-306, OA4DOS's report): CPACK_NSIS_MUI_FINISHPAGE_RUN no longer set - cpack's own code Execs
+  # the program from the installer, which runs as Administrator, so the program did too, and every TQSL it started (TQSL
+  # refuses that, and asks each time). The finish page's Run box is NSIS.template.in's own: through the desktop's Explorer.
   set (CPACK_NSIS_MODIFY_PATH ON)
 
   # Setup the installer and uninstall VersionInfo resource

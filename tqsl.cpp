@@ -8,6 +8,20 @@
 #include <QStandardPaths>
 #include <QXmlStreamReader>
 
+#if defined (Q_OS_WIN)   // (3.-306) elevated (): the process's token - as NonInheritingProcess.cpp includes it
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifdef _WIN32_WINNT
+#undef _WIN32_WINNT
+#endif
+#define _WIN32_WINNT 0x0601
+#include <windows.h>
+#endif
+
 namespace tqsl
 {
   QStringList candidates ()
@@ -56,6 +70,25 @@ namespace tqsl
     bool ok {false};
     int const ms {qEnvironmentVariableIntValue ("JTDX_TQSL_TEST_MS", &ok)};
     return ok && ms > 0 ? ms : 30 * 1000;
+  }
+
+  bool elevated ()
+  {
+    if (qEnvironmentVariableIsSet (elevated_env)) return "1" == qEnvironmentVariable (elevated_env);
+#if defined (Q_OS_WIN)
+    // TQSL's own test: the token elevated, and a full one (UAC's split token raised) - UAC off gives a default one: no question
+    HANDLE token {nullptr};
+    if (!::OpenProcessToken (::GetCurrentProcess (), TOKEN_QUERY, &token)) return false;
+    TOKEN_ELEVATION elevation {};
+    TOKEN_ELEVATION_TYPE type {TokenElevationTypeDefault};
+    DWORD size {0};
+    bool const full {::GetTokenInformation (token, TokenElevation, &elevation, sizeof elevation, &size) && elevation.TokenIsElevated
+                     && ::GetTokenInformation (token, TokenElevationType, &type, sizeof type, &size) && TokenElevationTypeFull == type};
+    ::CloseHandle (token);
+    return full;
+#else
+    return false;
+#endif
   }
 
   QString program_in (QString const& chosen)

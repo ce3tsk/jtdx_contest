@@ -1020,8 +1020,23 @@ Formato:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>Verde: TQSL ha risposto e ha l'ubicazione della stazione scelta. Arancione: TQSL ha risposto, ma non ha l'ubicazione della stazione scelta con cui firmare. Rosso: non è stato possibile avviare TQSL, o non ha risposto. Grigio: non ancora provato con il programma mostrato, o una prova è in corso.</translation>
+        <source>TQSL ended without an answer (it crashed).</source>
+        <translation>TQSL è terminato senza rispondere (si è chiuso in modo anomalo).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL ended without an answer (exit code %1).</source>
+        <translation>TQSL è terminato senza rispondere (codice di uscita %1).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Verde: TQSL ha risposto e ha l'ubicazione della stazione scelta. Arancione: TQSL ha risposto, ma non ha l'ubicazione della stazione scelta con cui firmare, o JTDX_contest è in esecuzione come amministratore. Rosso: non è stato possibile avviare TQSL, o non ha risposto. Grigio: non ancora provato con il programma mostrato, o una prova è in corso.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
+        <translation>JTDX_contest è in esecuzione come amministratore, e quindi anche ogni TQSL che avvia - TQSL non deve essere eseguito così e chiede se continuare. Chiudi JTDX_contest e riavvialo dal suo collegamento, non come amministratore.</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp"/>

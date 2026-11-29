@@ -770,7 +770,7 @@ private:
   Q_SLOT void on_tqsl_browse_push_button_clicked (bool);
   Q_SLOT void tqsl_choose (QString const& path);   // a slot: a test chooses by name (Browse's file window)
   Q_SLOT void on_tqsl_test_push_button_clicked (bool);
-  void tqsl_tested (bool started, QByteArray const& output);
+  void tqsl_tested (bool started, QByteArray const& output, int exit_code = 0, bool crashed = false);   // (3.-306) how it ended
   /* CE3TSK 2026-11-28 (TODO.md 3.-305): the Test button coloured by the last Test of the program shown (statuslamp.h) - green
      TQSL answered and has a Station Location, orange it answered but has none, red it could not be started or gave no answer,
      grey none yet, one running or another program since; its tooltip what the colours mean and that Test's words */
@@ -778,6 +778,8 @@ private:
   QString tqsl_test_text () const;   // the last Test's words, and what is missing when TQSL has no Station Location
   // (3.-305, the review) what TQSL lacks to sign with the Station Location chosen - none at all, or not that one; "": nothing
   QString tqsl_station_missing () const;
+  status_lamp::State tqsl_test_state () const;   // (3.-306) the Test's colour, one place: the button's and the box's kind
+  QString tqsl_elevated_text () const;           // (3.-306) this program as Administrator: what TQSL does then, what to do
   Q_SLOT void on_callNotif_check_box_clicked(bool checked);
   Q_SLOT void on_otherMessagesMarker_check_box_clicked(bool checked);
   Q_SLOT void on_RR73_marker_check_box_clicked(bool checked);
@@ -2737,7 +2739,9 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
       if (QProcess::NotRunning != tqsl_test_.state ()) {tqsl_test_killed_ = true; tqsl_test_.kill ();}
     });
   connect (&tqsl_test_, static_cast<void (QProcess::*) (int, QProcess::ExitStatus)> (&QProcess::finished), this,
-           [this] (int, QProcess::ExitStatus) {tqsl_tested (true, tqsl_test_.readAll ());});
+           [this] (int code, QProcess::ExitStatus status) {
+             tqsl_tested (true, tqsl_test_.readAll (), code, QProcess::CrashExit == status);   // (3.-306) how it ended, said
+           });
   connect (&tqsl_test_, &QProcess::errorOccurred, this, [this] (QProcess::ProcessError e) {
       if (QProcess::FailedToStart == e) tqsl_tested (false, tqsl_test_.errorString ().toUtf8 ());
     });
@@ -6482,6 +6486,7 @@ void Configuration::impl::update_lotw_upload_label ()
   else if (text.isEmpty ()) text << tr ("QSOs you log are sent as you log them.");
   if (lotw_upload_.waiting ()) text << tr ("QSOs waiting to be sent: %1.").arg (lotw_upload_.waiting ());
   if (lotw_upload_.unsaved ()) {text << tr ("%1: the QSOs waiting could not be written to their file - they are lost if the program is closed before they are sent.").arg (site); bad = true;}
+  if (!program.isEmpty () && tqsl::elevated ()) text << tqsl_elevated_text ();   // (3.-306) said; the lamp as it is - TQSL may be let go on
   ui_->lotw_upload_status_label->setText (text.join ('\n'));
   auto const state = bad ? status_lamp::Bad : on && lotw_upload_good_ && !lotw_upload_text_.isEmpty () ? status_lamp::Good : status_lamp::Idle;
   auto const why = wrap_tooltip (send_tip (site) + "\n\n" + text.join ('\n'));
@@ -6574,7 +6579,7 @@ void Configuration::impl::on_tqsl_test_push_button_clicked (bool)
   tqsl_test_timer_.start (tqsl::test_timeout_ms ());   // (3.-304, the review) this run's own limit
 }
 
-void Configuration::impl::tqsl_tested (bool started, QByteArray const& output)
+void Configuration::impl::tqsl_tested (bool started, QByteArray const& output, int exit_code, bool crashed)
 {
   tqsl_test_timer_.stop ();
   ui_->tqsl_test_push_button->setEnabled (!tqsl_program_.isEmpty ());
@@ -6588,10 +6593,13 @@ void Configuration::impl::tqsl_tested (bool started, QByteArray const& output)
       tqsl_test_answered_ = true;
       tqsl_test_said_ = tr ("TQSL answered: %1").arg (answer);
     }
+  else if (started)   // (3.-306) it ran, and ended saying nothing - not "could not be started": TQSL's own refusal before it
+                      // reads its options ends so (exit code 4 - as Administrator, tqsl_elevated_text ())
+    tqsl_test_said_ = crashed ? tr ("TQSL ended without an answer (it crashed).") : tr ("TQSL ended without an answer (exit code %1).").arg (exit_code);
   else
     tqsl_test_said_ = tr ("TQSL could not be started: %1").arg (answer.isEmpty () ? tr ("no answer") : answer);
   show_tqsl_test ();   // (3.-305) the colour first - behind the box; the box a warning unless all is well
-  if (tqsl_test_answered_ && tqsl_station_missing ().isEmpty ())
+  if (status_lamp::Good == tqsl_test_state ())   // (3.-306) as its colour says
     JTDXMessageBox::information_message (this, "TQSL", tqsl_test_text ());
   else
     JTDXMessageBox::warning_message (this, "TQSL", tqsl_test_text ());
@@ -6600,23 +6608,38 @@ void Configuration::impl::tqsl_tested (bool started, QByteArray const& output)
 // (3.-305) the operator: "green if everything is OK and red if there is an error, while orange could be reserved for warning
 // (in case something like that is needed). Grey is basically for the untested case." The warning: TQSL answered, but it has
 // not the Station Location chosen - none at all (the send box is greyed for it too), or (the review) not that one: a saved
-// one kept in the list after TQSL lost it
-void Configuration::impl::show_tqsl_test ()
+// one kept in the list after TQSL lost it; (3.-306) or this program runs as Administrator
+status_lamp::State Configuration::impl::tqsl_test_state () const
 {
   bool const tested {!tqsl_program_.isEmpty () && tqsl_tested_ == tqsl_program_};
-  auto const state = !tested ? status_lamp::Idle
-                     : !tqsl_test_answered_ ? status_lamp::Bad
-                     : tqsl_station_missing ().isEmpty () ? status_lamp::Good : status_lamp::Warn;
-  auto tip = tr ("Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.");
-  if (tested) tip += "\n\n" + tqsl_test_text ();
+  return !tested ? status_lamp::Idle
+    : !tqsl_test_answered_ ? status_lamp::Bad
+    : tqsl_station_missing ().isEmpty () && !tqsl::elevated () ? status_lamp::Good : status_lamp::Warn;
+}
+
+void Configuration::impl::show_tqsl_test ()
+{
+  auto const state = tqsl_test_state ();
+  auto tip = tr ("Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.");
+  if (status_lamp::Idle != state) tip += "\n\n" + tqsl_test_text ();   // tested
   status_lamp::paint (ui_->tqsl_test_push_button, state, tqsl_test_tip_ + "\n\n" + wrap_tooltip (tip));
 }
 
 QString Configuration::impl::tqsl_test_text () const
 {
+  auto text = tqsl_test_said_;
   auto const missing = tqsl_station_missing ();
-  if (!tqsl_test_answered_ || missing.isEmpty ()) return tqsl_test_said_;
-  return tqsl_test_said_ + "\n\n" + missing;
+  if (tqsl_test_answered_ && !missing.isEmpty ()) text += "\n\n" + missing;
+  if (tqsl::elevated ()) text += "\n\n" + tqsl_elevated_text ();   // (3.-306) whatever TQSL did: why it asked, or ended
+  return text;
+}
+
+/* (3.-306, OA4DOS's report: TQSL's "Administrator Error" over Settings) this program as Administrator - and so every program
+   it starts: TQSL must not run that way, and asks before it reads its options (-q or not) whether to go on - "Exit" ends it
+   with code 4 and no word, "this time" goes on, "always" goes on from then on (TQSL's own setting). tqsl.h, elevated () */
+QString Configuration::impl::tqsl_elevated_text () const
+{
+  return tr ("JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.");
 }
 
 QString Configuration::impl::tqsl_station_missing () const

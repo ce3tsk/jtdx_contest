@@ -17,6 +17,12 @@ namespace tqsl
   constexpr char const * program_env {"JTDX_TQSL"};   // tests: their stand-in; set and empty: TQSL switched off
   constexpr int timeout_ms {15 * 60 * 1000};          // a run - TQSL's own password window waiting included - then killed
   int test_timeout_ms ();   // the Test button's `tqsl -q -v`: 30 s - (3.-304) JTDX_TQSL_TEST_MS, the tests' own
+  /* (2026-11-28, TODO.md 3.-306, OA4DOS's report) this program runs as Administrator - Windows: elevated, its token a full
+     one (TQSL's own check, apps/tqsl.cpp's OnInit) - so every TQSL it starts does too, and TQSL then asks, before it reads
+     its options (-q, -x or not), whether to go on: "Exit" ends it with code 4 and no word. Elsewhere: never. elevated_env
+     (the tests' stand-in for the Windows check): "1" yes, anything else no */
+  constexpr char const * elevated_env {"JTDX_TQSL_ELEVATED"};
+  bool elevated ();
 
   // where TQSL is looked for on this system, in this order: GridTracker2's places, Program Files on Windows, the PATH
   QStringList candidates ();

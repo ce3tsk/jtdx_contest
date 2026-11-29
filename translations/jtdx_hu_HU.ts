@@ -1020,8 +1020,23 @@ Formátum:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>Zöld: a TQSL válaszolt, és megvan a kiválasztott állomáshely. Narancs: a TQSL válaszolt, de nincs meg a kiválasztott állomáshely, amellyel aláírhatna. Piros: a TQSL nem indítható el, vagy nem válaszolt. Szürke: a megjelenített programmal még nincs tesztelve, vagy egy teszt fut.</translation>
+        <source>TQSL ended without an answer (it crashed).</source>
+        <translation>A TQSL válasz nélkül kilépett (összeomlott).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL ended without an answer (exit code %1).</source>
+        <translation>A TQSL válasz nélkül kilépett (kilépési kód: %1).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Zöld: a TQSL válaszolt, és megvan a kiválasztott állomáshely. Narancs: a TQSL válaszolt, de nincs meg a kiválasztott állomáshely, amellyel aláírhatna, vagy a JTDX_contest rendszergazdaként fut. Piros: a TQSL nem indítható el, vagy nem válaszolt. Szürke: a megjelenített programmal még nincs tesztelve, vagy egy teszt fut.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
+        <translation>A JTDX_contest rendszergazdaként fut, így minden általa indított TQSL is - a TQSL nem futhat így, és megkérdezi, folytassa-e. Zárja be a JTDX_contest programot, és indítsa újra a parancsikonjáról, ne rendszergazdaként.</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp"/>

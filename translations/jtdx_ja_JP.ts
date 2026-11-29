@@ -1020,8 +1020,23 @@ Format:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>緑：TQSL が応答し、選択した局の所在地があります。オレンジ：TQSL は応答しましたが、署名に使う選択した局の所在地がありません。赤：TQSL を起動できなかったか、応答がありませんでした。灰色：表示中のプログラムではまだテストしていないか、テスト中です。</translation>
+        <source>TQSL ended without an answer (it crashed).</source>
+        <translation>TQSL は応答せずに終了しました（クラッシュしました）。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL ended without an answer (exit code %1).</source>
+        <translation>TQSL は応答せずに終了しました（終了コード %1）。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>緑：TQSL が応答し、選択した局の所在地があります。オレンジ：TQSL は応答しましたが、署名に使う選択した局の所在地がないか、JTDX_contest が管理者として実行されています。赤：TQSL を起動できなかったか、応答がありませんでした。灰色：表示中のプログラムではまだテストしていないか、テスト中です。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
+        <translation>JTDX_contest が管理者として実行されているため、起動する TQSL もすべて管理者として実行されます。TQSL はそのように実行してはならず、続行するかどうかを確認します。JTDX_contest を閉じ、管理者としてではなく、ショートカットから起動し直してください。</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp"/>

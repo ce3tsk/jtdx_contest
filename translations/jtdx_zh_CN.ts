@@ -1020,8 +1020,23 @@ Format:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>绿色：TQSL 已回复，并且有所选的台站位置。橙色：TQSL 已回复，但没有用于签名的所选台站位置。红色：无法启动 TQSL，或它没有回复。灰色：尚未用显示的程序测试，或正在测试。</translation>
+        <source>TQSL ended without an answer (it crashed).</source>
+        <translation>TQSL 未回复就结束了（已崩溃）。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL ended without an answer (exit code %1).</source>
+        <translation>TQSL 未回复就结束了（退出代码 %1）。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>绿色：TQSL 已回复，并且有所选的台站位置。橙色：TQSL 已回复，但没有用于签名的所选台站位置，或 JTDX_contest 正以管理员身份运行。红色：无法启动 TQSL，或它没有回复。灰色：尚未用显示的程序测试，或正在测试。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
+        <translation>JTDX_contest 正以管理员身份运行，因此它启动的每个 TQSL 也是如此——TQSL 不应这样运行，并会询问是否继续。请关闭 JTDX_contest，然后从其快捷方式重新启动，而不要以管理员身份运行。</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp"/>

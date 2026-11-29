@@ -1021,8 +1021,23 @@ Format:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>Зелёный: TQSL ответила, и у неё есть выбранное местоположение станции. Оранжевый: TQSL ответила, но у неё нет выбранного местоположения станции для подписи. Красный: TQSL не удалось запустить, или она не ответила. Серый: с показанной программой ещё не проверялось, или идёт проверка.</translation>
+        <source>TQSL ended without an answer (it crashed).</source>
+        <translation>TQSL завершилась без ответа (аварийно).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL ended without an answer (exit code %1).</source>
+        <translation>TQSL завершилась без ответа (код выхода %1).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Зелёный: TQSL ответила, и у неё есть выбранное местоположение станции. Оранжевый: TQSL ответила, но у неё нет выбранного местоположения станции для подписи, или JTDX_contest запущен от имени администратора. Красный: TQSL не удалось запустить, или она не ответила. Серый: с показанной программой ещё не проверялось, или идёт проверка.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
+        <translation>JTDX_contest запущен от имени администратора, а значит, и каждая TQSL, которую он запускает - TQSL нельзя так запускать, и она спрашивает, продолжать ли. Закройте JTDX_contest и запустите его снова с ярлыка, не от имени администратора.</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp"/>

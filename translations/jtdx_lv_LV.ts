@@ -1020,8 +1020,23 @@ Formāts:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>Zaļš: TQSL atbildēja, un tam ir izvēlētā stacijas atrašanās vieta. Oranžs: TQSL atbildēja, bet tam nav izvēlētās stacijas atrašanās vietas, ar ko parakstīt. Sarkans: TQSL nevarēja palaist, vai tas neatbildēja. Pelēks: ar parādīto programmu vēl nav pārbaudīts, vai notiek pārbaude.</translation>
+        <source>TQSL ended without an answer (it crashed).</source>
+        <translation>TQSL beidza darbu, neatbildējis (avarēja).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>TQSL ended without an answer (exit code %1).</source>
+        <translation>TQSL beidza darbu, neatbildējis (izejas kods %1).</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Zaļš: TQSL atbildēja, un tam ir izvēlētā stacijas atrašanās vieta. Oranžs: TQSL atbildēja, bet tam nav izvēlētās stacijas atrašanās vietas, ar ko parakstīt, vai JTDX_contest darbojas kā administrators. Sarkans: TQSL nevarēja palaist, vai tas neatbildēja. Pelēks: ar parādīto programmu vēl nav pārbaudīts, vai notiek pārbaude.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
+        <translation>JTDX_contest darbojas kā administrators, tāpēc arī katrs tā palaistais TQSL - TQSL nedrīkst tā darboties un jautā, vai turpināt. Aizveriet JTDX_contest un palaidiet to vēlreiz no tā saīsnes, nevis kā administrators.</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
