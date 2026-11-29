@@ -91,6 +91,31 @@ namespace tqsl
 #endif
   }
 
+  bool admin_allowed ()   // (3.-307) TQSL's own "Always allow running as Administrator." - tqsl.h
+  {
+    if (qEnvironmentVariableIsSet (admin_allowed_env)) return "1" == qEnvironmentVariable (admin_allowed_env);
+#if defined (Q_OS_WIN)
+    // read only - QSettings, not told so, would create the key when it is not there; wxConfig writes a bool as a DWORD
+    DWORD value {0};
+    DWORD size {sizeof value};
+    return ERROR_SUCCESS == ::RegGetValueW (HKEY_CURRENT_USER, L"Software\\tqslapp", L"DisableAdminCheck", RRF_RT_REG_DWORD, nullptr, &value, &size)
+      && 0 != value;
+#else
+    return false;
+#endif
+  }
+
+  bool asks_as_admin ()
+  {
+    return elevated () && !admin_allowed ();
+  }
+
+  QString exit_code_text (int code)   // (3.-307) a negative int has its top bit set: always eight hex digits
+  {
+    if (code >= 0) return QString::number (code);
+    return "0x" + QString::number (static_cast<quint32> (code), 16).toUpper ();
+  }
+
   QString program_in (QString const& chosen)
   {
     if (chosen.endsWith (".app", Qt::CaseInsensitive) && QFileInfo {chosen}.isDir ()) return chosen + "/Contents/MacOS/tqsl";

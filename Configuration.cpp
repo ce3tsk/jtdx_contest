@@ -6486,7 +6486,9 @@ void Configuration::impl::update_lotw_upload_label ()
   else if (text.isEmpty ()) text << tr ("QSOs you log are sent as you log them.");
   if (lotw_upload_.waiting ()) text << tr ("QSOs waiting to be sent: %1.").arg (lotw_upload_.waiting ());
   if (lotw_upload_.unsaved ()) {text << tr ("%1: the QSOs waiting could not be written to their file - they are lost if the program is closed before they are sent.").arg (site); bad = true;}
-  if (!program.isEmpty () && tqsl::elevated ()) text << tqsl_elevated_text ();   // (3.-306) said; the lamp as it is - TQSL may be let go on
+  // (3.-306) said; the lamp as it is - TQSL may be let go on. (3.-307, the review) only while sending (with it off only Test
+  // runs TQSL, and Test says it), and only while TQSL asks - not once it was told "Always allow running as Administrator."
+  if (on && !program.isEmpty () && tqsl::asks_as_admin ()) text << tqsl_elevated_text ();
   ui_->lotw_upload_status_label->setText (text.join ('\n'));
   auto const state = bad ? status_lamp::Bad : on && lotw_upload_good_ && !lotw_upload_text_.isEmpty () ? status_lamp::Good : status_lamp::Idle;
   auto const why = wrap_tooltip (send_tip (site) + "\n\n" + text.join ('\n'));
@@ -6595,9 +6597,10 @@ void Configuration::impl::tqsl_tested (bool started, QByteArray const& output, i
     }
   else if (started)   // (3.-306) it ran, and ended saying nothing - not "could not be started": TQSL's own refusal before it
                       // reads its options ends so (exit code 4 - as Administrator, tqsl_elevated_text ())
-    tqsl_test_said_ = crashed ? tr ("TQSL ended without an answer (it crashed).") : tr ("TQSL ended without an answer (exit code %1).").arg (exit_code);
+    tqsl_test_said_ = crashed ? tr ("TQSL ended without an answer (it crashed).") : tr ("TQSL ended without an answer (exit code %1).").arg (tqsl::exit_code_text (exit_code));   // (3.-307)
   else
     tqsl_test_said_ = tr ("TQSL could not be started: %1").arg (answer.isEmpty () ? tr ("no answer") : answer);
+  update_lotw_upload_label ();   // (3.-307) TQSL's "Always allow" may have been chosen in this very run: the line as it now is
   show_tqsl_test ();   // (3.-305) the colour first - behind the box; the box a warning unless all is well
   if (status_lamp::Good == tqsl_test_state ())   // (3.-306) as its colour says
     JTDXMessageBox::information_message (this, "TQSL", tqsl_test_text ());
@@ -6608,19 +6611,20 @@ void Configuration::impl::tqsl_tested (bool started, QByteArray const& output, i
 // (3.-305) the operator: "green if everything is OK and red if there is an error, while orange could be reserved for warning
 // (in case something like that is needed). Grey is basically for the untested case." The warning: TQSL answered, but it has
 // not the Station Location chosen - none at all (the send box is greyed for it too), or (the review) not that one: a saved
-// one kept in the list after TQSL lost it; (3.-306) or this program runs as Administrator
+// one kept in the list after TQSL lost it; (3.-306) or this program runs as Administrator - (3.-307) and TQSL asks: not
+// once it was told "Always allow running as Administrator." (tqsl::asks_as_admin ())
 status_lamp::State Configuration::impl::tqsl_test_state () const
 {
   bool const tested {!tqsl_program_.isEmpty () && tqsl_tested_ == tqsl_program_};
   return !tested ? status_lamp::Idle
     : !tqsl_test_answered_ ? status_lamp::Bad
-    : tqsl_station_missing ().isEmpty () && !tqsl::elevated () ? status_lamp::Good : status_lamp::Warn;
+    : tqsl_station_missing ().isEmpty () && !tqsl::asks_as_admin () ? status_lamp::Good : status_lamp::Warn;
 }
 
 void Configuration::impl::show_tqsl_test ()
 {
   auto const state = tqsl_test_state ();
-  auto tip = tr ("Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.");
+  auto tip = tr ("Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or asks each time whether to go on as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.");
   if (status_lamp::Idle != state) tip += "\n\n" + tqsl_test_text ();   // tested
   status_lamp::paint (ui_->tqsl_test_push_button, state, tqsl_test_tip_ + "\n\n" + wrap_tooltip (tip));
 }
@@ -6630,16 +6634,17 @@ QString Configuration::impl::tqsl_test_text () const
   auto text = tqsl_test_said_;
   auto const missing = tqsl_station_missing ();
   if (tqsl_test_answered_ && !missing.isEmpty ()) text += "\n\n" + missing;
-  if (tqsl::elevated ()) text += "\n\n" + tqsl_elevated_text ();   // (3.-306) whatever TQSL did: why it asked, or ended
+  if (tqsl::asks_as_admin ()) text += "\n\n" + tqsl_elevated_text ();   // (3.-306) whatever TQSL did: why it asked, or ended
   return text;
 }
 
 /* (3.-306, OA4DOS's report: TQSL's "Administrator Error" over Settings) this program as Administrator - and so every program
    it starts: TQSL must not run that way, and asks before it reads its options (-q or not) whether to go on - "Exit" ends it
-   with code 4 and no word, "this time" goes on, "always" goes on from then on (TQSL's own setting). tqsl.h, elevated () */
+   with code 4 and no word, "this time" goes on, "always" goes on from then on (TQSL's own setting). tqsl.h, elevated ().
+   (3.-307, the review) and the way for one who must run so (OmniRig does when it runs as Administrator): TQSL's "always" */
 QString Configuration::impl::tqsl_elevated_text () const
 {
-  return tr ("JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.");
+  return tr ("JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose \"Always allow running as Administrator\" in TQSL once instead.");
 }
 
 QString Configuration::impl::tqsl_station_missing () const

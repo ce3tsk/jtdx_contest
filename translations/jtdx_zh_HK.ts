@@ -1030,18 +1030,18 @@ Format:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>綠色：TQSL 已回覆，並且有所選的電台位置。橙色：TQSL 已回覆，但沒有用於簽署的所選電台位置，或 JTDX_contest 正以系統管理員身分執行。紅色：無法啟動 TQSL，或它沒有回覆。灰色：尚未用顯示的程式測試，或正在測試。</translation>
-    </message>
-    <message>
-        <location filename="../Configuration.cpp"/>
-        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
-        <translation>JTDX_contest 正以系統管理員身分執行，因此它啟動的每個 TQSL 也是如此——TQSL 不應這樣執行，並會詢問是否繼續。請關閉 JTDX_contest，然後從其捷徑重新啟動，而不要以系統管理員身分執行。</translation>
-    </message>
-    <message>
-        <location filename="../Configuration.cpp"/>
         <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
         <translation>TQSL 沒有名為「%1」的電台位置：請選擇它已有的一個，或在 TQSL 中加入（電台位置，增加電台位置），然後重新開啟設定。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or asks each time whether to go on as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>綠色：TQSL 已回覆，並且有所選的電台位置。橙色：TQSL 已回覆，但沒有用於簽署的所選電台位置，或每次都詢問是否以系統管理員身分繼續。紅色：無法啟動 TQSL，或它沒有回覆。灰色：尚未用顯示的程式測試，或正在測試。</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
+        <translation>JTDX_contest 正以系統管理員身分執行，因此它啟動的每個 TQSL 也是如此——TQSL 不應這樣執行，並會詢問是否繼續。請關閉 JTDX_contest，然後從其捷徑重新啟動，而不要以系統管理員身分執行。如果它必須以系統管理員身分執行（OmniRig 可能需要），請改為在 TQSL 中選擇一次「總是允許以管理員身份運行」。</translation>
     </message>
 </context>
 <context>

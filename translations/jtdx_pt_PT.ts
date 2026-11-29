@@ -1020,18 +1020,18 @@ Format:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>Verde: o TQSL respondeu e tem a localização da estação escolhida. Laranja: o TQSL respondeu, mas não tem a localização da estação escolhida para assinar, ou o JTDX_contest está a ser executado como administrador. Vermelho: não foi possível iniciar o TQSL, ou não respondeu. Cinzento: ainda não testado com o programa mostrado, ou um teste em curso.</translation>
-    </message>
-    <message>
-        <location filename="../Configuration.cpp"/>
-        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
-        <translation>O JTDX_contest está a ser executado como administrador, e assim também cada TQSL que ele inicia - o TQSL não deve ser executado assim e pergunta se deve continuar. Feche o JTDX_contest e volte a iniciá-lo pelo atalho, não como administrador.</translation>
-    </message>
-    <message>
-        <location filename="../Configuration.cpp"/>
         <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
         <translation>O TQSL não tem nenhuma localização da estação chamada «%1»: escolha uma que ele tenha, ou adicione-a no TQSL (Localização da Estação, Adicionar uma Localização da Estação) e depois volte a abrir as definições.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or asks each time whether to go on as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>Verde: o TQSL respondeu e tem a localização da estação escolhida. Laranja: o TQSL respondeu, mas não tem a localização da estação escolhida para assinar, ou pergunta sempre se deve continuar como administrador. Vermelho: não foi possível iniciar o TQSL, ou não respondeu. Cinzento: ainda não testado com o programa mostrado, ou um teste em curso.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
+        <translation>O JTDX_contest está a ser executado como administrador, e assim também cada TQSL que ele inicia - o TQSL não deve ser executado assim e pergunta se deve continuar. Feche o JTDX_contest e volte a iniciá-lo pelo atalho, não como administrador. Se tiver de ser executado como administrador (o OmniRig pode exigi-lo), escolha antes uma vez no TQSL «Sempre permita a execução como administrador».</translation>
     </message>
 </context>
 <context>

@@ -23,6 +23,16 @@ namespace tqsl
      (the tests' stand-in for the Windows check): "1" yes, anything else no */
   constexpr char const * elevated_env {"JTDX_TQSL_ELEVATED"};
   bool elevated ();
+  /* (2026-11-28, TODO.md 3.-307, the review of 3.-306) TQSL told once "Always allow running as Administrator." asks no more:
+     its own DisableAdminCheck, read where TQSL keeps it - wxConfig "tqslapp", on Windows HKEY_CURRENT_USER\Software\tqslapp
+     (apps/tqsl.cpp's OnInit; TQSL sets no vendor name) - and only read. One put in HKEY_LOCAL_MACHINE by hand, which TQSL
+     reads too, is not looked at: a warning too many, nothing worse. admin_allowed_env (the tests' stand-in): "1" yes,
+     anything else no; unset, elsewhere: no */
+  constexpr char const * admin_allowed_env {"JTDX_TQSL_ADMIN_ALLOWED"};
+  bool admin_allowed ();
+  bool asks_as_admin ();   // (3.-307) TQSL asks, before each run, whether to go on: elevated () and not admin_allowed ()
+  // (3.-307) an exit code as its system writes it: a negative one - on Windows an NTSTATUS such as 0xC0000005, a crash - in hex
+  QString exit_code_text (int code);
 
   // where TQSL is looked for on this system, in this order: GridTracker2's places, Program Files on Windows, the PATH
   QStringList candidates ();

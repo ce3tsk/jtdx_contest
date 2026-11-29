@@ -217,7 +217,8 @@ namespace qso_upload
     auto const s = tqsl::final_status (output);
     // (3.-304, the review) no status line read: TQSL ends with the same code (exitNow), so a QSO sent is never sent again
     int const code {s.code >= 0 ? s.code : exit_code};
-    QString const why {s.code < 0 ? QString {"exit code %1, no final status line from TQSL"}.arg (exit_code)
+    // (3.-307) the exit code as its system writes it: Windows' crash codes (negative here) in hex
+    QString const why {s.code < 0 ? QString {"exit code %1, no final status line from TQSL"}.arg (tqsl::exit_code_text (exit_code))
                        : s.detail.isEmpty () ? QString {"%1 (%2)"}.arg (s.text).arg (s.code)
                        : QString {"%1 (%2): %3"}.arg (s.text).arg (s.code).arg (s.detail)};
     Result r;

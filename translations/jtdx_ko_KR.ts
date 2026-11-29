@@ -1030,18 +1030,18 @@ Format:
     </message>
     <message>
         <location filename="../Configuration.cpp"/>
-        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or JTDX_contest runs as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
-        <translation>초록: TQSL이 응답했고 선택한 국 위치가 있음. 주황: TQSL이 응답했지만 서명에 쓸 선택한 국 위치가 없거나 JTDX_contest가 관리자로 실행 중임. 빨강: TQSL을 시작할 수 없었거나 응답이 없었음. 회색: 표시된 프로그램으로 아직 테스트하지 않았거나 테스트 중임.</translation>
-    </message>
-    <message>
-        <location filename="../Configuration.cpp"/>
-        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator.</source>
-        <translation>JTDX_contest가 관리자로 실행 중이므로 시작하는 모든 TQSL도 관리자로 실행됩니다 - TQSL은 그렇게 실행되면 안 되며 계속할지 묻습니다. JTDX_contest를 닫고 관리자가 아닌 바로 가기에서 다시 시작하십시오.</translation>
-    </message>
-    <message>
-        <location filename="../Configuration.cpp"/>
         <source>TQSL has no Station Location named "%1": choose one it has, or add it in TQSL (Station Location, Add Station Location) and open Settings again.</source>
         <translation>TQSL에 '%1'(이)라는 국 위치가 없습니다: TQSL에 있는 것을 고르거나, TQSL에서 추가한 뒤(Station Location, Add Station Location) 설정을 다시 여십시오.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>Green: TQSL answered and has the Station Location chosen. Orange: TQSL answered, but does not have the Station Location chosen to sign with, or asks each time whether to go on as Administrator. Red: TQSL could not be started, or gave no answer. Grey: not tested yet with the program shown, or a Test running.</source>
+        <translation>초록: TQSL이 응답했고 선택한 국 위치가 있음. 주황: TQSL이 응답했지만 서명에 쓸 선택한 국 위치가 없거나 관리자로 계속할지 매번 물음. 빨강: TQSL을 시작할 수 없었거나 응답이 없었음. 회색: 표시된 프로그램으로 아직 테스트하지 않았거나 테스트 중임.</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.cpp"/>
+        <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
+        <translation>JTDX_contest가 관리자로 실행 중이므로 시작하는 모든 TQSL도 관리자로 실행됩니다 - TQSL은 그렇게 실행되면 안 되며 계속할지 묻습니다. JTDX_contest를 닫고 관리자가 아닌 바로 가기에서 다시 시작하십시오. 관리자로 실행해야 한다면(OmniRig에 필요할 수 있음) 대신 TQSL에서 'Always allow running as Administrator'를 한 번 선택하십시오.</translation>
     </message>
 </context>
 <context>
