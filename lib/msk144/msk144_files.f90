@@ -16,19 +16,26 @@
 !   -c CALL  -x CALL      my call and the DX call (blank when not given)
 !   -q                    short messages (the main window's Sh) are decoded too: "<mycall dxcall> R+03", and they are
 !                         those of the two calls given with -c and -x alone (2026-11-18)
+!   -3 LETTERS            (2026-11-29, MSK144_PLAN.md step 3) this program's additions to WSJT-X's decoder that are
+!                         switched on: F A C B D E or ALL (msk144_extra.f90 says what each is). Not given: none,
+!                         and the lines are WSJT-X's. A line of an addition carries its mark in the column behind
+!                         the message; with D the second look's lines follow the period's own.
+!   -5 N                  what we are sending, for A and C: 0 CQ, 1 to 5 Tx1 to Tx5; not given: everything is tried
+!                         JTDX_MSK144_TRACE=1 writes behind each line of an addition how it was found, =2 also a
+!                         line of counts after the last file
 !
 ! The file: 12000 Hz, 16 bit, mono. Samples beyond the period are not read; a file shorter than the period is
 ! filled with zeros, which the decoder passes over. (WSJT-X's own reader takes the file in blocks of 3456 samples
 ! and so leaves the last few hundred samples of a 10 s period at zero; this one reads them all.)
 ! The UTC is taken from the name as jt9files takes it: ..._hhmmss.wav, or ..._hhmm.wav.
 
-subroutine msk144_files(offset,nfiles,ntrperiod,ndepth,nrxfreq,ntol,mycall,hiscall,lshmsg)
+subroutine msk144_files(offset,nfiles,ntrperiod,ndepth,nrxfreq,ntol,mycall,hiscall,lshmsg,nadd,nqso)
 
   use readwav
   use prog_args, only : data_dir
 
   integer, parameter :: NMAX=30*12000
-  integer, intent(in) :: offset,nfiles,ntrperiod,ndepth,nrxfreq,ntol
+  integer, intent(in) :: offset,nfiles,ntrperiod,ndepth,nrxfreq,ntol,nadd,nqso
   character(len=12), intent(in) :: mycall,hiscall
   logical, intent(in) :: lshmsg
   type(wav_header) wav
@@ -41,6 +48,7 @@ subroutine msk144_files(offset,nfiles,ntrperiod,ndepth,nrxfreq,ntol,mycall,hisca
      return
   endif
   allocate(id2(NMAX))
+  call msk144_extra_set(nadd,nqso)
 
   do iarg=offset+1,offset+nfiles
      call get_command_argument(iarg,infile,arglen)
@@ -78,6 +86,7 @@ subroutine msk144_files(offset,nfiles,ntrperiod,ndepth,nrxfreq,ntol,mycall,hisca
      call flush(6)
   enddo
 
+  call msk144_extra_counts()
   deallocate(id2)
   return
 end subroutine msk144_files

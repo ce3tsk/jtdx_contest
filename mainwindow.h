@@ -814,6 +814,11 @@ private:
   /* (2026-11-19, TODO.md 3.-277) MSK144 switched on in this profile: [Common] MSK144Enabled, no control in the GUI.
      Off, the mode is not offered (modetiming.h mode_offered ()): its entry and button greyed, no way into it. */
   bool m_mskEnabled = false;
+  /* (2026-11-29, MSK144_PLAN.md step 3 and section 21) this program's additions to WSJT-X's decoder that are switched
+     on: [Common] MSK144Additions, the letters F A C B D E or ALL, no control in the GUI. None - the key not there -
+     and the decoder is WSJT-X's, line for line (msk144feed.h additions_mask (), lib/msk144/msk144_extra.f90). */
+  int m_mskAdd = 0;
+  bool mskSecondLook (Msk144Window& w) const;   // the period our transmission ends, for the decoder's second look (D)
   bool modeOffered (QString const& mode) const;
   void modeEntriesEnable (bool contestLocked);   // which entries of the Mode menu can be picked
   bool mskShInEffect () const;

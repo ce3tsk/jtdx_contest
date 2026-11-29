@@ -437,6 +437,7 @@ set (wsjt_FSRCS
   lib/msk144/genmsk40.f90
   lib/msk144/makepings.f90
   lib/msk144/msk_spectrum.f90
+  lib/msk144/msk144_extra.f90
   lib/msk144/msk144_files.f90
   lib/msk144/msk144_freq_search.f90
   lib/msk144/msk144_hash.f90
@@ -451,6 +452,7 @@ set (wsjt_FSRCS
   lib/msk144/msk40spd.f90
   lib/msk144/msk40sync.f90
   lib/msk144/mskrtd.f90
+  lib/msk144/osd128_90.f90
   lib/msk144/tweak1.f90
   lib/msk144/update_msk40_hasharray.f90
   lib/ft8_downsample.f90

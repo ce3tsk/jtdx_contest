@@ -1691,6 +1691,7 @@ void MainWindow::writeSettings()
   iniOnly ("SuperFoxFreq", m_superFoxBase, 750);
   iniOnly ("ShowOTP", m_showOTP, false);
   iniOnly ("MSK144Enabled", m_mskEnabled, false);   // CE3TSK 2026-11-19 (TODO.md 3.-277): kept where it is on, never written off
+  iniOnly ("MSK144Additions", msk144::additions_letters (m_mskAdd), QString {});   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where one is on
   iniOnly ("UpdateCheck", m_updateCheckAuto, true);   // CE3TSK 2026-09-22: false = no background update check
   // a list, best server first (FoxVerifier.hpp); QSettings writes it "a, b" and one server as plain text
   iniOnly ("OTPUrl", m_foxVerifier ? m_foxVerifier->base_urls () : QStringList {FoxVerifier::default_base_url ()}, QStringList {FoxVerifier::default_base_url ()});
@@ -2179,6 +2180,7 @@ void MainWindow::readSettings()
   m_mskFtol=m_settings->value("MSK144FTol",50).toInt(); if(!(m_mskFtol>=20 && m_mskFtol<=500)) m_mskFtol=50;
   m_mskDepth=m_settings->value("MSK144Depth",3).toInt(); if(!(m_mskDepth>=1 && m_mskDepth<=3)) m_mskDepth=3;
   m_mskSh=m_settings->value("MSK144ShMsgs",false).toBool();   // (2026-11-18) short messages: off, as WSJT-X starts
+  m_mskAdd=msk144::additions_mask(m_settings->value("MSK144Additions",QString{}).toString());   // (2026-11-29, step 3) the decoder's additions: none
   mskMenuMark ();
   {   // CE3TSK step 5: FT2's own settings, defaulting to its recommended preset on a profile without them
     FT4Recipe const d = ft2_preset_recipe (FT2Preset::Recommended);
@@ -3192,7 +3194,16 @@ void MainWindow::monitor (bool state)
      <DecodeFinished> are in the other modes. A new run passed all of it over: no pass, the flags of the period left
      set, and the partner's next message was not acted on. Nothing at the transmission's end: the period was closed
      at its start. */
-  if (m_mskOwnTx && m_mskActive) { if (!state) mskClosePeriod (); }
+  if (m_mskOwnTx && m_mskActive)
+    {
+      if (!state)
+        {
+          Msk144Window second;             // (2026-11-29, step 3) the second look: asked before the close, handed over after it
+          bool const look {mskSecondLook (second)};
+          mskClosePeriod ();
+          if (look) Q_EMIT mskWindow (second);
+        }
+    }
   else mskNewRun ();
   if (state) {
     m_diskData = false;	// no longer reading WAV files
@@ -6309,6 +6320,8 @@ void MainWindow::mskPost (int k)
   w.myCall = m_config.my_callsign ();
   w.hisCall = m_hisCall;
   w.shMsgs = mskShInEffect ();          // (2026-11-18) the decoder looks for his short messages too
+  w.additions = m_mskAdd;               // (2026-11-29, step 3) this program's additions that are switched on,
+  w.qso = static_cast<int> (m_QSOProgress);   // and what we are sending: which bits and messages are known beforehand
   w.run = m_mskRun;
   w.dial = static_cast<qint64> (m_freqNominal);
   w.replay = m_diskData;
@@ -6327,7 +6340,26 @@ void MainWindow::mskPost (int k)
   m_mskOpen = true;
   w.samples.resize (msk144::window);
   std::copy (newest - msk144::window, newest, w.samples.begin ());
+  if (m_mskDecoder) m_mskDecoder->receiving ();   // (2026-11-29) audio is arriving: a second look gives way to it
   Q_EMIT mskWindow (w);
+}
+
+/* CE3TSK 2026-11-29 (MSK144_PLAN.md step 3, addition D): the period that our own transmission is about to end, whole,
+   for the decoder's second look - asked BEFORE the period is closed (the feed's count is let go there) and handed
+   over AFTER it (monitor ()), so that it waits in the decoder's thread behind the period's last windows and its end.
+   False, and w left alone, when the second look is not switched on or not due (msk144feed.h). */
+bool MainWindow::mskSecondLook (Msk144Window& w) const
+{
+  if (!m_mskDecoder || m_mskOf.run != m_mskRun
+      || !msk144::second_look_due (m_mskAdd, m_diskData, m_mskOpen || m_mskEndPosted, m_mskK0, m_mskLastK)) return false;
+  w = m_mskOf;                         // the period's time, dial, calls and settings, as its last window had them
+  w.additions = m_mskAdd;
+  w.qso = static_cast<int> (m_QSOProgress);
+  w.samples.resize (m_mskLastK - m_mskK0);
+  std::copy (dec_data.d2 + m_mskK0, dec_data.d2 + m_mskLastK, w.samples.begin ());
+  w.second = true;
+  w.secondWatch = m_mskDecoder->watch ();
+  return true;
 }
 
 /* the period whose windows have been handed over is over: its end follows them to the decoder's thread, and comes
@@ -6429,10 +6461,19 @@ void MainWindow::mskDecoded (QString const& line, Msk144Window const& of)
   bool const jt9Replay {m_decodeReplay};
   m_decodeOrigin = decode_origin::Origin {of.dial, QStringLiteral ("MSK144")};
   m_decodeReplay = of.replay;
-  mskSequencerPeriodBegin ();          // (2026-11-19) the first line of a period: the flags of the one before are let go
-  m_mskLines << (msk144::display_line (line) + '\n').toLatin1 ();
-  mskDecodeMoment (of.utc, of.replay);   // the sequencer may be asked on this line
+  /* CE3TSK 2026-11-29 (MSK144_PLAN.md step 3, addition D): a line of the second look is of a period whose end has been
+     told and whose pass the sequencer has had - it comes while we transmit. It is no first line of a period (the
+     flags stay: let go, the transmission under way would ask the sequencer once more, the review 3.-274's P2), it
+     moves no decode moment, and it stands under its period's lines with no separator before it and with the one
+     before the next period's first line still to come. Shown and filed as every line; what it says is on the
+     screen and in the QSO history for the next pass, as a line of FT8's background is. */
+  bool const blank {m_blankLine};
+  if (of.second) m_blankLine = false;
+  else mskSequencerPeriodBegin ();     // (2026-11-19) the first line of a period: the flags of the one before are let go
+  m_mskLines << (msk144::display_line (line) + '\n').toUtf8 ();   // UTF-8, as readFromStdout () reads: the cross of a known message found in the second look
+  if (!of.second) mskDecodeMoment (of.utc, of.replay);   // the sequencer may be asked on this line
   readFromStdout ();
+  if (of.second) m_blankLine = blank;
   m_decodeOrigin = jt9Origin;
   m_decodeReplay = jt9Replay;
 }

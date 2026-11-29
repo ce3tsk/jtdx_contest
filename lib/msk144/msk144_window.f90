@@ -8,6 +8,8 @@
 ! given back cleared when a measurement has ended.
 !
 ! mskrtd is WSJT-X's own text; the two hash steps around it are what this program's packjt77 needs (msk144_hash.f90).
+! 2026-11-29 (MSK144_PLAN.md step 3): and after mskrtd, this program's additions (msk144_extra.f90) - which do nothing
+! unless one of them is switched on (msk144_extra_set), and then only for a window mskrtd wrote no line for.
 ! One caller at a time, the windows in their order: mskrtd keeps the noise level, the last message and the recent
 ! calls from one window to the next.
 
@@ -27,6 +29,7 @@ subroutine msk144_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,bshmsg
   hiscall12=hiscall
   call msk144_hash_begin(mycall12,hiscall12)
   call mskrtd(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall12,hiscall12,bshmsg,btrain,pcoeffs,bswl,datadir,line)
+  call msk144_extra_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall12,hiscall12,line)
   call msk144_hash_commit()
 
   return

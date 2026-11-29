@@ -13,6 +13,9 @@
 !     across files and never printed it (its jt9 fell through into another decoder that reported 0; beta6 62f963b8c);
 !   - 2026-11-18: short messages ("<W9XYZ K1ABC> R+03", the main window's Sh) are the caller's to switch on, lshmsg -
 !     WSJT-X's jt9 -k has them off and no way to ask for them.
+!   - 2026-11-29 (MSK144_PLAN.md step 3): when the caller has switched the second look on (msk144_extra_set), the
+!     period goes through it after its last window, as in the running program when our transmission follows, and
+!     its lines are printed after the period's own. Off: nothing is called.
 
 subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_in,hiscall_in,lshmsg,data_dir,   &
      message_count)
@@ -46,6 +49,9 @@ subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_i
   ! local variables
   integer :: sample_count
   integer :: position
+  integer, parameter :: MAXSECOND = 20
+  character(len = 80) :: second(MAXSECOND)
+  integer :: nsecond, isecond, nwatch
 
   bshmsg = lshmsg
   btrain = .false.
@@ -71,6 +77,15 @@ subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_i
       1001 format(a80)
       message_count = message_count + 1
     end if
+  end do
+
+  nwatch = 0
+  call msk144_second(audio_samples, sample_count, nutc, ntol, nfqso, ndepth, mycall, hiscall, nwatch, 0, 0.0, &
+    MAXSECOND, second, nsecond)
+  do isecond = 1, nsecond
+    line = second(isecond)(1:index(second(isecond), char(0))-1)
+    write(*, 1001) line
+    message_count = message_count + 1
   end do
 
   return

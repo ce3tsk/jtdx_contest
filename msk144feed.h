@@ -265,11 +265,70 @@ namespace msk144
      column 49, where the readers look for a decode's mark ('d', ',', '.', '?', '1' are marks), and the line's copy in
      the Rx Frequency window carried a piece of the country as message text. A message longer than 26 characters is
      cut there, as FT8's and FT4's are. */
+  /* (2026-11-29, MSK144_PLAN.md step 3) ... and in column 49 the mark of a line that this program's additions to the
+     decoder found (lib/msk144/msk144_extra.f90 writes it in the column behind mskrtd's 37 of message, the 62nd):
+     '*' a priori, '^' a known message, '|' the second look, and for a known message found in the second look the
+     cross that FT8's background hint decodes carry - the decoder writes '#' for it, as FT8's does. The readers know
+     all four (DecodedText::isHint (), isPipeline ()). Anything else in that column - a blank, or nothing: a line of
+     WSJT-X's decoder - leaves column 49 blank. */
+  inline bool addition_mark (QChar c) { return '*' == c || '^' == c || '|' == c || '#' == c; }
   inline QString display_line (QString const& line)
   {
     if (line.size () > 24 && line.at (20) == ' ' && line.at (22) == ' ' && line.at (23) == ' ')
-      return (line.left (23) + line.mid (24, 26)).leftJustified (50, ' ');
+      {
+        QString out {(line.left (23) + line.mid (24, 26)).leftJustified (50, ' ')};
+        QChar const mark {line.size () > 61 ? line.at (61) : QChar {' '}};
+        if (addition_mark (mark)) out[49] = '#' == mark ? QChar {0x253c} : mark;
+        return out;
+      }
     return line;
+  }
+
+  /* ---- this program's additions to WSJT-X's decoder (2026-11-29, MSK144_PLAN.md step 3 and section 21) ----
+     Six of them, each switched on by its letter in [Common] MSK144Additions of the profile's ini - no control in the
+     GUI yet, and none switched on when the key is not there: the decoder is then WSJT-X's, line for line.
+       F more candidates   A a priori   C known messages   B OSD   D second look   E pings added
+     The decoder takes them as a sum (lib/msk144/msk144_extra.f90, msk144_extra_set). */
+  enum Addition {add_F = 1, add_A = 2, add_C = 4, add_B = 8, add_D = 16, add_E = 32, add_all = 63};
+  inline int additions_mask (QString const& letters)
+  {
+    QString const t {letters.trimmed ().toUpper ()};
+    if (t == "ALL") return add_all;
+    int mask {0};
+    for (QChar const c : t)
+      {
+        if ('F' == c) mask |= add_F;
+        else if ('A' == c) mask |= add_A;
+        else if ('C' == c) mask |= add_C;
+        else if ('B' == c) mask |= add_B;
+        else if ('D' == c) mask |= add_D;
+        else if ('E' == c) mask |= add_E;
+        else if (' ' != c && ',' != c) return 0;   // a letter that names nothing: none of it is taken
+      }
+    return mask;
+  }
+  // the key's value for a sum: the letters in the plan's order, nothing for none
+  inline QString additions_letters (int mask)
+  {
+    QString t;
+    if (mask & add_F) t += 'F';
+    if (mask & add_A) t += 'A';
+    if (mask & add_C) t += 'C';
+    if (mask & add_B) t += 'B';
+    if (mask & add_D) t += 'D';
+    if (mask & add_E) t += 'E';
+    return t;
+  }
+
+  /* The second look (D): a period that our own transmission ends is given to the decoder once more, whole, when its
+     windows and its end have been handed over - the decoder's thread has nothing to do while we transmit. Due when D
+     is switched on, the period is being received on the air (not a recording), it gave the decoder a window, and
+     the feed's count stands: its audio lies in the buffer from k0 to lastK, at least a window and a quarter of it
+     (the second look's first window begins a quarter of a window in). */
+  inline bool second_look_due (int additions, bool replay, bool gaveWindow, int k0, int lastK)
+  {
+    return (additions & add_D) && !replay && gaveWindow && k0 >= 0 && lastK - k0 >= window + window / 4
+           && lastK - k0 <= last_sample;
   }
 }
 #endif

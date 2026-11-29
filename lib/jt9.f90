@@ -44,8 +44,12 @@ program jt9
   integer :: nmsktol=20,ntrmsk=15
   logical :: lperiodset=.false.
   logical :: lmsksh=.false.   ! CE3TSK 2026-11-18: -q, MSK144's short messages are decoded too
+  ! CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): -3 LETTERS, this program's additions to the MSK144 decoder that are
+  ! switched on (lib/msk144/msk144_extra.f90: F A C B D E, or ALL; none when not given), and -5 N, what we are sending
+  integer :: nmskadd=0,nmskqso=-1,imsk
+  character(len=12) :: cmskadd
   logical :: read_files = .true., tx9 = .false., display_help = .false.
-  type (option) :: long_options(57) = [ &
+  type (option) :: long_options(59) = [ &
     option ('help', .false., 'h', 'Display this help message', ''),          &
     option ('version', .false., 'v',                                      &
         'Print name, version and shared-memory interface fingerprint',     &
@@ -138,6 +142,10 @@ program jt9
     option ('tolerance', .true., 'i', 'MSK144: F Tol, the frequency tolerance, default HERTZ=20', 'HERTZ'), &
     option ('short-messages', .false., 'q', 'MSK144: short messages (Sh) are decoded too - those of the two'    &
         //' calls given with -c and -x', ''), &
+    option ('msk-additions', .true., '3', 'MSK144: this program''s additions to WSJT-X''s decoder, off unless'   &
+        //' named: F more candidates, A a priori, C known messages, B OSD, D second look, E pings added; ALL', 'LETTERS'), &
+    option ('msk-qso', .true., '5', 'MSK144: what we are sending, for the additions A and C: 0 CQ, 1 to 5 Tx1 to'  &
+        //' Tx5; not given: everything is tried', 'N'), &
     option ('superfox', .true., 'o',                                          &
         'SuperFox receive (SuperHound): even slots go to the SuperFox decoder, which looks for the sync tone'  &
         //' HERTZ either side of -f (normally -f 750 -o 50); 0 off, default 0', 'HERTZ') ]
@@ -160,7 +168,7 @@ program jt9
   wisfile=C_NULL_CHAR
   mycall=''; hiscall=''; mygrid=''; hisgrid=''
   do
-     call getopt('hvs:e:a:b:r:m:p:d:f:w:t:9642TL:S:H:c:G:x:g:8C:K:E:R:A:WN:j:OyuzXQM:l:B:k:I:D:F:J:P:U:V:Y:Z:n:o:1i:q',   &
+     call getopt('hvs:e:a:b:r:m:p:d:f:w:t:9642TL:S:H:c:G:x:g:8C:K:E:R:A:WN:j:OyuzXQM:l:B:k:I:D:F:J:P:U:V:Y:Z:n:o:1i:q3:5:',   &
           long_options,c,   &
           optarg,arglen,stat,offset,remain,.true.)
      if (stat .ne. 0) then
@@ -282,6 +290,25 @@ program jt9
            read (optarg(:arglen), *) nmsktol
         case ('q')   ! CE3TSK 2026-11-18: MSK144's short messages
            lmsksh = .true.
+        case ('3')   ! CE3TSK 2026-11-29: MSK144's additions, by their letters
+           cmskadd = optarg(:min(arglen,12))
+           nmskadd = 0
+           if (cmskadd.eq.'ALL' .or. cmskadd.eq.'all') cmskadd = 'FACBDE'
+           do imsk = 1, len_trim (cmskadd)
+              select case (cmskadd(imsk:imsk))
+              case ('F','f'); nmskadd = ior (nmskadd, 1)
+              case ('A','a'); nmskadd = ior (nmskadd, 2)
+              case ('C','c'); nmskadd = ior (nmskadd, 4)
+              case ('B','b'); nmskadd = ior (nmskadd, 8)
+              case ('D','d'); nmskadd = ior (nmskadd, 16)
+              case ('E','e'); nmskadd = ior (nmskadd, 32)
+              case default
+                 print *, 'jtdxjt9: -3 takes the letters F A C B D E, or ALL - not ', cmskadd(imsk:imsk)
+                 stop 2
+              end select
+           end do
+        case ('5')
+           read (optarg(:arglen), *) nmskqso
         case ('6')
            if (mode.lt.65) mode = mode + 65
         case ('9')
@@ -352,7 +379,7 @@ program jt9
      ! program will call it - not through multimode_decoder and not through the parameter block (lib/msk144/msk144_files.f90)
      if(mode.eq.144) then
         if(lperiodset) ntrmsk=ntrperiod
-        call msk144_files(offset,remain,ntrmsk,ndepth,nrxfreq,nmsktol,mycall,hiscall,lmsksh)
+        call msk144_files(offset,remain,ntrmsk,ndepth,nrxfreq,nmsktol,mycall,hiscall,lmsksh,nmskadd,nmskqso)
      else
      call jt9files(offset,remain,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,   &
           nswlcycles,nsens,nrxfsens,naggr,lswl,ncandthin,nthreads,ldeeposd,learly,lhidedupes,ltwo,lalt,lagcccomp,   &
