@@ -267,8 +267,9 @@ namespace msk144
      cut there, as FT8's and FT4's are. */
   /* (2026-11-29, MSK144_PLAN.md step 3) ... and in column 49 the mark of a line that this program's additions to the
      decoder found (lib/msk144/msk144_extra.f90 writes it in the column behind mskrtd's 37 of message, the 62nd):
-     '*' a priori, '^' a known message, '|' the second look, and for a known message found in the second look the
-     cross that FT8's background hint decodes carry - the decoder writes '#' for it, as FT8's does. The readers know
+     '*' a priori, '^' a known message, '|' the second look, and for a known message or (2026-11-30) a line a priori
+     gave, found in the second look, the cross that FT8's background hint decodes carry - the decoder writes '#' for
+     it, as FT8's does. The readers know
      all four (DecodedText::isHint (), isPipeline ()). Anything else in that column - a blank, or nothing: a line of
      WSJT-X's decoder - leaves column 49 blank. */
   inline bool addition_mark (QChar c) { return '*' == c || '^' == c || '|' == c || '#' == c; }

@@ -53,6 +53,22 @@ subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_i
   character(len = 80) :: second(MAXSECOND)
   integer :: nsecond, isecond, nwatch
 
+  ! (2026-11-30, the code review's finding 12) msk144_second has a VOLATILE dummy - the program's decoder object hands
+  ! it a counter that another thread counts on - and Fortran asks for an explicit interface where such a routine is
+  ! called: this one called it through an implicit one, which gfortran let pass. The dummies as
+  ! lib/msk144/msk144_extra.f90 declares them (test/msk144_wiring.sh holds the two texts to each other).
+  interface
+    subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch,nwatch0,tlate,nmax,lines,nlines)
+      integer, intent(in) :: npts,nutc,ntol,nrxfreq,ndepth,nmax,nwatch0
+      integer*2, intent(in) :: id2(npts)
+      character(len=*), intent(in) :: mycall,hiscall
+      integer, volatile :: nwatch
+      real, intent(in) :: tlate
+      character(len=80), intent(out) :: lines(nmax)
+      integer, intent(out) :: nlines
+    end subroutine msk144_second
+  end interface
+
   bshmsg = lshmsg
   btrain = .false.
   bswl = .false.

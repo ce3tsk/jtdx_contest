@@ -48,6 +48,8 @@ module msk144_extra_mod
   integer, parameter :: MXMEM=24                 !messages remembered
   integer, parameter :: MXPING=12                !frames kept of one period
   integer, parameter :: MXPRT=60                 !messages printed in one period
+  integer, parameter :: NCHK1=78                 !a codeword's bits 78 to 128: the CRC's 13 and the parity's 38
+  integer, parameter :: MXTOLD=20                !lines of one second look
 
 ! ---- what the operator asks for (msk144_extra_set, before every window)
   integer :: mx_on=0                             !the additions switched on, MX_F + MX_A + ...
@@ -69,6 +71,8 @@ module msk144_extra_mod
   real :: hint_z=6.5                             !C  JTDX_MSK144_HINT_Z     the whole frame
   real :: hint_zpart=6.8                         !C  JTDX_MSK144_HINT_ZPART a piece of it (48 bits: none wrong)
   real :: hint_gap=2.0                           !C  JTDX_MSK144_HINT_GAP   over the next best message
+  real :: hint_zcheck=3.0                        !C  JTDX_MSK144_HINT_ZCHECK the winner's CRC and parity bits, by
+                                                 !   themselves (0: not asked) - MSK144_PLAN.md section 21f
   real :: hint_hz=20.0                           !C  JTDX_MSK144_HINT_HZ    a remembered message: this near its frequency
   integer :: hint_keep=4                         !C  JTDX_MSK144_HINT_KEEP  periods a message is remembered
   integer :: osd_deep=2                          !B  JTDX_MSK144_OSD_DEPTH  1 to 3
@@ -103,6 +107,8 @@ module msk144_extra_mod
   integer*1 :: memcw(128,MXMEM)=0
   real :: memhz(MXMEM)=0.0
   integer :: memper(MXMEM)=0
+  logical :: memhint(MXMEM)=.false.              !... is one of the QSO's own messages too (mx_memhint)
+  logical :: s_memdirty=.true.                   !the QSO's messages or the remembered ones changed: memhint anew
 
 ! ---- of the period being received
   integer :: nprt=0
@@ -112,10 +118,16 @@ module msk144_extra_mod
   real :: pinghz(MXPING)=0.0, pingt(MXPING)=0.0, pingeye(MXPING)=0.0
   integer :: pingbad(MXPING)=0
 
+! ---- of the second look under way: what it has told (msk144_second, msk144_extra_skip)
+  integer :: n_told=0
+  character(len=37) :: s_told(MXTOLD)=''
+  logical :: s_skipped=.false.                   !the pass just made went on behind a message the period had told
+
 ! ---- counts (JTDX_MSK144_TRACE=2)
   integer :: c_win=0, c_frame=0, c_ap=0, c_osd=0, c_sum=0, c_hint=0, c_bad(0:8)=0
   integer :: c_odd=0                             !with F off: a message WSJT-X's own decoding gave HERE and not there
   real :: c_zmax=0.0, c_zmaxpart=0.0
+  integer :: c_skip=0                            !a find the period had told already: the pass went on behind it
 
 contains
 
@@ -163,6 +175,7 @@ contains
     call mx_env_real('JTDX_MSK144_HINT_Z',hint_z,3.0,12.0)
     call mx_env_real('JTDX_MSK144_HINT_ZPART',hint_zpart,3.0,12.0)
     call mx_env_real('JTDX_MSK144_HINT_GAP',hint_gap,0.0,6.0)
+    call mx_env_real('JTDX_MSK144_HINT_ZCHECK',hint_zcheck,0.0,12.0)
     call mx_env_real('JTDX_MSK144_HINT_HZ',hint_hz,1.0,500.0)
     call mx_env_int('JTDX_MSK144_HINT_KEEP',hint_keep,0,40)
     call mx_env_int('JTDX_MSK144_OSD_DEPTH',osd_deep,1,3)
@@ -178,6 +191,21 @@ contains
     mcq=-1
     mcq(27)=1                                    !"CQ" is the number 2 in 28 bits, and the bit behind it is 0
   end subroutine mx_env
+
+! (2026-11-30, the code review's finding 1) which of the remembered messages are among the QSO's own. Such a one is
+! asked once, as the QSO's: asked twice - his roger and report, decoded a moment ago and so remembered, and one of
+! the messages the QSO can bring next - the two copies got the same sum, neither stood over "the next best", and
+! exactly the message he repeats was never taken.
+  subroutine mx_memhint()
+    integer :: i,j
+    do i=1,nmem
+       memhint(i)=.false.
+       do j=1,nhint
+          if(hintmsg(j).eq.memmsg(i)) memhint(i)=.true.
+       enddo
+    enddo
+    s_memdirty=.false.
+  end subroutine mx_memhint
 
 end module msk144_extra_mod
 
@@ -211,6 +239,8 @@ subroutine msk144_extra_forget()
   s_noise=-1.0
   s_utc=-1
   s_tsec=-1.0
+  n_told=0
+  s_memdirty=.true.
 
   return
 end subroutine msk144_extra_forget
@@ -284,6 +314,7 @@ subroutine msk144_extra_calls(mycall,hiscall)
 ! RECEIVED, whoever we are working; it goes at a new run (msk144_extra_forget).
   s_my=mycall; s_dx=hiscall; s_qso=mx_qso
   s_myok=.false.; s_dxok=.false.; nhint=0
+  s_memdirty=.true.
 
 ! "mycall mycall RRR" packs as a standard message when my call is a standard one: its first 29 bits are my call's
   if(len_trim(mycall).ge.3) then
@@ -380,6 +411,7 @@ subroutine msk144_extra_period(nutc,tsec)
         endif
      enddo
      nmem=k
+     s_memdirty=.true.
   endif
   s_utc=nutc
   s_tsec=tsec
@@ -435,6 +467,7 @@ subroutine msk144_extra_note(msg,hz,nremember)
      enddo
   endif
   memmsg(k)=msg; memcw(:,k)=cw; memhz(k)=hz; memper(k)=s_period
+  s_memdirty=.true.
 
   return
 end subroutine msk144_extra_note
@@ -468,6 +501,66 @@ logical function msk144_extra_printed(msg)
 
   return
 end function msk144_extra_printed
+
+! (2026-11-30, the code review's finding 4) Is a message found in a window one the period has told already? Then it
+! is no find, and the pass goes on to the PLACES behind it. At first the pass ended at the first find and its
+! caller dropped the line: a window that held a station already printed was given up there, and a second station
+! in it - weaker, or a little later - was never tried. The place itself is left at once (msk144_extra_pass: cycle
+! cand, cycle avg): its other frames are that station's too, and trying every one of them through to a priori and
+! the OSD made eight periods of long strong bursts cost 76 s where they had cost 2.6 (measured before it was so).
+! And the places behind it are asked for anew (msk144_extra_pass), for the list of a window is filled by its
+! strongest ping.
+! In the second look with the tests' switch (JTDX_TEST_MSK144_SECOND_AGAIN=1) a message the period has told is a
+! find once more - once: what this look has told itself is in s_told.
+logical function msk144_extra_skip(msg,lwide)
+
+  use msk144_extra_mod
+  implicit none
+  character(len=37), intent(in) :: msg
+  logical, intent(in) :: lwide
+  logical, external :: msk144_extra_printed
+  integer :: i
+
+  msk144_extra_skip=.false.
+  if(.not.msk144_extra_printed(msg)) return
+  if(lwide .and. t_again.eq.1) then
+     do i=1,n_told
+        if(s_told(i).eq.msg) msk144_extra_skip=.true.
+     enddo
+     return
+  endif
+  msk144_extra_skip=.true.
+
+  return
+end function msk144_extra_skip
+
+! (2026-11-30, the code review's finding 7) The calls of a message that IS printed, into the slice's list for the hash
+! tables (fillhash merges it at the window's end, msk144_hash.f90). This is the one door for what the additions
+! find: at first every candidate that came through the screen - or that WSJT-X's own decoding read in a frame the
+! additions looked at - left its calls there at once, and a candidate refused a line later (the judge of the FT8
+! decoder, a priori's own rules, a message the period had told) stayed in the tables: "DB8NVB/R", of a phantom
+! candidate of the recorded FT4 hour, could name a later <...>. The text is packed again and read as a received
+! message into slice 1, as msk144decodeframe reads one; the packer is the transmit side's too (the same lock).
+subroutine msk144_extra_keep(msg)
+
+  use packjt77
+  implicit none
+  character(len=37), intent(in) :: msg
+  character(len=77) :: c77
+  character(len=37) :: back
+  integer :: i3,n3
+  logical :: unpk77_success
+
+  if(len_trim(msg).lt.1 .or. index(msg,'<...>').gt.0) return
+  if(msg(1:1).eq.'<' .and. index(msg,' ').lt.index(msg,'>')) return   !a short message: another code, no call in it
+!$omp critical(genmsk_128_90)
+  i3=-1; n3=-1
+  call pack77(msg,i3,n3,c77,0)
+  call unpack77(c77,1,back,unpk77_success,1)
+!$omp end critical(genmsk_128_90)
+
+  return
+end subroutine msk144_extra_keep
 
 ! The places of a window worth a look - derived from the first half of WSJT-X's msk144spd (3.3.0-beta6's text): the
 ! spectrum of the squared signal every 18 ms, the two lines an MSK144 signal makes there, the stronger one's height
@@ -615,7 +708,9 @@ subroutine msk144_extra_screen(bits,iaptype,msg,lok)
   write(c77,'(77i1)') bits
   read(c77(72:77),'(2b3)') n3,i3
   if( (i3.eq.0.and.(n3.eq.1 .or. n3.eq.3 .or. n3.eq.4 .or. n3.gt.5)) .or. i3.eq.3 .or. i3.gt.5 ) return
-  call unpack77(c77,1,msg,unpk77_success,1)     !as msk144decodeframe reads a frame: slice 1 (msk144_hash.f90)
+  call unpack77(c77,1,msg,unpk77_success,25)    !read as a received message, and nothing saved: slice 25, as FT8's a
+                                                 !priori and FT4's round trips read theirs (the calls of a message
+                                                 !that is printed go in by msk144_extra_keep - finding 7)
   if(.not.unpk77_success) return
   if(index(msg,'<...>').gt.0) return
   msgchk=msg
@@ -668,6 +763,7 @@ end subroutine msk144_extra_screen_text
 subroutine msk144_extra_frame(ct,hz,msg,how,nok,softbits,nbad,eye)
 
   use msk144_extra_mod
+  use packjt77, only : nlast_calls
   implicit none
   complex, intent(inout) :: ct(NSPM)
   real, intent(in) :: hz
@@ -677,13 +773,15 @@ subroutine msk144_extra_frame(ct,hz,msg,how,nok,softbits,nbad,eye)
   real, intent(out) :: softbits(144),eye
   integer, parameter :: s8(8)=(/-1,1,1,1,-1,-1,1,-1/)
   real :: sav,s2av,ssig
-  integer :: nsucc,hard(144)
+  integer :: nsucc,hard(144),nsaved
 
   nok=0
   how='  '
   msg=' '
   c_frame=c_frame+1
+  nsaved=nlast_calls(1)
   call msk144decodeframe(ct,softbits,msg,nsucc)
+  nlast_calls(1)=nsaved                          !its calls are saved when its line is made (msk144_extra_keep), not here
   if(nsucc.gt.0) then
      nok=1
      how='F '
@@ -719,6 +817,15 @@ end subroutine msk144_extra_frame
 ! whatever the piece's length, and it cannot be more than the root of the number of bits. A message is taken when
 ! its number is hint_z or more over the whole frame - or hint_zpart over a piece - AND stands hint_gap over the next
 ! best message's.
+! (2026-11-30, MSK144_PLAN.md section 21f: finding N1) AND when its CRC and parity bits speak for it by themselves:
+! the same number over the codeword's bits 78 to 128 alone - those of them that lie in the piece - is hint_zcheck
+! or more. "Stands over the next best" compares the messages that are KNOWN, and a message that is not known can
+! share most of its message bits with one that is: "W9XYZ K1ABC R-09" has the first 58 bits of the remembered
+! "W9XYZ K1ABC EN37", a piece of 48 code bits inside them speaks for both alike, and the remembered one was
+! printed in a period that carried the other (a phantom decode; seen with "CQ PJ4/K1ABC" in the period of
+! "PJ4/K1ABC <W9XYZ>"). The check bits of two different messages have nothing in common: by them the frame says
+! which message it is. The rule only refuses a winner - which messages compete, and by what, is as before.
+! (The code review's finding 1) A remembered message that is one of the QSO's own is asked once (mx_memhint).
 subroutine msk144_extra_known(softbits,nbad,hz,msg,how,nok)
 
   use msk144_extra_mod
@@ -729,20 +836,27 @@ subroutine msk144_extra_known(softbits,nbad,hz,msg,how,nok)
   character(len=2), intent(out) :: how
   integer, intent(out) :: nok
   integer, parameter :: spans(3)=(/96,64,48/)
-  real :: llr0(128),z,zbest,znext,zpbest,zpnext,p(128),se,cp(0:256),ce(0:256)
+  real :: llr0(128),z,zz,zc,zok,zbest,znext,zpbest,zpnext,zcbest,zokbest,p(128),se
+  real :: cp(0:256),ce(0:256),cpc(0:256),cec(0:256)
   integer :: i,k,ibest,ipbest,j,i0
 
   nok=0
   how='  '
   msg=' '
   if(nbad.gt.hint_sync .or. nhint+nmem.lt.1) return
+  if(s_memdirty) call mx_memhint()
   llr0(1:48)=softbits(9:9+47)
   llr0(49:128)=softbits(65:65+80-1)
   zbest=-99.0; znext=-99.0; ibest=0              !the whole frame
   zpbest=-99.0; zpnext=-99.0; ipbest=0           !a piece
+  zcbest=-99.0; zokbest=-99.0                    !the winners' check bits
   ce(0)=0.0                                      !the soft bits' energy, summed up twice round the ring
+  cec(0)=0.0                                     !and that of the CRC and parity bits alone
   do i=1,256
-     ce(i)=ce(i-1)+llr0(mod(i-1,128)+1)**2
+     k=mod(i-1,128)+1
+     ce(i)=ce(i-1)+llr0(k)**2
+     cec(i)=cec(i-1)
+     if(k.ge.NCHK1) cec(i)=cec(i)+llr0(k)**2
   enddo
   se=ce(128)
   if(se.le.0.0) return
@@ -750,30 +864,43 @@ subroutine msk144_extra_known(softbits,nbad,hz,msg,how,nok)
      if(j.le.nhint) then
         p=llr0*hintcw(:,j)
      else
+        if(memhint(j-nhint)) cycle                !one of the QSO's own: asked above, once
         if(abs(memhz(j-nhint)-hz).gt.hint_hz) cycle
         p=llr0*memcw(:,j-nhint)
      endif
      c_hint=c_hint+1
      cp(0)=0.0
+     cpc(0)=0.0
      do i=1,256
-        cp(i)=cp(i-1)+p(mod(i-1,128)+1)
+        k=mod(i-1,128)+1
+        cp(i)=cp(i-1)+p(k)
+        cpc(i)=cpc(i-1)
+        if(k.ge.NCHK1) cpc(i)=cpc(i)+p(k)
      enddo
      z=cp(128)/sqrt(se)
+     zc=-99.0
+     if(cec(128).gt.0.0) zc=cpc(128)/sqrt(cec(128))
      if(z.gt.zbest) then
         znext=zbest
-        zbest=z; ibest=j
+        zbest=z; ibest=j; zcbest=zc
      else if(z.gt.znext) then
         znext=z
      endif
-     z=-99.0
+     z=-99.0                                     !the best piece: what the messages are compared by, as before
+     zok=-99.0                                   !the best piece whose own check bits speak for the message
      do k=1,3
         do i0=0,120,8
-           if(ce(i0+spans(k))-ce(i0).gt.0.0) z=max(z,(cp(i0+spans(k))-cp(i0))/sqrt(ce(i0+spans(k))-ce(i0)))
+           if(ce(i0+spans(k))-ce(i0).le.0.0) cycle
+           zz=(cp(i0+spans(k))-cp(i0))/sqrt(ce(i0+spans(k))-ce(i0))
+           z=max(z,zz)
+           zc=-99.0
+           if(cec(i0+spans(k))-cec(i0).gt.0.0) zc=(cpc(i0+spans(k))-cpc(i0))/sqrt(cec(i0+spans(k))-cec(i0))
+           if(hint_zcheck.le.0.0 .or. zc.ge.hint_zcheck) zok=max(zok,zz)
         enddo
      enddo
      if(z.gt.zpbest) then
         zpnext=zpbest
-        zpbest=z; ipbest=j
+        zpbest=z; ipbest=j; zokbest=zok
      else if(z.gt.zpnext) then
         zpnext=z
      endif
@@ -782,11 +909,16 @@ subroutine msk144_extra_known(softbits,nbad,hz,msg,how,nok)
   c_zmaxpart=max(c_zmaxpart,zpbest)
   j=0
   if(ibest.gt.0 .and. zbest.ge.hint_z .and. zbest-znext.ge.hint_gap) then
-     j=ibest
-     how='C '
-  else if(ipbest.gt.0 .and. zpbest.ge.hint_zpart .and. zpbest-zpnext.ge.hint_gap) then
-     j=ipbest
-     how='Cp'
+     if(hint_zcheck.le.0.0 .or. zcbest.ge.hint_zcheck) then
+        j=ibest
+        how='C '
+     endif
+  endif
+  if(j.eq.0 .and. ipbest.gt.0 .and. zpbest.ge.hint_zpart .and. zpbest-zpnext.ge.hint_gap) then
+     if(zokbest.ge.hint_zpart) then
+        j=ipbest
+        how='Cp'
+     endif
   endif
   if(j.gt.0) then
      if(j.le.nhint) then
@@ -1017,9 +1149,12 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
        1,1,1,1,1,1,1,0/),(/8,4/))
   real, parameter :: xmc(4)=(/2.0,4.5,2.5,3.5/)
   complex :: c3(3*NSPM),c8(8*NSPM),c(NSPM),ct(NSPM)
-  integer :: ncmax,ndet,nstart(MXCAND),icand,ib,ie,iav,navmask(3),iavmask(8),npkloc(10),nsync,ipk,is,ic0,npeaks
+  integer :: ncmax,ndet,nstart(2*MXCAND),icand,ib,ie,iav,navmask(3),iavmask(8),npkloc(10),nsync,ipk,is,ic0,npeaks
+  integer :: nfirst,nleft,ileft(2*MXCAND),ndet2,nstart2(MXCAND),i,j
+  real :: ferrs2(MXCAND)
+  logical :: lmore
   integer :: nbad,candbad,winbad,syncbad,npat,navg,ntol0
-  real :: ferrs(MXCAND),thr,thr2,fo,xmax,soft(144),eye,candsoft(144),candeye,candhz,candt,syncsoft(144),synceye
+  real :: ferrs(2*MXCAND),thr,thr2,fo,xmax,soft(144),eye,candsoft(144),candeye,candhz,candt,syncsoft(144),synceye
   real :: winsoft(144),wineye,winhz,wint,deltaf,tframe,t
   logical :: lsingle
 
@@ -1039,11 +1174,36 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
   endif
   winbad=99; wineye=0.0; winhz=fc; wint=tabs
 
-  call msk144_extra_cand(cdat,8*NSPM,ntol,fc,ncmax,thr,thr2,ndet,nstart,ferrs)
+  call msk144_extra_cand(cdat,8*NSPM,ntol,fc,ncmax,thr,thr2,ndet,nstart(1:MXCAND),ferrs(1:MXCAND))
   npeaks=2
   ntol0=8
   deltaf=2.0
-  do icand=1,ndet
+! (2026-11-30, the code review's finding 4) the places, one after the other. Where a message is found that the period
+! has told already (mx_told), the place is that station's: it is left at once, places within a frame of it are
+! passed over - and when the list is through, the places BEHIND it are asked for, once: the list was filled with
+! that station's ping (five places 18 ms apart on a strong one), and another station in the window had no place in
+! it. With no told message met, the list and its order are what they were.
+  nfirst=ndet
+  nleft=0
+  lmore=.false.
+  s_skipped=.false.
+  icand=0
+  cand: do
+     icand=icand+1
+     if(icand.gt.ndet) then
+        if(lmore .or. nleft.eq.0) exit cand
+        lmore=.true.
+        call msk144_extra_cand(cdat,8*NSPM,ntol,fc,MXCAND,thr,thr2,ndet2,nstart2,ferrs2)
+        do j=1,ndet2
+           if(any(nstart(1:nfirst).eq.nstart2(j))) cycle
+           ndet=ndet+1
+           nstart(ndet)=nstart2(j); ferrs(ndet)=ferrs2(j)
+        enddo
+        if(icand.gt.ndet) exit cand
+     endif
+     do i=1,nleft
+        if(abs(nstart(icand)-ileft(i)).lt.NSPM) cycle cand
+     enddo
      ib=max(1,nstart(icand)-NSPM)
      ie=ib-1+3*NSPM
      if( ie .gt. 8*NSPM ) then
@@ -1067,8 +1227,13 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
               ct=cshift(c,ic0-1)
               call msk144_extra_frame(ct,fest,msg,how,nok,soft,nbad,eye)
               if(nok.gt.0) then
-                 tdec=t
-                 return
+                 if(.not.mx_told()) then
+                    tdec=t
+                    return
+                 endif
+                 nleft=nleft+1                    !told already: no find - and the place is that station's, left at once
+                 ileft(nleft)=nstart(icand)
+                 cycle cand
               endif
               if(nbad.lt.syncbad .or. (nbad.eq.syncbad .and. eye.gt.synceye)) then
                  syncbad=nbad; synceye=eye; syncsoft=soft
@@ -1078,8 +1243,10 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
         if(iand(mx_on,MX_A).ne.0 .and. syncbad.le.8) then
            call msk144_extra_ap(syncsoft,syncbad,msg,how,nok)
            if(nok.gt.0) then
-              tdec=t
-              return
+              if(.not.mx_told()) then
+                 tdec=t
+                 return
+              endif
            endif
         endif
         if(syncbad.lt.candbad .or. (syncbad.eq.candbad .and. synceye.gt.candeye)) then
@@ -1090,15 +1257,17 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
         call msk144_extra_osd(candsoft,candbad,candeye,msg,nok)
         if(nok.gt.0) then
            how='B '
-           fest=candhz
-           tdec=t
-           return
+           if(.not.mx_told()) then
+              fest=candhz
+              tdec=t
+              return
+           endif
         endif
      endif
      if(candbad.lt.winbad .or. (candbad.eq.winbad .and. candeye.gt.wineye)) then
         winbad=candbad; wineye=candeye; winsoft=candsoft; winhz=candhz; wint=candt
      endif
-  enddo
+  enddo cand
 
 ! the long averages: WSJT-X has tried them plainly; with them a priori, the known messages and OSD
   lsingle=iand(mx_on,MX_A+MX_C+MX_B).ne.0
@@ -1107,7 +1276,7 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
   if(ndepth.eq.2) npat=2
   if(.not.lsingle) npat=0
   c8=cdat(1:8*NSPM)
-  do iav=1,npat
+  avg: do iav=1,npat
      iavmask=iavpatterns(1:8,iav)
      navg=sum(iavmask)
      deltaf=10.0/real(navg)
@@ -1123,8 +1292,11 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
            ct=cshift(c,ic0-1)
            call msk144_extra_frame(ct,fest,msg,how,nok,soft,nbad,eye)
            if(nok.gt.0) then
-              tdec=t
-              return
+              if(.not.mx_told()) then
+                 tdec=t
+                 return
+              endif
+              cycle avg                          !told already: this average holds that station
            endif
            if(nbad.lt.candbad .or. (nbad.eq.candbad .and. eye.gt.candeye)) then
               candbad=nbad; candeye=eye; candsoft=soft
@@ -1134,32 +1306,55 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
      if(iand(mx_on,MX_A).ne.0 .and. candbad.le.8) then
         call msk144_extra_ap(candsoft,candbad,msg,how,nok)
         if(nok.gt.0) then
-           tdec=t
-           return
+           if(.not.mx_told()) then
+              tdec=t
+              return
+           endif
         endif
      endif
      if(iand(mx_on,MX_B).ne.0 .and. candbad.le.4) then
         call msk144_extra_osd(candsoft,candbad,candeye,msg,nok)
         if(nok.gt.0) then
            how='B '
-           fest=candhz
-           tdec=t
-           return
+           if(.not.mx_told()) then
+              fest=candhz
+              tdec=t
+              return
+           endif
         endif
      endif
-  enddo
+  enddo avg
 
   if(iand(mx_on,MX_E).ne.0 .and. winbad.le.4) then
      call msk144_extra_sum(winsoft,winbad,wineye,winhz,wint,msg,nok)
      if(nok.gt.0) then
         how='E '
-        fest=winhz
-        tdec=wint-tabs
-        return
+        if(.not.mx_told()) then
+           fest=winhz
+           tdec=wint-tabs
+           return
+        endif
      endif
   endif
 
   return
+
+contains
+
+! (the code review's finding 4) a find that the period has told already is none: nothing is given back for it, and
+! the pass goes on behind it (msk144_extra_skip has the rule)
+  logical function mx_told()
+    logical, external :: msk144_extra_skip
+    mx_told=msk144_extra_skip(msg,lwide)
+    if(mx_told) then
+       nok=0
+       msg=' '
+       how='  '
+       c_skip=c_skip+1
+       s_skipped=.true.
+    endif
+  end function mx_told
+
 end subroutine msk144_extra_pass
 
 ! The window's samples made into what the decoder works on, as mskrtd makes them: scaled to their own level, the
@@ -1230,8 +1425,12 @@ subroutine msk144_extra_line(nutc,pmax,t,hz,msg,how,lsecond,line)
   if(how(1:1).eq.'A') mark='*'
   if(how(1:1).eq.'C') mark='^'
   if(lsecond) then
+! (2026-11-30, the code review's finding 8) in the second look a line a priori gave carries the cross too, as a known
+! message does: | alone is no hint mark to the readers behind the decoder, and such a line - found with foreknowledge
+! in the wider of the two searches, the kind both phantom lines of the recorded FT4 hour were of - went to PSK
+! Reporter with its grid and to the UDP clients as a decode like any other.
      mark='|'
-     if(how(1:1).eq.'C') mark='#'
+     if(how(1:1).eq.'C' .or. how(1:1).eq.'A') mark='#'
   endif
   tag=' '
   if(mx_trace.ge.1) then
@@ -1265,7 +1464,6 @@ subroutine msk144_extra_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,
   real :: pmax,pavg,fest,tdec,hz
   integer :: nok,ios
   logical :: lsilent,lok
-  logical, external :: msk144_extra_printed
   integer, external :: msk144_extra_keeps
 
   if(mx_on.eq.0) return
@@ -1285,10 +1483,11 @@ subroutine msk144_extra_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,
   if(lsilent) return
   call msk144_extra_pass(cdat,ntol,real(nrxfreq),ndepth,.false.,tsec,msg,how,nok,fest,tdec)
   if(nok.gt.0) then
-! WSJT-X's own decoding found it: with F off these are the candidates WSJT-X had, and the message is one it read
-! and did not print again (its rule: once a period, unless stronger). With F on it may be a new one.
-     if(msk144_extra_printed(msg)) return
-     if(how.eq.'F ' .and. iand(mx_on,MX_F).eq.0) then
+! What the pass gives back is no message the period has told (msk144_extra_skip: once a period - WSJT-X's own rule
+! is "once, unless stronger"). With F off the places are those WSJT-X had; with F on a find may be a new one.
+! (2026-11-30, finding 4) ... unless the pass went on behind a station the period had told: WSJT-X's decoder ended
+! its look at that station, and what lies behind it is read here for the first time - by WSJT-X's own decoding too.
+     if(how.eq.'F ' .and. iand(mx_on,MX_F).eq.0 .and. .not.s_skipped) then
         c_odd=c_odd+1                            !never, while this file's search is WSJT-X's (msk144_extra_cand)
         return
      endif
@@ -1298,6 +1497,7 @@ subroutine msk144_extra_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,
      endif
      call msk144_extra_line(nutc,pmax,tsec+tdec,fest,msg,how,.false.,line)
      call msk144_extra_note(msg,fest,msk144_extra_keeps(how))
+     call msk144_extra_keep(msg)                 !its calls, for the hash tables: a line was made of it (finding 7)
      return
   endif
 
@@ -1341,14 +1541,12 @@ subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch
   character(len=37) :: msg
   character(len=2) :: how
   real :: pmax,pavg,fest,tdec,tsec
-  integer :: k,nok,i,ntold
-  character(len=37) :: told(20)
-  logical :: lsilent,lok,lseen
-  logical, external :: msk144_extra_printed
+  integer :: k,nok
+  logical :: lsilent,lok
   integer, external :: msk144_extra_keeps
 
   nlines=0
-  ntold=0
+  n_told=0
   if(iand(mx_on,MX_D).eq.0 .or. nmax.lt.1) return
   if(nutc.ne.s_utc) return                       !what that period gave is not known here any more
   mycall12=mycall
@@ -1363,25 +1561,18 @@ subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch
      if(lsilent) cycle
      call msk144_extra_pass(cdat,ntol,real(nrxfreq),ndepth,.true.,tsec,msg,how,nok,fest,tdec)
      if(nok.eq.0) cycle
-     if(msk144_extra_printed(msg)) then
-        if(t_again.eq.0) cycle
-        lseen=.false.                            !the tests' switch: once more, but once
-        do i=1,ntold
-           if(told(i).eq.msg) lseen=.true.
-        enddo
-        if(lseen) cycle
-     endif
      if(how.eq.'F ') then                        !WSJT-X's own decoding, in a window that is not WSJT-X's
         call msk144_extra_screen_text(msg,lok)
         if(.not.lok) cycle
      endif
-     if(ntold.lt.20) then
-        ntold=ntold+1
-        told(ntold)=msg
+     if(n_told.lt.MXTOLD) then
+        n_told=n_told+1
+        s_told(n_told)=msg
      endif
      nlines=nlines+1
      call msk144_extra_line(nutc,pmax,tsec+tdec,fest,msg,how,.true.,lines(nlines))
      call msk144_extra_note(msg,fest,msk144_extra_keeps(how))
+     call msk144_extra_keep(msg)                 !its calls, for the hash tables (finding 7)
   enddo
   call msk144_hash_commit()
 
@@ -1395,9 +1586,9 @@ subroutine msk144_extra_counts()
   implicit none
 
   if(mx_trace.lt.2) return
-  write(*,1000) c_win,c_frame,c_ap,c_hint,c_osd,c_sum,c_odd,c_zmax,c_zmaxpart,c_bad
+  write(*,1000) c_win,c_frame,c_ap,c_hint,c_osd,c_sum,c_odd,c_zmax,c_zmaxpart,c_bad,c_skip
 1000 format('<Msk144Extra> windows',i8,' frames',i9,' ap',i9,' known',i10,' osd',i7,' sums',i7,' odd',i5,   &
-          ' zmax',f7.2,' zpart',f7.2,' badsync 0-8:',9i8)
+          ' zmax',f7.2,' zpart',f7.2,' badsync 0-8:',9i8,' told',i7)
   call flush(6)
 
   return

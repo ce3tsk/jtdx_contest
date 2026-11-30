@@ -665,6 +665,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   connect (this, &MainWindow::mskWindow, m_mskDecoder, &Msk144Decoder::decode);
   connect (m_mskDecoder, &Msk144Decoder::decoded, this, &MainWindow::mskDecoded);
   connect (m_mskDecoder, &Msk144Decoder::periodEnd, this, &MainWindow::mskPeriodEnd);
+  connect (m_mskDecoder, &Msk144Decoder::secondLookDone, this, &MainWindow::mskSecondLookDone);   // (2026-11-30, finding 9)
   m_mskThread->start ();
 
   // setup the log QSO dialog
@@ -6356,8 +6357,9 @@ void MainWindow::mskPost (int k)
    while it was received. At first it got the calls of then with the QSO progress of now, which the sequencer's
    pass at the period's end has usually moved on: after a CQ of ours was answered it was told "sending the report"
    with no DX call, and no longer tried "CQ" on the very period we had called CQ in. */
-bool MainWindow::mskSecondLook (Msk144Window& w) const
+bool MainWindow::mskSecondLook (Msk144Window& w)
 {
+  m_mskLookUtc = -1;                   // (2026-11-30, finding 9) which period's second look is awaited: none, unless one is due
   if (!m_mskDecoder || m_mskOf.run != m_mskRun
       || !msk144::second_look_due (m_mskAdd, m_diskData, m_mskOpen || m_mskEndPosted, m_mskK0, m_mskLastK)) return false;
   w = m_mskOf;                         // the period's time, dial, calls, additions and QSO progress, as its last window had them
@@ -6365,6 +6367,7 @@ bool MainWindow::mskSecondLook (Msk144Window& w) const
   std::copy (dec_data.d2 + m_mskK0, dec_data.d2 + m_mskLastK, w.samples.begin ());
   w.second = true;
   w.secondWatch = m_mskDecoder->watch ();
+  m_mskLookUtc = w.utc;                // its recording waits for what the look gives (mskPeriodEnd (), mskSecondLookDone ())
   return true;
 }
 
@@ -6417,6 +6420,11 @@ void MainWindow::mskNewRun ()
 {
   ++m_mskRun;
   if (m_mskDecoder) m_mskDecoder->setRun (m_mskRun);
+  /* (2026-11-30, the code review's finding 2) and a second look under way ends at its next window: it is of the run
+     that has ended. The run alone did not end it - its lines were passed over, but the look went on to the period's
+     last window, on a slow machine or a wide F Tol for seconds: through a band change, and through the program's
+     close, where the decoder's thread is waited for (five seconds) and its FFT plans are freed behind it. */
+  if (m_mskDecoder) m_mskDecoder->receiving ();   // (finding 2) the watch a second look reads at every window
   m_mskLines.clear ();
   m_mskOpen = false;                   // the period that was being received is of the run that has ended
   m_mskEndPosted = false;
@@ -6427,6 +6435,8 @@ void MainWindow::mskNewRun ()
   m_mskSeqOver = true;                 // (2026-11-19, 3.-275 P2) and the sequencer's flags are of what was received before
   m_mskAudio.clear ();                 // (step 1b) and so is its recording
   m_mskSaveAudio.clear (); m_mskSaveUtc = -1;
+  m_mskLookUtc = -1;                   // (2026-11-30) no second look is awaited, and no period has shown a line
+  m_mskShownUtc = -1;
 }
 
 // a recording that File > Open has read, through the decoder as if it were being received: every window it holds
@@ -6473,12 +6483,19 @@ void MainWindow::mskDecoded (QString const& line, Msk144Window const& of)
      moves no decode moment, and it stands under its period's lines with no separator before it and with the one
      before the next period's first line still to come. Shown and filed as every line; what it says is on the
      screen and in the QSO history for the next pass, as a line of FT8's background is. */
+  /* (2026-11-30, the code review's finding 10) "under its period's lines" - when the period has shown one. A period
+     that gave no line while it was received has drawn no separator: its second look's line stood under the block of
+     an older period. Such a line draws the separator itself (m_blankLine is as the period's end left it), and the
+     one before the next period's first line is still to come all the same. m_mskShownUtc: the period whose
+     separator has been drawn. */
   bool const blank {m_blankLine};
-  if (of.second) m_blankLine = false;
+  if (of.second) { if (of.utc == m_mskShownUtc) m_blankLine = false; }
   else mskSequencerPeriodBegin ();     // (2026-11-19) the first line of a period: the flags of the one before are let go
+  bool const toDraw {m_blankLine};     // (2026-11-30) shown, this line draws its period's separator
   m_mskLines << (msk144::display_line (line) + '\n').toUtf8 ();   // UTF-8, as readFromStdout () reads: the cross of a known message found in the second look
   if (!of.second) mskDecodeMoment (of.utc, of.replay);   // the sequencer may be asked on this line
   readFromStdout ();
+  if (toDraw && !m_blankLine) m_mskShownUtc = of.utc;   // this line drew its period's separator
   if (of.second) m_blankLine = blank;
   m_decodeOrigin = jt9Origin;
   m_decodeReplay = jt9Replay;
@@ -6555,20 +6572,48 @@ void MainWindow::mskPeriodEnd (Msk144Window const& of, int lines)
      unlike theirs not from the audio buffer, which the next period is already filling. */
   if (!of.replay && of.utc == m_mskSaveUtc && !m_mskSaveAudio.isEmpty ())
     {
-      if (m_saveWav == 2 || (m_saveWav == 1 && lines > 0))
+      /* (2026-11-30, the code review's finding 9) Save decoded, no line yet, and the period has gone to the decoder's
+         second look (mskSecondLook ()): the recording waits for what the look gives - mskSecondLookDone () decides.
+         At first it was decided here, before the look had run, and a period whose only line came from the second
+         look was thrown away with its decode on the screen. A look that never reports (it gave way before it
+         began) leaves the recording to the next period's, or to a new run: not kept, as a period without a line. */
+      bool const held {1 == m_saveWav && lines < 1 && of.utc == m_mskLookUtc};
+      if (!held)
         {
-          QVector<qint16> const audio {m_mskSaveAudio};
-          QString const name {m_config.save_directory ().absoluteFilePath (m_mskSaveName)};
-          QString const call {m_config.my_callsign ()}, grid {m_config.my_grid ()}, hisCall {m_hisCall}, hisGrid {m_hisGrid};
-          Frequency const dial {static_cast<Frequency> (of.dial)};
-          auto * const clock = m_jtdxtime;
-          m_saveWAVWatcher.setFuture (QtConcurrent::run ([this, name, audio, call, grid, dial, hisCall, hisGrid, clock] {
-              return save_wave_file (name, audio.constData (), audio.size (), call, grid, "MSK144", dial, hisCall, hisGrid, clock);
-            }));
-          if (m_config.write_decoded_debug ()) writeToALLTXT ("MSK144 period saved: " + m_mskSaveName + ".wav");
+          if (m_saveWav == 2 || (m_saveWav == 1 && lines > 0)) mskSaveRecording (of);
+          m_mskSaveAudio.clear (); m_mskSaveUtc = -1;
         }
+    }
+}
+
+/* (2026-11-30, finding 9) the decoder's second look of a period is done, with so many lines: a recording that
+   waited for it (mskPeriodEnd ()) is kept when the look gave one, and let go when not. */
+void MainWindow::mskSecondLookDone (Msk144Window const& of, int lines)
+{
+  if (of.run != m_mskRun) return;
+  if (of.utc == m_mskLookUtc) m_mskLookUtc = -1;
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT (QString {"MSK144 period %1, the second look: %2 line(s)"}.arg (of.utc, 6, 10, QChar {'0'}).arg (lines));
+  if (!of.replay && of.utc == m_mskSaveUtc && !m_mskSaveAudio.isEmpty ())
+    {
+      if (m_saveWav == 2 || (m_saveWav == 1 && lines > 0)) mskSaveRecording (of);
       m_mskSaveAudio.clear (); m_mskSaveUtc = -1;
     }
+}
+
+/* the period's recording, made ready at its end (mskEndPeriod ()), written - in a thread of its own, as the other
+   modes' recordings are, and unlike theirs not from the audio buffer, which the next period is already filling */
+void MainWindow::mskSaveRecording (Msk144Window const& of)
+{
+  QVector<qint16> const audio {m_mskSaveAudio};
+  QString const name {m_config.save_directory ().absoluteFilePath (m_mskSaveName)};
+  QString const call {m_config.my_callsign ()}, grid {m_config.my_grid ()}, hisCall {m_hisCall}, hisGrid {m_hisGrid};
+  Frequency const dial {static_cast<Frequency> (of.dial)};
+  auto * const clock = m_jtdxtime;
+  m_saveWAVWatcher.setFuture (QtConcurrent::run ([this, name, audio, call, grid, dial, hisCall, hisGrid, clock] {
+      return save_wave_file (name, audio.constData (), audio.size (), call, grid, "MSK144", dial, hisCall, hisGrid, clock);
+    }));
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("MSK144 period saved: " + m_mskSaveName + ".wav");
 }
 
 /* CE3TSK 2026-11-17 (MSK144_PLAN.md step 2): MSK144 entered or left - every mode's slot comes here (commonActions (),
