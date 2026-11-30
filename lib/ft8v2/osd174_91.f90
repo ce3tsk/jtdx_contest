@@ -85,7 +85,7 @@ call indexx(absrx,N,indx)
 ! absrx over the set bits taken in increasing index order, which is exactly the value
 ! sum(nxor*absrx) produced (the zero terms it added change nothing), and the expression on
 ! the "n1 /= iflag" branch is evaluated in the same left-to-right order as before.
-! test/fortran/osd_packed_vs_ref compares this routine with the original bit for bit.
+! test/fortran/osd_packed_vs_ref compares this routine bit for bit with the original as corrected on 2026-11-30 (a missed pivot).
 
 ! Re-order the columns of the generator matrix in order of decreasing reliability.
 do i=1,N
@@ -100,9 +100,9 @@ enddo
 
 ! Gaussian elimination to put the most reliable received bits in positions 1:K.
 ! CE3TSK 2026-11-30 (TODO.md 3.-316; WSJT-X 08534063d, "fix(ft8): score encoded OSD candidates after a missing
-! pivot"): the pivot of a row is looked for in the columns id to K+20 alone. When none is there, the row keeps
-! whatever it has in column id, the first K columns are not the identity, and a codeword's first K bits are no
-! longer the message it was encoded from. systematic says whether every row found its pivot; the candidates' scores
+! pivot"): the pivot of a row is looked for in the columns id to K+20 alone. When none is there, column id is not
+! reduced - the OTHER rows keep what they have in it -, the first K columns are not the identity, and a codeword's
+! first K bits are no longer its message. systematic says whether every row found its pivot; the candidates' scores
 ! below ask it. (About one frame in two thousand in a trial of random ones; test/fortran/osd174_91_distance builds one.)
 systematic=.true.
 pivot_rows: do id=1,K ! diagonal element indices
