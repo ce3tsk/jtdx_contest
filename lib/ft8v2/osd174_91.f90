@@ -18,7 +18,7 @@ integer iw1,ib1,iw2,ib2,ic
 real osd_wsum
 integer osd_bitof
 include "ldpc_174_91_c_generator.f90"
-logical reset
+logical reset,systematic
 
 integer, DIMENSION(:,:), ALLOCATABLE :: indexes
 integer, DIMENSION(:), ALLOCATABLE :: fp
@@ -99,7 +99,13 @@ do i=1,K
 enddo
 
 ! Gaussian elimination to put the most reliable received bits in positions 1:K.
-do id=1,K ! diagonal element indices
+! CE3TSK 2026-11-30 (TODO.md 3.-316; WSJT-X 08534063d, "fix(ft8): score encoded OSD candidates after a missing
+! pivot"): the pivot of a row is looked for in the columns id to K+20 alone. When none is there, the row keeps
+! whatever it has in column id, the first K columns are not the identity, and a codeword's first K bits are no
+! longer the message it was encoded from. systematic says whether every row found its pivot; the candidates' scores
+! below ask it. (About one frame in two thousand in a trial of random ones; test/fortran/osd174_91_distance builds one.)
+systematic=.true.
+pivot_rows: do id=1,K ! diagonal element indices
   do icol=id,K+20  ! The 20 is ad hoc - beware
     if( btest(grow((icol-1)/64,id),mod(icol-1,64)) ) then
       if( icol .ne. id ) then ! reorder column: swap bits id and icol in every row
@@ -122,10 +128,11 @@ do id=1,K ! diagonal element indices
           grow(2,ii)=ieor(grow(2,ii),grow(2,id))
         endif
       enddo
-      exit
+      cycle pivot_rows
     endif
   enddo
-enddo
+  systematic=.false.
+enddo pivot_rows
 
 ! The hard decisions for the K MRB bits define the order 0 message, m0.
 hdec=hdec(indices)   ! hard decisions from received symbols
@@ -219,7 +226,14 @@ do iorder=1,nord
          if(nd1Kpt .le. ntheta) then
             if(n1.ne.iflag) cew=ieor(cebw,grow(:,n1))   ! same codeword as re-encoding me
             xw=ieor(cew,hw)
-            if(n1.eq.iflag) then
+! CE3TSK 2026-11-30: d1 is the mismatch of the trial MESSAGE in the first K places, and the two sums below add the
+! parity bits' to it - the codeword's distance only while its first K bits are that message. With a row left
+! without a pivot they are not: the distance came out wrong, and a nearer codeword could lose to a farther one.
+! Then the codeword itself is measured, as the order-0 word above and the pairs below always were. Where every row
+! has its pivot nothing changes, not a bit of the sum (test/fortran/osd_packed_vs_ref against the original).
+            if(.not.systematic) then
+               dd=osd_wsum(xw,absrx,1,N)
+            elseif(n1.eq.iflag) then
                dd=d1+osd_wsum(e2sw,absrx,K+1,N)
             else
                dd=d1+real(ieor(osd_bitof(cew,n1),int(hdec(n1))))*absrx(n1)
