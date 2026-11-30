@@ -307,6 +307,17 @@ namespace msk144
       }
     return mask;
   }
+  /* is the key's text one additions_mask () understands - nothing, ALL, or the six letters with blanks and commas?
+     (2026-11-29, the review of step 3) What is not - "ACX", "ALLL" - switches nothing on, and is KEPT in the ini as
+     it was written (additions_key ()): at first it was written back as "nothing", i.e. taken out of the ini at the
+     program's close, and the operator's slip was gone with no word and no trace. */
+  inline bool additions_readable (QString const& letters)
+  {
+    QString const t {letters.trimmed ().toUpper ()};
+    if (t == "ALL") return true;
+    for (QChar const c : t) if (!QString {"FACBDE ,"}.contains (c)) return false;
+    return true;
+  }
   // the key's value for a sum: the letters in the plan's order, nothing for none
   inline QString additions_letters (int mask)
   {
@@ -318,6 +329,12 @@ namespace msk144
     if (mask & add_D) t += 'D';
     if (mask & add_E) t += 'E';
     return t;
+  }
+
+  // what goes back into the ini: the sum's letters - or the text as it stood there, when it could not be read
+  inline QString additions_key (int mask, QString const& asRead)
+  {
+    return additions_readable (asRead) ? additions_letters (mask) : asRead;
   }
 
   /* The second look (D): a period that our own transmission ends is given to the decoder once more, whole, when its

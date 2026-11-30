@@ -818,6 +818,7 @@ private:
      on: [Common] MSK144Additions, the letters F A C B D E or ALL, no control in the GUI. None - the key not there -
      and the decoder is WSJT-X's, line for line (msk144feed.h additions_mask (), lib/msk144/msk144_extra.f90). */
   int m_mskAdd = 0;
+  QString m_mskAddText;          // the key as it stood in the ini: written back as it was when it could not be read
   bool mskSecondLook (Msk144Window& w) const;   // the period our transmission ends, for the decoder's second look (D)
   bool modeOffered (QString const& mode) const;
   void modeEntriesEnable (bool contestLocked);   // which entries of the Mode menu can be picked

@@ -1691,7 +1691,7 @@ void MainWindow::writeSettings()
   iniOnly ("SuperFoxFreq", m_superFoxBase, 750);
   iniOnly ("ShowOTP", m_showOTP, false);
   iniOnly ("MSK144Enabled", m_mskEnabled, false);   // CE3TSK 2026-11-19 (TODO.md 3.-277): kept where it is on, never written off
-  iniOnly ("MSK144Additions", msk144::additions_letters (m_mskAdd), QString {});   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where one is on
+  iniOnly ("MSK144Additions", msk144::additions_key (m_mskAdd, m_mskAddText), QString {});   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where one is on - and as it was written where it could not be read
   iniOnly ("UpdateCheck", m_updateCheckAuto, true);   // CE3TSK 2026-09-22: false = no background update check
   // a list, best server first (FoxVerifier.hpp); QSettings writes it "a, b" and one server as plain text
   iniOnly ("OTPUrl", m_foxVerifier ? m_foxVerifier->base_urls () : QStringList {FoxVerifier::default_base_url ()}, QStringList {FoxVerifier::default_base_url ()});
@@ -2180,7 +2180,11 @@ void MainWindow::readSettings()
   m_mskFtol=m_settings->value("MSK144FTol",50).toInt(); if(!(m_mskFtol>=20 && m_mskFtol<=500)) m_mskFtol=50;
   m_mskDepth=m_settings->value("MSK144Depth",3).toInt(); if(!(m_mskDepth>=1 && m_mskDepth<=3)) m_mskDepth=3;
   m_mskSh=m_settings->value("MSK144ShMsgs",false).toBool();   // (2026-11-18) short messages: off, as WSJT-X starts
-  m_mskAdd=msk144::additions_mask(m_settings->value("MSK144Additions",QString{}).toString());   // (2026-11-29, step 3) the decoder's additions: none
+  /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
+     takes an unquoted value with commas - MSK144Additions=F,A,C - for a list of strings, and a list's toString () is
+     empty: the letters never arrived, nothing was switched on, and the key was taken out of the ini at the close. */
+  m_mskAddText=m_settings->value("MSK144Additions",QString{}).toStringList().join(',');
+  m_mskAdd=msk144::additions_mask(m_mskAddText);
   mskMenuMark ();
   {   // CE3TSK step 5: FT2's own settings, defaulting to its recommended preset on a profile without them
     FT4Recipe const d = ft2_preset_recipe (FT2Preset::Recommended);
@@ -6347,14 +6351,16 @@ void MainWindow::mskPost (int k)
 /* CE3TSK 2026-11-29 (MSK144_PLAN.md step 3, addition D): the period that our own transmission is about to end, whole,
    for the decoder's second look - asked BEFORE the period is closed (the feed's count is let go there) and handed
    over AFTER it (monitor ()), so that it waits in the decoder's thread behind the period's last windows and its end.
-   False, and w left alone, when the second look is not switched on or not due (msk144feed.h). */
+   False, and w left alone, when the second look is not switched on or not due (msk144feed.h).
+   (The review of step 3) It is told what the period's own windows were told - the calls AND what we were sending
+   while it was received. At first it got the calls of then with the QSO progress of now, which the sequencer's
+   pass at the period's end has usually moved on: after a CQ of ours was answered it was told "sending the report"
+   with no DX call, and no longer tried "CQ" on the very period we had called CQ in. */
 bool MainWindow::mskSecondLook (Msk144Window& w) const
 {
   if (!m_mskDecoder || m_mskOf.run != m_mskRun
       || !msk144::second_look_due (m_mskAdd, m_diskData, m_mskOpen || m_mskEndPosted, m_mskK0, m_mskLastK)) return false;
-  w = m_mskOf;                         // the period's time, dial, calls and settings, as its last window had them
-  w.additions = m_mskAdd;
-  w.qso = static_cast<int> (m_QSOProgress);
+  w = m_mskOf;                         // the period's time, dial, calls, additions and QSO progress, as its last window had them
   w.samples.resize (m_mskLastK - m_mskK0);
   std::copy (dec_data.d2 + m_mskK0, dec_data.d2 + m_mskLastK, w.samples.begin ());
   w.second = true;

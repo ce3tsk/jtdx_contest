@@ -56,6 +56,8 @@ module msk144_extra_mod
 ! ---- the constants, each a setting (mx_env)
   logical :: mx_ready=.false.
   integer :: mx_trace=0                          !JTDX_MSK144_TRACE: 1 a tag behind each line of ours, 2 counts too
+  integer :: t_again=0                           !JTDX_TEST_MSK144_SECOND_AGAIN=1, for the tests alone: the second look
+                                                 !tells once more what the period has told (tools/ui-check/msk144qso.sh)
   integer :: f_cand=7                            !F  JTDX_MSK144_CAND
   real :: f_thr=2.6                              !F  JTDX_MSK144_CAND_THR   (WSJT-X 3.0)
   real :: f_thr2=12.0                            !F  JTDX_MSK144_CAND_THR2  (WSJT-X 12.0)
@@ -148,6 +150,7 @@ contains
     if(mx_ready) return
     mx_ready=.true.
     call mx_env_int('JTDX_MSK144_TRACE',mx_trace,0,2)
+    call mx_env_int('JTDX_TEST_MSK144_SECOND_AGAIN',t_again,0,1)
     call mx_env_int('JTDX_MSK144_CAND',f_cand,1,MXCAND)
     call mx_env_real('JTDX_MSK144_CAND_THR',f_thr,1.5,10.0)
     call mx_env_real('JTDX_MSK144_CAND_THR2',f_thr2,4.0,40.0)
@@ -274,9 +277,11 @@ subroutine msk144_extra_calls(mycall,hiscall)
 
   call mx_env()
   if(mycall.eq.s_my .and. hiscall.eq.s_dx .and. mx_qso.eq.s_qso) return
-  if(mycall.ne.s_my .or. hiscall.ne.s_dx) then
-     s_noise=-1.0; nmem=0; nprt=0; nping=0      !as mskrtd begins anew with another call
-  endif
+! (2026-11-29, the review of step 3) Nothing that is remembered is let go here. mskrtd begins anew when a call
+! changes, and at first so did this - and the DX call changes at every double click on a CQ and at every QSO's
+! end: a CQ heard a moment ago was forgotten at the click that answered it. What is remembered - the messages of
+! the last periods with their frequencies, the period's own, the frames kept, the noise level - is of what was
+! RECEIVED, whoever we are working; it goes at a new run (msk144_extra_forget).
   s_my=mycall; s_dx=hiscall; s_qso=mx_qso
   s_myok=.false.; s_dxok=.false.; nhint=0
 
@@ -1311,7 +1316,9 @@ end subroutine msk144_extra_window
 ! D, the second look: a period that is over, searched once more - while we transmit, when the decoder has nothing
 ! else to do. The windows lie a quarter of a window off those of the first look, the search is the wide one, and
 ! the additions that are switched on work as in the first look. Only what the period has not given yet is told,
-! each message once.
+! each message once. (For the tests alone, JTDX_TEST_MSK144_SECOND_AGAIN=1: it tells once more what the period has
+! told - so that a strong signal, which the first look has read, gives a line of the second look, and the way of
+! such a line through the running program can be seen without a ping that the first look happens to miss.)
 !   id2(npts)        the period's samples
 !   nwatch, nwatch0  the look goes on while nwatch stands at nwatch0: another thread counts nwatch on when audio
 !                    arrives again, and the look ends at its next window (the file mode hands over 0 and 0)
@@ -1334,12 +1341,14 @@ subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch
   character(len=37) :: msg
   character(len=2) :: how
   real :: pmax,pavg,fest,tdec,tsec
-  integer :: k,nok
-  logical :: lsilent,lok
+  integer :: k,nok,i,ntold
+  character(len=37) :: told(20)
+  logical :: lsilent,lok,lseen
   logical, external :: msk144_extra_printed
   integer, external :: msk144_extra_keeps
 
   nlines=0
+  ntold=0
   if(iand(mx_on,MX_D).eq.0 .or. nmax.lt.1) return
   if(nutc.ne.s_utc) return                       !what that period gave is not known here any more
   mycall12=mycall
@@ -1354,10 +1363,21 @@ subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch
      if(lsilent) cycle
      call msk144_extra_pass(cdat,ntol,real(nrxfreq),ndepth,.true.,tsec,msg,how,nok,fest,tdec)
      if(nok.eq.0) cycle
-     if(msk144_extra_printed(msg)) cycle
+     if(msk144_extra_printed(msg)) then
+        if(t_again.eq.0) cycle
+        lseen=.false.                            !the tests' switch: once more, but once
+        do i=1,ntold
+           if(told(i).eq.msg) lseen=.true.
+        enddo
+        if(lseen) cycle
+     endif
      if(how.eq.'F ') then                        !WSJT-X's own decoding, in a window that is not WSJT-X's
         call msk144_extra_screen_text(msg,lok)
         if(.not.lok) cycle
+     endif
+     if(ntold.lt.20) then
+        ntold=ntold+1
+        told(ntold)=msg
      endif
      nlines=nlines+1
      call msk144_extra_line(nutc,pmax,tsec+tdec,fest,msg,how,.true.,lines(nlines))
