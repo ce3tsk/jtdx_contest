@@ -520,6 +520,12 @@ subroutine jt9files(offset,nfiles,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,
         print*,'jt9files: argument',iarg-offset,' is longer than ',len(infile),' characters - skipped'; cycle
      endif
      call wav%read(infile)
+     ! CE3TSK 2026-12-01 (TODO.md 3.-325): a stereo file was read as if its two channels were one signal at twice
+     ! the length - nothing decoded, nothing said (test/decode/wavformat.sh)
+     if(wav%audio_format%num_channels.ne.1) then
+        print*,'jt9files: ',trim(infile),' is not mono - skipped'
+        close(unit=wav%lun); cycle
+     endif
      if(wav%audio_format%sample_rate.ne.12000) then
         print*,'jt9files: ',trim(infile),' is not 12000 Hz - skipped'
         close(unit=wav%lun); cycle

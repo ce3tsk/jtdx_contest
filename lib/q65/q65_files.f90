@@ -42,12 +42,27 @@
 ! The UTC is taken from the name as WSJT-X takes it: six digits before ".wav" are hhmmss, else "_" and four digits
 ! are hhmm (WSJT-X's simulator writes 000000_0001.wav ...: 00:01, 00:02 ...); the sequence, even or odd, follows
 ! from it.
+!
+! CE3TSK 2026-12-01 (TODO.md 3.-325, the review of step 0) - what is not decoded, and what is said:
+!   a period with an option the decoder is not written for (lib/q65/decode_q65.f90, q65_option_problem: a depth
+!   whose two low bits are nought - -d 4, -d 16 -, a range whose low end is not below its high end, a receive
+!   frequency above 5000 Hz, a time in the file's name that does not exist - 00:60) is REFUSED, with WSJT-X's two
+!   lines:
+!       <DecodeRejected> status=invalid operation=decode mode=66 input=<n> analysis=<n> attempt=1
+!       <DecodeFinished>   0   0        0
+!   n the file's place on the command line; and on the error output which option it was and what it may be. The
+!   averages are left as they were, and "again" does not try such a period a second time.
+!   A file that cannot be used is passed over with a line, and the run goes on with the next: one that cannot be
+!   opened, one that is no wav file, one that is not 12000 Hz, not 16 bit or not mono. (A stereo file was read as
+!   if its two channels were one signal at twice the length - nothing decoded, nothing said; a file that was not
+!   there ended the program with gfortran's "Fortran runtime error" and a backtrace.) WSJT-X's jt9 ends its whole
+!   run at such a file, status 2.
 
 subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nfb,mycall,hiscall,hisgrid,csettings)
 
   use readwav
   use, intrinsic :: iso_c_binding, only: c_int16_t,c_int64_t
-  use q65_host, only: decode_q65,q65_options
+  use q65_host, only: decode_q65,q65_options,q65_option_problem,Q65_OPTION_REFUSED
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -60,6 +75,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   integer(c_int16_t), allocatable :: id2(:)
   character(len=500) :: infile
   integer :: iarg,arglen,nutc,npts,nblocks,iblk,k0,k,nread,navail,nvalid,ndecoded,navg,status,neme,ipos,isize
+  integer :: ioswav
   intrinsic :: time
   logical :: lagain,lseconds,lok
 
@@ -100,7 +116,17 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
      if(arglen.gt.len(infile)) then
         print*,'q65_files: argument',iarg-offset,' is longer than ',len(infile),' characters - skipped'; cycle
      endif
-     call wav%read(infile)
+     call wav%read(infile,ioswav)
+     if(ioswav.eq.1) then
+        print*,'q65_files: ',trim(infile),' cannot be opened - skipped'; cycle
+     endif
+     if(ioswav.ne.0) then
+        print*,'q65_files: ',trim(infile),' is not a wav file - skipped'; cycle
+     endif
+     if(wav%audio_format%num_channels.ne.1) then
+        print*,'q65_files: ',trim(infile),' is not mono - skipped'
+        close(unit=wav%lun); cycle
+     endif
      if(wav%audio_format%sample_rate.ne.12000) then
         print*,'q65_files: ',trim(infile),' is not 12000 Hz - skipped'
         close(unit=wav%lun); cycle
@@ -137,10 +163,11 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
      opt%now=time()
      opt%repeat=.false.
      call decode_q65(id2,nvalid,opt,int(iarg-offset,c_int64_t),ndecoded,navg,status)
+     if(status.eq.Q65_OPTION_REFUSED) call refused(iarg-offset)
      write(*,1002) 0,ndecodes_or_none(status,ndecoded),navg
 1002 format('<DecodeFinished>',2i4,i9)
      call flush(6)
-     if(lagain) then
+     if(lagain .and. status.ne.Q65_OPTION_REFUSED) then
         opt%repeat=.true.
         call decode_q65(id2,nvalid,opt,int(iarg-offset,c_int64_t),ndecoded,navg,status)
         write(*,1002) 0,ndecodes_or_none(status,ndecoded),navg
@@ -156,11 +183,24 @@ contains
   integer function ndecodes_or_none(istat,n)
     integer, intent(in) :: istat,n
     ndecodes_or_none=n
-    if(istat.ne.0) then
+    if(istat.ne.0 .and. istat.ne.Q65_OPTION_REFUSED) then
        write(0,'(a,i0)') 'q65_files: the decoder refused the period, status ',istat
        ndecodes_or_none=0
     endif
   end function ndecodes_or_none
+
+! WSJT-X's line for a period its engine refuses (lib/decoder_engine.f90, write_decode_rejected - derived from it:
+! "invalid" is its word for an option out of range, 66 its number for Q65, the input and the analysis the file's
+! place in the run, the attempt 1), and on the error output what WSJT-X's line does not say: which option
+  subroutine refused(n)
+    integer, intent(in) :: n
+    character(len=24) :: field
+    character(len=48) :: limit
+    write(*,1003) n,n
+1003 format('<DecodeRejected> status=invalid operation=decode mode=66 input=',i0,' analysis=',i0,' attempt=1')
+    call q65_option_problem(opt,field,limit)
+    write(0,'(a)') 'q65_files: '//trim(infile)//' is refused - '//trim(field)//': '//trim(limit)
+  end subroutine refused
 
 end subroutine q65_files
 
