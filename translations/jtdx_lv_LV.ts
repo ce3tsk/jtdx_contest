@@ -7718,6 +7718,11 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>Short messages (Sh)</source>
         <translation>Īsie ziņojumi (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Pavedieni</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

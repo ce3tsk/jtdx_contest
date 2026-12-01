@@ -7719,6 +7719,11 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>Short messages (Sh)</source>
         <translation>Rövid üzenetek (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Szálak</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

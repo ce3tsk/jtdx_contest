@@ -7732,6 +7732,11 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>Short messages (Sh)</source>
         <translation>Lühisõnumid (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Lõimed</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

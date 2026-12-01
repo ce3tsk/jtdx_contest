@@ -7723,6 +7723,11 @@ Fortsæt denne log, eller start en ny?</translation>
         <source>Short messages (Sh)</source>
         <translation>Korte meddelser (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Tråde</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

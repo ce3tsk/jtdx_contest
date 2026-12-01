@@ -437,16 +437,20 @@ set (wsjt_FSRCS
   lib/msk144/genmsk40.f90
   lib/msk144/makepings.f90
   lib/msk144/msk_spectrum.f90
+  lib/msk144/msk_sync_pulses.f90
   lib/msk144/msk144_extra.f90
+  lib/msk144/msk144_fast_search.f90
   lib/msk144/msk144_files.f90
   lib/msk144/msk144_freq_search.f90
   lib/msk144/msk144_hash.f90
+  lib/msk144/msk144_threads.f90
   lib/msk144/msk144_window.f90
   lib/msk144/hspec.f90
   lib/msk144/msk144decodeframe.f90
   lib/msk144/msk144signalquality.f90
   lib/msk144/msk144spd.f90
   lib/msk144/msk144sync.f90
+  lib/msk144/msk40_fast_search.f90
   lib/msk144/msk40_freq_search.f90
   lib/msk144/msk40decodeframe.f90
   lib/msk144/msk40spd.f90
@@ -639,6 +643,23 @@ set (wsjt_FSRCS
   lib/superfox/ran1.f90
   lib/superfox/watterson_sf.f90
   )
+
+# CE3TSK 2026-11-30 (TODO.md 3.-322, MSK144_PLAN.md 5g): MSK144's fast frequency searches give back the numbers of
+# WSJT-X's own searches bit for bit - as long as the compiler fuses no multiply-add. A fused one rounds once where the
+# text rounds twice, and it would fuse other products in the fast searches' layout than in WSJT-X's (the default on
+# Apple Silicon, and on a PC built with -march=native): last bits differ. So the two fast searches are compiled
+# without fusing, and so are WSJT-X's two with tweak1 - what test/fortran/msk_fast_search holds them to. On a build
+# that fuses nothing anyway, every ordinary PC build, the flag changes nothing.
+# test/msk144_corrections.sh (the five files compiled with fusing allowed), test/msk144_wiring.sh
+if (CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
+  set_source_files_properties (
+    lib/msk144/msk144_fast_search.f90
+    lib/msk144/msk40_fast_search.f90
+    lib/msk144/msk144_freq_search.f90
+    lib/msk144/msk40_freq_search.f90
+    lib/msk144/tweak1.f90
+    PROPERTIES COMPILE_FLAGS -ffp-contract=off)
+endif ()
 
 set (ka9q_CSRCS
   lib/ftrsd/decode_rs.c

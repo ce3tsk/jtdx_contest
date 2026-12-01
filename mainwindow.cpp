@@ -1729,6 +1729,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("MSK144FTol",m_mskFtol);
   m_settings->setValue("MSK144Depth",m_mskDepth);
   m_settings->setValue("MSK144ShMsgs",m_mskSh);   // (2026-11-18) short messages
+  m_settings->setValue("MSK144threads",m_mskThreads);   // (2026-11-30) the threads of the decoder's searches, 0 Auto
   /* CE3TSK step 5: FT2's own values, one key per field of the recipe. They are written under
      their own names rather than shared with FT4 because the two modes want different answers:
      FT2 decodes a 3.75 s period against a 0.58 s deadline. */
@@ -2181,6 +2182,7 @@ void MainWindow::readSettings()
   m_mskFtol=m_settings->value("MSK144FTol",50).toInt(); if(!(m_mskFtol>=20 && m_mskFtol<=500)) m_mskFtol=50;
   m_mskDepth=m_settings->value("MSK144Depth",3).toInt(); if(!(m_mskDepth>=1 && m_mskDepth<=3)) m_mskDepth=3;
   m_mskSh=m_settings->value("MSK144ShMsgs",false).toBool();   // (2026-11-18) short messages: off, as WSJT-X starts
+  m_mskThreads=msk144::threads_setting(m_settings->value("MSK144threads",0).toInt());   // (2026-11-30) Auto; a number that is none is Auto
   /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
      takes an unquoted value with commas - MSK144Additions=F,A,C - for a list of strings, and a list's toString () is
      empty: the letters never arrived, nothing was switched on, and the key was taken out of the ini at the close. */
@@ -6327,6 +6329,7 @@ void MainWindow::mskPost (int k)
   w.shMsgs = mskShInEffect ();          // (2026-11-18) the decoder looks for his short messages too
   w.additions = m_mskAdd;               // (2026-11-29, step 3) this program's additions that are switched on,
   w.qso = static_cast<int> (m_QSOProgress);   // and what we are sending: which bits and messages are known beforehand
+  w.threads = m_mskThreads;             // (2026-11-30) and the threads of its frequency searches, 0 Auto
   w.run = m_mskRun;
   w.dial = static_cast<qint64> (m_freqNominal);
   w.replay = m_diskData;
@@ -6652,7 +6655,7 @@ void MainWindow::mskModeState ()
     }
 }
 
-// Decode > MSK144 decoding: the T/R period, F Tol and the depth - WSJT-X's values
+// Decode > MSK144 decoding: the T/R period, F Tol and the depth - WSJT-X's values; short messages; the threads
 void MainWindow::mskMenuSetup ()
 {
   m_mskTRGroup = new QActionGroup {this};
@@ -6682,6 +6685,16 @@ void MainWindow::mskMenuSetup ()
   for (auto a : {ui->actionMSK144_Fast, ui->actionMSK144_Normal, ui->actionMSK144_Deep}) a->setActionGroup (m_mskDepthGroup);
   connect (m_mskDepthGroup, &QActionGroup::triggered, this, [this] (QAction * a) {m_mskDepth = a->data ().toInt ();});
   connect (ui->actionMSK144_Sh, &QAction::triggered, this, [this] (bool on) {mskShSet (on);});   // the operator's click
+  /* (2026-11-30, MSK144_PLAN.md 5f) Threads - how many threads the decoder's frequency searches run on: Auto (the
+     form's entry) and one to eight. The count changes the time a window takes, never what it gives. */
+  m_mskThreadsGroup = new QActionGroup {this};
+  ui->actionMSK144_ThreadsAuto->setData (0); ui->actionMSK144_ThreadsAuto->setActionGroup (m_mskThreadsGroup);
+  for (int n = 1; n <= msk144::max_threads; ++n)
+    {
+      auto a = ui->menuMSK144_Threads->addAction (QString::number (n));
+      a->setCheckable (true); a->setData (n); a->setActionGroup (m_mskThreadsGroup);
+    }
+  connect (m_mskThreadsGroup, &QActionGroup::triggered, this, [this] (QAction * a) {m_mskThreads = a->data ().toInt ();});
 }
 
 /* CE3TSK 2026-11-18 (MSK144_PLAN.md section 17): short messages - WSJT-X's "Sh" box, here an entry of Decode > MSK144
@@ -6793,6 +6806,7 @@ void MainWindow::mskMenuMark ()
   for (auto a : m_mskFtolGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskFtol);
   for (auto a : m_mskDepthGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskDepth);
   ui->actionMSK144_Sh->setChecked (m_mskSh);
+  for (auto a : m_mskThreadsGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskThreads);
 }
 
 void MainWindow::diskDat()                                   //diskDat()

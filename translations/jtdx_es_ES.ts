@@ -7727,6 +7727,11 @@ QSO que contiene: %3
         <source>Short messages (Sh)</source>
         <translation>Mensajes cortos (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Hilos</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

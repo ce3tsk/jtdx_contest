@@ -46,7 +46,8 @@ program jt9
   logical :: lmsksh=.false.   ! CE3TSK 2026-11-18: -q, MSK144's short messages are decoded too
   ! CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): -3 LETTERS, this program's additions to the MSK144 decoder that are
   ! switched on (lib/msk144/msk144_extra.f90: F A C B D E, or ALL; none when not given), and -5 N, what we are sending
-  integer :: nmskadd=0,nmskqso=-1,imsk
+  integer :: nmskadd=0,nmskqso=-1,imsk,nmskthreads=0
+  integer, external :: msk144_search_threads   ! CE3TSK 2026-11-30: -j with --msk144
   character(len=12) :: cmskadd
   logical :: read_files = .true., tx9 = .false., display_help = .false.
   type (option) :: long_options(59) = [ &
@@ -108,7 +109,8 @@ program jt9
     option ('cand-thin', .true., 'N',                                           &
         'candidate list thinning (1-100), default 100', 'PERCENT'),             &
     option ('threads', .true., 'j',                                             &
-        'FT8 decoder threads, 0 = auto from core count like the GUI, default 0', 'THREADS'), &
+        'FT8 decoder threads, 0 = auto from core count like the GUI, default 0; with --msk144 the threads of'  &
+        //' its frequency searches, 0 = auto, at most 8', 'THREADS'), &
     option ('deep-osd', .false., 'O', 'OSD order 2 for every FT8 candidate (weak-signal mode)', ''), &
     option ('early-start', .false., 'y', 'FT8 early start as the GUI option: 48 blocks', ''),    &
     option ('hide-dupes', .false., 'u', 'hide FT8 dupe messages as the GUI option', ''),    &
@@ -238,6 +240,7 @@ program jt9
            read (optarg(:arglen), *) ncandthin
         case ('j')
            read (optarg(:arglen), *) nthreads
+           nmskthreads=nthreads   ! CE3TSK 2026-11-30: with --msk144, the threads of its searches
         case ('O')
            ldeeposd = .true.
         case ('y')
@@ -379,6 +382,17 @@ program jt9
      ! program will call it - not through multimode_decoder and not through the parameter block (lib/msk144/msk144_files.f90)
      if(mode.eq.144) then
         if(lperiodset) ntrmsk=ntrperiod
+        ! CE3TSK 2026-11-30 (MSK144_PLAN.md 5f): -j, the threads of MSK144's frequency searches - 0 Auto, 1 to 8, the
+        ! program's Decode > MSK144 decoding > Threads (lib/msk144/msk144_threads.f90); Auto when not given (nthreads
+        ! itself starts at 1 and is -m's too). The lines are the same at any count, so JTDX_MSK144_THREADS=1 has the
+        ! count said on the error output (test/decode/msk144equal.sh)
+        call msk144_threads_set(nmskthreads)
+        call get_environment_variable('JTDX_MSK144_THREADS',cremember,lremenv,iremenv)
+        if(iremenv.eq.0 .and. lremenv.gt.0 .and. cremember(1:1).eq.'1') then
+           call msk144_threads_get(imsk)
+           write(0,'(a,i0,a,i0,a,i0)') 'MSK144 threads: the pick ',imsk,' (0 is Auto), a search of 81 trial frequencies on ',   &
+                msk144_search_threads(81),', of 9 on ',msk144_search_threads(9)
+        endif
         call msk144_files(offset,remain,ntrmsk,ndepth,nrxfreq,nmsktol,mycall,hiscall,lmsksh,nmskadd,nmskqso)
      else
      call jt9files(offset,remain,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,   &

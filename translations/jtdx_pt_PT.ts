@@ -7709,6 +7709,11 @@ Continuar este log ou começar um novo?</translation>
         <source>Short messages (Sh)</source>
         <translation>Mensagens curtas (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Threads</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

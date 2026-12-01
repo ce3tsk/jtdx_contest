@@ -5180,6 +5180,12 @@ list. The list can be maintained in Settings (F2).</string>
        <string>F Tol</string>
       </property>
      </widget>
+     <widget class="QMenu" name="menuMSK144_Threads">
+      <property name="title">
+       <string>Threads</string>
+      </property>
+      <addaction name="actionMSK144_ThreadsAuto"/>
+     </widget>
      <addaction name="menuMSK144_TR"/>
      <addaction name="menuMSK144_FTol"/>
      <addaction name="separator"/>
@@ -5188,6 +5194,8 @@ list. The list can be maintained in Settings (F2).</string>
      <addaction name="actionMSK144_Deep"/>
      <addaction name="separator"/>
      <addaction name="actionMSK144_Sh"/>
+     <addaction name="separator"/>
+     <addaction name="menuMSK144_Threads"/>
     </widget>
     <widget class="QMenu" name="menuFT8_bandwidth">
      <property name="title">
@@ -7665,6 +7673,14 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="text">
     <string>Short messages (Sh)</string>
+   </property>
+  </action>
+  <action name="actionMSK144_ThreadsAuto">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Auto</string>
    </property>
   </action>
   <action name="actionFT4fast">

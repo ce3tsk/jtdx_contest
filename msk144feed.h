@@ -285,6 +285,13 @@ namespace msk144
     return line;
   }
 
+  /* CE3TSK 2026-11-30 (MSK144_PLAN.md 5f): Decode > MSK144 decoding > Threads - how many threads the decoder's
+     frequency searches run on: 0 Auto, 1 to max_threads. [Common] MSK144threads. What is decoded is the same at
+     any count; the time is not, and the best count is the machine's: Auto takes a thread for every two processors,
+     four where there are four, eight at most (lib/msk144/msk144_threads.f90, where the measurements are named). */
+  constexpr int max_threads = 8;
+  inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
+
   /* ---- this program's additions to WSJT-X's decoder (2026-11-29, MSK144_PLAN.md step 3 and section 21) ----
      Six of them, each switched on by its letter in [Common] MSK144Additions of the profile's ini - no control in the
      GUI yet, and none switched on when the key is not there: the decoder is then WSJT-X's, line for line.

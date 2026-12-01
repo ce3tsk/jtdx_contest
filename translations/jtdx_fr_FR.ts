@@ -7723,6 +7723,11 @@ Continuer ce log ou en commencer un nouveau ?</translation>
         <source>Short messages (Sh)</source>
         <translation>Messages courts (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Fils d'exécution</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

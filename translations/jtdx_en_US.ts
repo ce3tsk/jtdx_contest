@@ -7588,6 +7588,11 @@ Continue this log, or start a new one?</source>
         <source>Short messages (Sh)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

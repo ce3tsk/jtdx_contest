@@ -7719,6 +7719,11 @@ QSO 수: %3
         <source>Short messages (Sh)</source>
         <translation>짧은 메시지 (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>스레드</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

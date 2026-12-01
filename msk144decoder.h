@@ -44,6 +44,7 @@ struct Msk144Window
      (msk144::additions_mask), and what we are sending, 0 CQ, 1 to 5 Tx1 to Tx5 (WSJT-X's QSO progress; -1 not told) */
   int additions = 0;
   int qso = -1;
+  int threads = 0;           // (2026-11-30, MSK144_PLAN.md 5f) the threads of the decoder's frequency searches: 0 Auto, 1 to 8
   /* the second look (addition D): `samples` is then a whole period, not a window, and the look is given up when the
      decoder's watch () no longer stands at secondWatch - audio is arriving again */
   bool second = false;

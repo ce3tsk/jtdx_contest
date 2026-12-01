@@ -19,6 +19,8 @@ extern "C" {
   void msk144_in_program_ ();
   // lib/msk144/msk144_extra.f90 (2026-11-29, MSK144_PLAN.md step 3)
   void msk144_extra_set_ (int * non, int * nqso);
+  // lib/msk144/msk144_threads.f90 (2026-11-30, MSK144_PLAN.md 5f)
+  void msk144_threads_set_ (int * n);
   void msk144_extra_forget_ ();
   void msk144_second_ (short id2[], int * npts, int * nutc, int * ntol, int * nrxfreq, int * ndepth,
                        char const * mycall, char const * hiscall, int * nwatch, int * nwatch0, float * tlate,
@@ -118,6 +120,10 @@ void Msk144Decoder::setAdditions (Msk144Window const& w)
   int add {w.additions & msk144::add_all};
   int qso {w.qso};
   msk144_extra_set_ (&add, &qso);
+  /* (2026-11-30, MSK144_PLAN.md 5f) and how many threads the frequency searches run on - Decode > MSK144 decoding >
+     Threads, 0 Auto: as the additions, told before every window and before a second look */
+  int threads {msk144::threads_setting (w.threads)};
+  msk144_threads_set_ (&threads);
 }
 
 /* CE3TSK 2026-11-29 (MSK144_PLAN.md step 3, addition D): the second look - a period that is over, whole, through

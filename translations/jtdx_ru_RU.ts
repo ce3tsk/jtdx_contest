@@ -7733,6 +7733,11 @@ QSO в нём: %3
         <source>Short messages (Sh)</source>
         <translation>Короткие сообщения (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Потоки</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

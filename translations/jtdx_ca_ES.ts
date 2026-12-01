@@ -7728,6 +7728,11 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <source>Short messages (Sh)</source>
         <translation>Missatges curts (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Fils</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

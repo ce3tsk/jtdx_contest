@@ -7723,6 +7723,11 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>Short messages (Sh)</source>
         <translation>Kratke poruke (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Dretve</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

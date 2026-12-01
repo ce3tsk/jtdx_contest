@@ -7721,6 +7721,11 @@ Fortsätta denna logg eller börja en ny?</translation>
         <source>Short messages (Sh)</source>
         <translation>Korta meddelanden (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Trådar</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -7719,6 +7719,11 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <source>Short messages (Sh)</source>
         <translation>Korte berichten (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>Threads</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

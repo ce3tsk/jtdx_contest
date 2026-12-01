@@ -821,6 +821,10 @@ private:
      and the decoder is WSJT-X's, line for line (msk144feed.h additions_mask (), lib/msk144/msk144_extra.f90). */
   int m_mskAdd = 0;
   QString m_mskAddText;          // the key as it stood in the ini: written back as it was when it could not be read
+  /* (2026-11-30, MSK144_PLAN.md 5f) Decode > MSK144 decoding > Threads: how many threads the decoder's frequency
+     searches run on - 0 Auto, 1 to 8 (msk144feed.h threads_setting (), lib/msk144/msk144_threads.f90). [Common]
+     MSK144threads. */
+  int m_mskThreads = 0;
   bool mskSecondLook (Msk144Window& w);   // the period our transmission ends, for the decoder's second look (D)
   bool modeOffered (QString const& mode) const;
   void modeEntriesEnable (bool contestLocked);   // which entries of the Mode menu can be picked
@@ -832,6 +836,7 @@ private:
   QActionGroup * m_mskTRGroup = nullptr;
   QActionGroup * m_mskFtolGroup = nullptr;
   QActionGroup * m_mskDepthGroup = nullptr;
+  QActionGroup * m_mskThreadsGroup = nullptr;
   QList<QByteArray> m_mskLines;  // the decoder's lines on their way through readFromStdout ()
   int m_mskLastK = 0;            // the samples of the period at the block before: fewer now, a new period has begun
   bool m_mskOwn = false;         // (2026-11-19, TODO.md 3.-275) ... if that count is the feed's own: this block came a block after the one before

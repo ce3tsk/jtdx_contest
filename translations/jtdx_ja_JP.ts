@@ -7718,6 +7718,11 @@ QSO 数：%3
         <source>Short messages (Sh)</source>
         <translation>ショートメッセージ (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>スレッド数</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

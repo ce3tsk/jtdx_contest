@@ -7718,6 +7718,11 @@ Continue this log, or start a new one?</source>
         <source>Short messages (Sh)</source>
         <translation>短信息 (Sh)</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Threads</source>
+        <translation>线程</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
