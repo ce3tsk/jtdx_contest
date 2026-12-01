@@ -189,7 +189,17 @@ program q65sim
            xphi=phi
            z=cmplx(cos(xphi),sin(xphi))
            k=k+1
-           if(k.ge.1) cdat(k)=cdat(k) + sig*z
+! CE3TSK 2026-12-01 (TODO.md 3.-326, the review of step 0, finding R4): THIS PROGRAM'S OWN CORRECTION of WSJT-X
+! 3.3.0-beta11's line "if(k.ge.1) cdat(k)=cdat(k) + sig*z" - the one line of lib/q65 that is neither WSJT-X's nor
+! a module's name (test/q65_verbatim.sh holds it). cdat has NMAX = 300 x 12000 places, a period of 300 s; its
+! transmission is 293.76 s long and starts a second into the period: with a DT above 5.24 s the last samples'
+! k runs past NMAX and the store is past the array. WSJT-X's build does that in silence, into what lies behind
+! cdat in memory - in its build the array the audio is made of: with DT 5.4 the period's first 3838 samples carry
+! the transmission's last 1920, and from there on its audio is this line's, byte for byte (test/decode/q65equal.sh
+! row 10). This program's build checks array bounds: q65sim ended there with "Index 3600001 of dimension 1 of
+! array cdat above upper bound of 3600000" and left an empty wav file - for a start as late as the decoder itself
+! still looks for (5.5 s, "Decode after EME delay"). What lies behind the period's end is not sent.
+           if(k.ge.1 .and. k.le.NMAX) cdat(k)=cdat(k) + sig*z
         enddo
      enddo
      

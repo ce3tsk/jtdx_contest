@@ -39,6 +39,12 @@
 ! gives "*** bad message ***" and no tones. Not taken over: WSJT-X's pack77 without "legacy" in its name refuses
 ! a free text of more than 13 characters too; the Q65 files give that name three-word messages of calls alone.
 !
+! CE3TSK 2026-12-01 (TODO.md 3.-326, the review of step 0, its findings R1 and R3): and two things of a TYPE 4
+! message - one call in full, one by its hash - are WSJT-X's here and not this program's packer's
+! (q65_type4_rule): the sub-type is nought, never the -1 this program's pack77 leaves standing where one of the
+! calls is one its chkcall refuses; and a third word that is not RRR, RR73 or 73 makes the message none, where
+! this program's pack77 packs it without that word.
+!
 ! WHAT IS NOT WSJT-X'S: the messages themselves are packed and unpacked by this program's packjt77, with its rules.
 ! It refuses to unpack what WSJT-X prints in a few cases (the RTTY Roundup exchange and telemetry, which are switched
 ! off at the head of packjt77.f90; a hashed call it has reason to distrust), and it can name a hashed call from the
@@ -116,6 +122,7 @@ subroutine pack77_for_state(state,msg0,i3,n3,c77,status)
   n3=-1
   c77=' '
   call jtdx_pack77(msg,i3,n3,c77,0)
+  call q65_type4_rule(msg0,i3,n3,c77)
   call q65_free_text_rule(msg0,i3,n3,c77)
   if(present(status)) status=merge(PACK77_STATUS_ENCODED,PACK77_STATUS_NOT_ENCODED,i3.ge.0)
 end subroutine pack77_for_state
@@ -132,6 +139,7 @@ subroutine pack77(msg0,i3,n3,c77,status)
   n3=-1
   c77=' '
   call jtdx_pack77(msg,i3,n3,c77,1)
+  call q65_type4_rule(msg0,i3,n3,c77)
   call q65_free_text_rule(msg0,i3,n3,c77)
   if(present(status)) status=merge(PACK77_STATUS_ENCODED,PACK77_STATUS_NOT_ENCODED,i3.ge.0)
 end subroutine pack77
@@ -147,9 +155,29 @@ subroutine q65_free_text_rule(msg0,i3,n3,c77)
   character(len=77), intent(inout) :: c77
   character(len=42), parameter :: alphabet=' 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ+-./?'
   character(len=37) :: norm
+  integer :: i
+  logical :: ok
+
+  call q65_normal(msg0,norm)
+  ok=len_trim(norm).ge.1
+  if(ok .and. i3.eq.0 .and. n3.eq.0) then
+     do i=1,len_trim(norm(1:13))
+        if(index(alphabet,norm(i:i)).eq.0) ok=.false.
+     enddo
+  endif
+  if(ok) return
+  i3=-1
+  n3=-1
+  c77=' '
+end subroutine q65_free_text_rule
+
+! The message as WSJT-X reads it before it packs: a NUL as a blank, letters in upper case, blanks at its head and
+! runs of blanks dropped
+subroutine q65_normal(msg0,norm)
+  character(len=*), intent(in) :: msg0
+  character(len=37), intent(out) :: norm
   character(len=1) :: c,c0
   integer :: i,j
-  logical :: ok
 
   norm=' '
   c0=' '
@@ -163,17 +191,49 @@ subroutine q65_free_text_rule(msg0,i3,n3,c77)
      norm(j:j)=c
      c0=c
   enddo
-  ok=len_trim(norm).ge.1
-  if(ok .and. i3.eq.0 .and. n3.eq.0) then
-     do i=1,len_trim(norm(1:13))
-        if(index(alphabet,norm(i:i)).eq.0) ok=.false.
-     enddo
-  endif
-  if(ok) return
+end subroutine q65_normal
+
+! CE3TSK 2026-12-01 (TODO.md 3.-326, the review of step 0: findings R1 and R3) - a message of type 4, one call in
+! full and one by its hash, as this program's pack77 gives it back and WSJT-X 3.3.0-beta11's does not. THIS IS A
+! FIX OF THE ADAPTER'S FIRST FORM, which handed both on as they came:
+!   - THE SUB-TYPE LEFT AT -1 (R1). This program's pack77 sets n3 to nought where it finds both calls well formed.
+!     Where one is not - a call its chkcall refuses: YW18FIFA, VK4FABC, 3DA0AB - and the other stands in angle
+!     brackets, it sets the type and leaves n3 as it entered: -1, the "no hint" this module hands it. WSJT-X's
+!     genq65 takes a message for packed when neither number is below nought ("if(i3.lt.0 .or. n3.lt.0) go to
+!     998"), so every message of such a call was "*** bad message ***": no tones from q65sim, and the decoder's
+!     list of the messages expected of such a DX call held nothing - "<K1ABC> YW18FIFA RR73" with both calls
+!     known was decoded without the list (q0) where WSJT-X decodes it from the list (q3), some 4 dB weaker. A
+!     type from 1 on has no sub-type: nought, as WSJT-X gives it.
+!   - A THIRD WORD THAT IS NOT RRR, RR73 OR 73 (R3). Type 4 has two bits for those three and for nothing. This
+!     program's pack77 takes any other third word - a report, a grid - for nothing and packs the message WITHOUT
+!     it; WSJT-X refuses the message ("Cannot encode message"). The decoder's list asks for "<my call> his call
+!     -50" to "... R+49" when both calls are compound: 200 entries that were all the one message without a
+!     report, and the list decode of that very message failed on its own copies (reproduced: "<PJ4/AA1AAA>
+!     VP2E/BB2BBB" at -25 dB, both calls known - q3 in WSJT-X three periods of three, here q0 once and nothing
+!     twice). Refused here as in WSJT-X: no type, no bits - the generator then says "*** bad message ***" and
+!     the list's entry is empty.
+! Tests: test/fortran/q65_pack77.f90, test/decode/q65equal.sh rows 1, 10 and 16
+subroutine q65_type4_rule(msg0,i3,n3,c77)
+  character(len=*), intent(in) :: msg0
+  integer, intent(inout) :: i3,n3
+  character(len=77), intent(inout) :: c77
+  character(len=37) :: norm,w3
+  integer :: i1,i2
+
+  if(i3.lt.1) return
+  if(n3.lt.0) n3=0
+  if(i3.ne.4) return
+  call q65_normal(msg0,norm)
+  i1=index(norm,' ')                         !behind the first word
+  if(i1.lt.2) return
+  i2=index(norm(i1+1:),' ')                  !behind the second
+  if(i2.lt.2) return
+  w3=norm(i1+i2+1:)                          !the third word, and whatever follows it
+  if(w3.eq.' ' .or. w3.eq.'RRR' .or. w3.eq.'RR73' .or. w3.eq.'73') return
   i3=-1
   n3=-1
   c77=' '
-end subroutine q65_free_text_rule
+end subroutine q65_type4_rule
 
 subroutine pack77_legacy_truncating_fallback(msg0,i3,n3,c77,status)
   character(len=*), intent(in) :: msg0

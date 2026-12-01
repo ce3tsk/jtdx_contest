@@ -7,6 +7,7 @@ subroutine fillhash(numthreads,lfill)
   logical, intent(in) :: lfill
   character*13 cw
   integer n10dx,n12dx,n22dx
+  integer mz   ! CE3TSK 2026-12-01: how many entries are moved down (below)
 
   if(.not.lremloaded) call remember_load(data_dir)
   if(lfill) then
@@ -28,10 +29,18 @@ subroutine fillhash(numthreads,lfill)
         endif
 
 ! New entry: move table down, making room for new one at the top
-        ihash22(nzhash:2:-1)=ihash22(nzhash-1:1:-1)
+! CE3TSK 2026-12-01 (TODO.md 3.-326, the review of Q65's step 0, finding R5; seen 2026-10-18, 3.-134, and
+! 2026-11-18, 3.-270): THE FIRST CALL PUT INTO AN EMPTY TABLE WAS LOST WHEN THE SECOND WENT IN. This read
+! "TABLE(COUNT:2:-1)=TABLE(COUNT-1:1:-1)" - the entries moved down were one fewer than the table held, which is
+! right only once it is full (the oldest drops out). With one entry nothing moved, and the new entry was written
+! over it (WSJT-X moves the whole table, MAXHASH entries, whatever it holds). Now the entries the table holds are
+! moved, up to its size.
+! The same lines: save_hash_mycall and save_hash_txcall, lib/ft8v2/packjt77.f90 (what it cost is said there).
+        mz=min(nzhash+1,MAXHASH)
+        ihash22(mz:2:-1)=ihash22(mz-1:1:-1)
 
 ! Add the new entry
-        calls22(nzhash:2:-1)=calls22(nzhash-1:1:-1)
+        calls22(mz:2:-1)=calls22(mz-1:1:-1)
         ihash22(1)=n22
         calls22(1)=cw
         if(nzhash.lt.MAXHASH) nzhash=nzhash+1

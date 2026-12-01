@@ -248,6 +248,7 @@ end function ihashcall
 subroutine save_hash_mycall(c13,n10,n12,n22)
 
   character*13 c13,cw
+  integer m   ! CE3TSK 2026-12-01: how many entries are moved down (below)
 
   cw=c13 
   if(cw(1:1).eq.' ' .or. cw(1:5).eq.'<...>') return
@@ -269,10 +270,22 @@ subroutine save_hash_mycall(c13,n10,n12,n22)
   endif
 
 ! New entry: move table down, making room for new one at the top
-  ihash22(nzhash:2:-1)=ihash22(nzhash-1:1:-1)
+! CE3TSK 2026-12-01 (TODO.md 3.-326, the review of Q65's step 0, finding R5; seen 2026-10-18, 3.-134, and
+! 2026-11-18, 3.-270): THE FIRST CALL PUT INTO AN EMPTY TABLE WAS LOST WHEN THE SECOND WENT IN. This read
+! "TABLE(COUNT:2:-1)=TABLE(COUNT-1:1:-1)" - the entries moved down were one fewer than the table held, which is
+! right only once it is full (the oldest drops out). With one entry nothing moved, and the new entry was written
+! over it (WSJT-X moves the whole table, MAXHASH entries, whatever it holds). Now the entries the table holds are
+! moved, up to its size.
+! In the running program the first call is my own, put in when my call is set, and the DX call or the first
+! station heard took its place: my call by its 22-bit hash as the station SENDING read <...> (as the station
+! called it is known by its own hash). In a decoder run without my call (jtdxjt9's file modes without -c) it is
+! the first station heard: "CQ YW18FIFA", then "<YW18FIFA> BB2BBB -05" read, then "<...> BB2BBB RR73".
+! The same lines: save_hash_txcall below, lib/fillhash.f90. Test: test/fortran/hash_insert.f90
+  m=min(nzhash+1,MAXHASH)
+  ihash22(m:2:-1)=ihash22(m-1:1:-1)
 
 ! Add the new entry
-  calls22(nzhash:2:-1)=calls22(nzhash-1:1:-1)
+  calls22(m:2:-1)=calls22(m-1:1:-1)
   ihash22(1)=n22
   calls22(1)=cw
   if(nzhash.lt.MAXHASH) nzhash=nzhash+1
@@ -286,6 +299,7 @@ subroutine save_hash_txcall(c13,n10,n12,n22,lhashit)
 
   character*13 c13,cw
   logical, intent(in) :: lhashit
+  integer m   ! CE3TSK 2026-12-01: how many entries are moved down (below)
 
   cw=c13 
   if(cw(1:1).eq.' ' .or. cw(1:5).eq.'<...>') return
@@ -309,10 +323,20 @@ subroutine save_hash_txcall(c13,n10,n12,n22,lhashit)
     endif
 
 ! New entry: move table down, making room for new one at the top
-    itxhash22(nztxhash:2:-1)=itxhash22(nztxhash-1:1:-1)
+! CE3TSK 2026-12-01 (TODO.md 3.-326, the review of Q65's step 0, finding R5; seen 2026-10-18, 3.-134, and
+! 2026-11-18, 3.-270): THE FIRST CALL PUT INTO AN EMPTY TABLE WAS LOST WHEN THE SECOND WENT IN. This read
+! "TABLE(COUNT:2:-1)=TABLE(COUNT-1:1:-1)" - the entries moved down were one fewer than the table held, which is
+! right only once it is full (the oldest drops out). With one entry nothing moved, and the new entry was written
+! over it (WSJT-X moves the whole table, MAXHASH entries, whatever it holds). Now the entries the table holds are
+! moved, up to its size.
+! This is the table of the calls WE send by their hash, five of them: a message of ours that names two - "<PJ4/K1ABC>
+! W9XYZ -11" puts both in - read its own first call back as <...> when the table was empty (q65code's and
+! msk144code's "Message sent" line). The same lines: save_hash_mycall above, lib/fillhash.f90.
+    m=min(nztxhash+1,MAXTXHASH)
+    itxhash22(m:2:-1)=itxhash22(m-1:1:-1)
 
 ! Add the new entry
-    txcalls22(nztxhash:2:-1)=txcalls22(nztxhash-1:1:-1)
+    txcalls22(m:2:-1)=txcalls22(m-1:1:-1)
     itxhash22(1)=n22
     txcalls22(1)=cw
     if(nztxhash.lt.MAXTXHASH) nztxhash=nztxhash+1
