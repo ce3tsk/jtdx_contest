@@ -13,9 +13,13 @@
 #   cmake -DNM=<nm> -DLIB=<static library> -DSTAMP=<file written on success> -P check_module_globals.cmake
 
 # Declared on purpose: the upstream timer's PRIVATE counters, and the SuperFox code dimensions.
+# CE3TSK 2026-12-01 (Q65_PLAN.md step 0): q65's i0 and j0 are declared in WSJT-X 3.3.0-beta11's module q65
+# (lib/q65/q65.f90, "integer, pointer :: i0", "j0") - the place of the sync peak in the spectra, pointers into the
+# decoder's state that its routines share on purpose. No implied-DO made them.
 set (allowed
   timer_impl_MOD_i timer_impl_MOD_j timer_impl_MOD_l timer_impl_MOD_m timer_impl_MOD_lu
   sfox_mod_MOD_kk sfox_mod_MOD_mm sfox_mod_MOD_nn sfox_mod_MOD_nq sfox_mod_MOD_ns sfox_mod_MOD_nz
+  q65_MOD_i0 q65_MOD_j0
   )
 
 file (REMOVE "${STAMP}")

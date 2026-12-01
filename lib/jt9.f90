@@ -47,10 +47,16 @@ program jt9
   ! CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): -3 LETTERS, this program's additions to the MSK144 decoder that are
   ! switched on (lib/msk144/msk144_extra.f90: F A C B D E, or ALL; none when not given), and -5 N, what we are sending
   integer :: nmskadd=0,nmskqso=-1,imsk,nmskthreads=0
+  ! CE3TSK 2026-12-01 (Q65_PLAN.md step 0): --q65, file mode only (lib/q65/q65_files.f90). -p is its T/R period in
+  ! SECONDS, 60 when not given (WSJT-X's own default); -i its F Tol, 10 when not given (what WSJT-X's jt9 takes when
+  ! its -F is not given); -0 LIST the mode's other settings, KEY=VALUE separated by commas
+  integer :: ntrq65=60,ntolq65=10
+  logical :: ltolset=.false.
+  character(len=200) :: cq65set=''
   integer, external :: msk144_search_threads   ! CE3TSK 2026-11-30: -j with --msk144
   character(len=12) :: cmskadd
   logical :: read_files = .true., tx9 = .false., display_help = .false.
-  type (option) :: long_options(59) = [ &
+  type (option) :: long_options(61) = [ &
     option ('help', .false., 'h', 'Display this help message', ''),          &
     option ('version', .false., 'v',                                      &
         'Print name, version and shared-memory interface fingerprint',     &
@@ -150,7 +156,12 @@ program jt9
         //' Tx5; not given: everything is tried', 'N'), &
     option ('superfox', .true., 'o',                                          &
         'SuperFox receive (SuperHound): even slots go to the SuperFox decoder, which looks for the sync tone'  &
-        //' HERTZ either side of -f (normally -f 750 -o 50); 0 off, default 0', 'HERTZ') ]
+        //' HERTZ either side of -f (normally -f 750 -o 50); 0 off, default 0', 'HERTZ'), &
+    option ('q65', .false., '7', 'Q65 mode, file mode only: every file one T/R period, decoded as WSJT-X''s'   &
+        //' jt9 --q65 does; -p is the period in SECONDS here (15 30 60 120 300, default 60), -b the sub-mode A-E,'  &
+        //' -i F Tol (default 10), -d 1-3 (+16 averaging, +128 auto clear), -f -L -H -c -x -g as given', ''), &
+    option ('mode-settings', .true., '0', 'Q65: the other settings, KEY=VALUE separated by commas - qso=0..5,'  &
+        //' drift=0..50, single, avg, autoclear, eme=0|1, pileup, cqonly, again (give it as -0)', 'LIST') ]
 
   character(len=12) :: mycall, hiscall
   character(len=6) :: mygrid, hisgrid
@@ -170,7 +181,7 @@ program jt9
   wisfile=C_NULL_CHAR
   mycall=''; hiscall=''; mygrid=''; hisgrid=''
   do
-     call getopt('hvs:e:a:b:r:m:p:d:f:w:t:9642TL:S:H:c:G:x:g:8C:K:E:R:A:WN:j:OyuzXQM:l:B:k:I:D:F:J:P:U:V:Y:Z:n:o:1i:q3:5:',   &
+     call getopt('hvs:e:a:b:r:m:p:d:f:w:t:9642TL:S:H:c:G:x:g:8C:K:E:R:A:WN:j:OyuzXQM:l:B:k:I:D:F:J:P:U:V:Y:Z:n:o:1i:q3:5:70:',   &
           long_options,c,   &
           optarg,arglen,stat,offset,remain,.true.)
      if (stat .ne. 0) then
@@ -291,6 +302,11 @@ program jt9
            mode = 144
         case ('i')
            read (optarg(:arglen), *) nmsktol
+           ltolset = .true.          ! CE3TSK 2026-12-01: --q65 takes it too, and has another default
+        case ('7')   ! CE3TSK 2026-12-01: Q65 (Q65_PLAN.md step 0)
+           mode = 66
+        case ('0')   ! CE3TSK 2026-12-01: Q65's other settings (lib/q65/q65_files.f90)
+           cq65set = optarg(:min(arglen,len(cq65set)))
         case ('q')   ! CE3TSK 2026-11-18: MSK144's short messages
            lmsksh = .true.
         case ('3')   ! CE3TSK 2026-11-29: MSK144's additions, by their letters
@@ -394,6 +410,13 @@ program jt9
                 msk144_search_threads(81),', of 9 on ',msk144_search_threads(9)
         endif
         call msk144_files(offset,remain,ntrmsk,ndepth,nrxfreq,nmsktol,mycall,hiscall,lmsksh,nmskadd,nmskqso)
+     ! CE3TSK 2026-12-01 (Q65_PLAN.md step 0): Q65 too has a decoder of its own - WSJT-X 3.3.0-beta11's, an object
+     ! that is handed a period and a list of options (lib/q65/decode_q65.f90), not the parameter block
+     else if(mode.eq.66) then
+        if(lperiodset) ntrq65=ntrperiod
+        if(ltolset) ntolq65=nmsktol
+        call q65_files(offset,remain,ntrq65,nsubmode,ndepth,nrxfreq,ntolq65,flow,fhigh,mycall,hiscall,hisgrid,   &
+             trim(cq65set))
      else
      call jt9files(offset,remain,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,   &
           nswlcycles,nsens,nrxfsens,naggr,lswl,ncandthin,nthreads,ldeeposd,learly,lhidedupes,ltwo,lalt,lagcccomp,   &

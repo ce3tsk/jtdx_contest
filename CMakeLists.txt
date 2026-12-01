@@ -423,6 +423,29 @@ set (wsjt_FSRCS
   lib/ft4/ft4sim.f90
   lib/ft2/ft2sim.f90
   lib/ft8_decode.f90
+  # CE3TSK 2026-12-01 (Q65_PLAN.md step 0): the Q65 decoder - WSJT-X 3.3.0-beta11's files, in file mode only
+  # (jtdxjt9 --q65). test/q65_verbatim.sh holds every line of them that is not WSJT-X's. This program's own:
+  # q65_pack77.f90 (what stands between them and this program's packjt77), decode_q65.f90 (the decoder's host),
+  # q65_files.f90 (file mode). q65sim and q65code are programs of their own, below
+  lib/q65/types.f90
+  lib/q65/fftw_tsan.f90
+  lib/q65/q65_pack77.f90
+  lib/q65/q65_apset.f90
+  lib/q65/q65_workspace.f90
+  lib/q65/q65_codec.f90
+  lib/q65/q65_callers.F90
+  lib/q65/q65.f90
+  lib/q65/q65_decode.f90
+  lib/q65/genq65.f90
+  lib/q65/q65_ap.f90
+  lib/q65/q65_loops.f90
+  lib/q65/q65_set_list.f90
+  lib/q65/q65_set_list2.f90
+  lib/q65/q65_encoding_modules.f90
+  lib/q65/spec64.f90
+  lib/q65/sec0.f90
+  lib/q65/decode_q65.f90
+  lib/q65/q65_files.f90
   # CE3TSK 2026-11-17 (MSK144_PLAN.md step 0): the MSK144 decoder - WSJT-X 3.0.2's routines, in file mode only
   # (jtdxjt9 --msk144). msk144sim and msk144code are programs of their own, below
   lib/msk144/analytic.f90
@@ -697,6 +720,19 @@ set (wsjt_CSRCS
   lib/superfox/qpc/qpc_measured.c
   lib/superfox/qpc/qpc_scl.c
   lib/superfox/qpc/qpc_subs.c
+# CE3TSK 2026-12-01 (Q65_PLAN.md step 0): the Q65 codec - the Q-ary repeat-accumulate code (15,65) over GF(64) and
+# its decoder by Nico Palermo IV3NWV (the qracodes project, GPL v3 or later), from WSJT-X 3.3.0-beta11
+# lib/qra/q65, unchanged; q65.c includes fadengauss.c and fadenlorentz.c, the two fading models' tables.
+# q65_subs.c is WSJT-X's bridge to Fortran. ft8_tsan.c (WSJT-X's lib/ft8var): the marks WSJT-X's Fortran sets
+# around FFT planning for a thread-sanitizer build - empty routines otherwise, and the Q65 files call two of them.
+  lib/q65/q65.c
+  lib/q65/q65_subs.c
+  lib/q65/qracodes.c
+  lib/q65/qra15_65_64_irr_e23.c
+  lib/q65/npfwht.c
+  lib/q65/pdmath.c
+  lib/q65/normrnd.c
+  lib/q65/ft8_tsan.c
   )
 
 set (wsjt_qt_UISRCS
@@ -1427,6 +1463,17 @@ target_include_directories (msk144sim PRIVATE ${CMAKE_BINARY_DIR}/fortran_module
 add_executable (msk144code lib/msk144/msk144code.f90 jtdx.rc)
 target_link_libraries (msk144code wsjt_fort wsjt_cxx)
 target_include_directories (msk144code PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
+
+# CE3TSK 2026-12-01 (Q65_PLAN.md step 0): WSJT-X 3.3.0-beta11's two Q65 tools. q65sim writes periods of a simulated
+# Q65 signal (message, sub-mode, frequency, Doppler spread, DT, drift, T/R period, number of files, SNR);
+# q65code shows a message's symbols and tones
+add_executable (q65sim lib/q65/q65sim.f90 jtdx.rc)
+target_link_libraries (q65sim wsjt_fort wsjt_cxx)
+target_include_directories (q65sim PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
+
+add_executable (q65code lib/q65/q65code.f90 jtdx.rc)
+target_link_libraries (q65code wsjt_fort wsjt_cxx)
+target_include_directories (q65code PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
 
 # CE3TSK: SuperFox test tools (SUPERFOX_PLAN.md). sfoxsim writes SuperFox audio, sfrx decodes
 # wav files through sfrx_sub, which hands them to the same sfrx_core the decoder process calls

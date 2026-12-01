@@ -1,0 +1,270 @@
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 0): file mode for Q65 - jtdxjt9 --q65 file1.wav [file2.wav ...].
+!
+! The measuring instrument of the Q65 work, and the twin of WSJT-X 3.3.0-beta11's jt9 --q65: every file is one
+! recorded T/R period, handed to the decoder as WSJT-X's own decoder process hands it over, and the lines are
+! WSJT-X's (lib/q65/decode_q65.f90 says what they are). After each file a line
+!     <DecodeFinished>   0 <messages> <1000 x even periods + odd periods in the averages>
+! as WSJT-X prints it. The files of one run are decoded by ONE decoder, in the order given: with averaging on
+! (-d 17, 18, 19 or -0 avg) a run of files of the same sequence averages, as periods on the air do.
+!
+!   --q65                 this mode
+!   -p SECONDS            the T/R period: 15 30 60 120 300 (default 60, WSJT-X's) - seconds in this mode
+!   -b LETTER             the sub-mode, A to E (default A)
+!   -f HERTZ              the receive frequency (default 1500)
+!   -i HERTZ              F Tol (default 10, what WSJT-X's jt9 takes when its -F is not given). Give it as -i: no
+!                         long option that takes a value works (lib/options.f90, see lib/msk144/msk144_files.f90)
+!   -L HERTZ  -H HERTZ    the range that is searched for signals (default 0 to 5000, what this program's Wide Graph
+!                         can hand over; WSJT-X's jt9 takes 200 to 4000 when not told - give both programs the same)
+!   -d DEPTH              1 Fast, 2 Normal, 3 Deep (default 1); as in WSJT-X 16 more is "Enable averaging" and 128
+!                         more "Auto Clear Avg after decode" (-d 19: Deep with averaging)
+!   -c CALL  -x CALL  -g GRID   my call, the DX call and its grid (blank when not given; WSJT-X's jt9 takes K1ABC
+!                         for my call when not told). The DX call is what the list decode (q3) is made of.
+!   -0 LIST               the mode's other settings, KEY=VALUE separated by commas; a key alone is KEY=1:
+!        qso=N            the QSO progress, 0 to 5 (0 calling CQ ... 5 signing off): which a priori passes are tried
+!        drift=N          Max Drift, 0 to 50 (default 0; WSJT-X's jt9 cannot be told and takes 0)
+!        single           Single decode: the target signal alone, no other signals of the period
+!        avg              Enable averaging (-d's 16)
+!        autoclear        Auto Clear Avg after decode (-d's 128)
+!        eme=0|1          Decode after EME delay: the start of the signal is looked for up to 5.5 s late and not 1 s.
+!                         Not given: on for a period of 60 s and off otherwise - what WSJT-X's jt9 does
+!        pileup           Q65 Pileup: the spare 78th bit is not taken for known in the a priori passes
+!        cqonly           a priori "CQ" only (the program hands it over when nothing was transmitted for a while)
+!        again            each file is decoded a second time as the Decode button decodes it: Deep, the target alone,
+!                         the period's spectra kept and the period not counted into the average a second time
+!
+! The file: 12000 Hz, 16 bit, mono. It is read as WSJT-X's jt9 reads it - in blocks of 3456 samples, as many whole
+! blocks as the period holds (a period of 30 s: 104 blocks, 359424 samples; the last 576 are left at zero), and a
+! file that ends before that gives WSJT-X's own line " EOF on input file <name>" and is decoded with what it holds
+! (a file that holds fewer samples than its header says - a recording that was cut off - too: what is there is
+! counted from the file's length, not believed from the header).
+! This is on purpose and unlike lib/msk144/msk144_files.f90, which reads every sample: here the two programs are
+! compared line for line, and the last bits of a sum decide a marginal decode.
+! The UTC is taken from the name as WSJT-X takes it: six digits before ".wav" are hhmmss, else "_" and four digits
+! are hhmm (WSJT-X's simulator writes 000000_0001.wav ...: 00:01, 00:02 ...); the sequence, even or odd, follows
+! from it.
+
+subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nfb,mycall,hiscall,hisgrid,csettings)
+
+  use readwav
+  use, intrinsic :: iso_c_binding, only: c_int16_t,c_int64_t
+  use q65_host, only: decode_q65,q65_options
+
+  implicit none
+  integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
+  integer, intent(in) :: offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nfb
+  character(len=12), intent(in) :: mycall,hiscall
+  character(len=6), intent(in) :: hisgrid
+  character(len=*), intent(in) :: csettings
+  type(wav_header) wav
+  type(q65_options) :: opt
+  integer(c_int16_t), allocatable :: id2(:)
+  character(len=500) :: infile
+  integer :: iarg,arglen,nutc,npts,nblocks,iblk,k0,k,nread,navail,nvalid,ndecoded,navg,status,neme,ipos,isize
+  intrinsic :: time
+  logical :: lagain,lseconds,lok
+
+  if(ntrperiod.ne.15 .and. ntrperiod.ne.30 .and. ntrperiod.ne.60 .and. ntrperiod.ne.120 .and. ntrperiod.ne.300) then
+     print*,'q65_files: the T/R period (-p) is in seconds here, 15 30 60 120 or 300 - got',ntrperiod
+     return
+  endif
+  if(nsubmode.lt.0 .or. nsubmode.gt.4) then
+     print*,'q65_files: the sub-mode (-b) is A to E'
+     return
+  endif
+
+  opt%period=ntrperiod
+  opt%submode=nsubmode
+  opt%receive_frequency=nrxfreq
+  opt%tolerance=min(ntol,1000)
+  opt%low_frequency=nfa
+  opt%high_frequency=min(nfb,5000)
+  opt%effort=iand(ndepth,3)
+  opt%average=iand(ndepth,16).ne.0
+  opt%auto_clear=iand(ndepth,128).ne.0
+  opt%mycall=mycall
+  opt%hiscall=hiscall
+  opt%hisgrid=hisgrid
+  neme=-1
+  lagain=.false.
+  call q65_settings(csettings,opt,neme,lagain,lok)
+  if(.not.lok) return
+  opt%eme=ntrperiod.eq.60
+  if(neme.ge.0) opt%eme=neme.ne.0
+
+  npts=ntrperiod*12000
+  nblocks=npts/NBLK
+  allocate(id2(npts))
+
+  do iarg=offset+1,offset+nfiles
+     call get_command_argument(iarg,infile,arglen)
+     if(arglen.gt.len(infile)) then
+        print*,'q65_files: argument',iarg-offset,' is longer than ',len(infile),' characters - skipped'; cycle
+     endif
+     call wav%read(infile)
+     if(wav%audio_format%sample_rate.ne.12000) then
+        print*,'q65_files: ',trim(infile),' is not 12000 Hz - skipped'
+        close(unit=wav%lun); cycle
+     endif
+     if(wav%audio_format%bits_per_sample.ne.16) then
+        print*,'q65_files: ',trim(infile),' is not 16 bit - skipped'
+        close(unit=wav%lun); cycle
+     endif
+     inquire(unit=wav%lun,pos=ipos,size=isize)             !where the samples begin, and how long the file is
+     navail=max(0,min(wav%data_size/2,(isize-ipos+1)/2))
+     id2=0
+     nvalid=0
+     do iblk=1,nblocks
+        k0=(iblk-1)*NBLK
+        k=min(iblk*NBLK,npts)
+        nread=max(0,min(k-k0,navail-k0))
+        if(nread.gt.0) read(unit=wav%lun) id2(k0+1:k0+nread)
+        if(nread.eq.0) then
+           print*,'EOF on input file ',trim(infile)
+           exit
+        endif
+        nvalid=k0+nread
+        if(nread.lt.k-k0) then
+           print*,'EOF on input file ',trim(infile)
+           exit
+        endif
+     enddo
+     close(unit=wav%lun)
+
+     call q65_wav_utc(infile,nutc,lseconds)
+     if(.not.lseconds) nutc=100*nutc
+
+     opt%utc=nutc
+     opt%now=time()
+     opt%repeat=.false.
+     call decode_q65(id2,nvalid,opt,int(iarg-offset,c_int64_t),ndecoded,navg,status)
+     write(*,1002) 0,ndecodes_or_none(status,ndecoded),navg
+1002 format('<DecodeFinished>',2i4,i9)
+     call flush(6)
+     if(lagain) then
+        opt%repeat=.true.
+        call decode_q65(id2,nvalid,opt,int(iarg-offset,c_int64_t),ndecoded,navg,status)
+        write(*,1002) 0,ndecodes_or_none(status,ndecoded),navg
+        call flush(6)
+     endif
+  enddo
+
+  deallocate(id2)
+  return
+
+contains
+
+  integer function ndecodes_or_none(istat,n)
+    integer, intent(in) :: istat,n
+    ndecodes_or_none=n
+    if(istat.ne.0) then
+       write(0,'(a,i0)') 'q65_files: the decoder refused the period, status ',istat
+       ndecodes_or_none=0
+    endif
+  end function ndecodes_or_none
+
+end subroutine q65_files
+
+! The time in a wav file's name, as WSJT-X 3.3.0-beta11 reads it (lib/jt9_input_validation.f90,
+! parse_wav_filename_nutc - derived from it): the six characters before ".wav" or ".WAV" when they are all digits,
+! hhmmss; else four digits behind a "_", hhmm; else nought.
+subroutine q65_wav_utc(filename,nutc,includes_seconds)
+
+  implicit none
+  character(len=*), intent(in) :: filename
+  integer, intent(out) :: nutc
+  logical, intent(out) :: includes_seconds
+  integer :: dot,ios,length,n
+
+  nutc=0
+  includes_seconds=.false.
+  length=len_trim(filename)
+  if(length.eq.0) return
+  dot=index(filename(:length),'.',back=.true.)
+  if(dot.eq.0) return
+  if(length-dot.ne.3) return
+  if(filename(dot:length).ne.'.wav' .and. filename(dot:length).ne.'.WAV') return
+  n=dot-1                                    !the name without its extension is filename(1:n)
+  if(n.ge.6) then
+     if(verify(filename(n-5:n),'0123456789').eq.0) then
+        read(filename(n-5:n),*,iostat=ios) nutc
+        if(ios.eq.0) then
+           includes_seconds=.true.
+           return
+        endif
+     endif
+  endif
+  if(n.ge.5) then
+     if(filename(n-4:n-4).eq.'_' .and. verify(filename(n-3:n),'0123456789').eq.0) then
+        read(filename(n-3:n),*,iostat=ios) nutc
+        if(ios.eq.0) return
+     endif
+  endif
+  nutc=0
+
+  return
+end subroutine q65_wav_utc
+
+! -0's list: KEY=VALUE separated by commas, a key alone is KEY=1 (the head of this file says which keys).
+subroutine q65_settings(list,opt,neme,lagain,lok)
+
+  use q65_host, only: q65_options
+  implicit none
+  character(len=*), intent(in) :: list
+  type(q65_options), intent(inout) :: opt
+  integer, intent(inout) :: neme
+  logical, intent(inout) :: lagain
+  logical, intent(out) :: lok
+  integer :: i1,i2,ie,n,ios
+  character(len=16) :: key
+
+  lok=.true.
+  i1=1
+  do while(i1.le.len_trim(list))
+     i2=index(list(i1:),',')
+     if(i2.eq.0) then
+        i2=len_trim(list)
+     else
+        i2=i1+i2-2
+     endif
+     if(i2.ge.i1) then
+        n=1
+        ie=index(list(i1:i2),'=')
+        if(ie.eq.0) then
+           key=list(i1:i2)
+        else
+           key=list(i1:i1+ie-2)
+           read(list(i1+ie:i2),*,iostat=ios) n
+           if(ios.ne.0) then
+              print*,'jtdxjt9: -0 '//list(i1:i2)//' - the value is not a number'
+              lok=.false.
+              return
+           endif
+        endif
+        select case(trim(key))
+        case('qso')
+           if(n.lt.0 .or. n.gt.5) go to 900
+           opt%qso_progress=n
+        case('drift')
+           if(n.lt.0 .or. n.gt.50) go to 900
+           opt%max_drift=n
+        case('single');    opt%single_decode=n.ne.0
+        case('avg');       opt%average=n.ne.0
+        case('autoclear'); opt%auto_clear=n.ne.0
+        case('eme');       neme=min(1,abs(n))
+        case('pileup');    opt%pileup=n.ne.0
+        case('cqonly');    opt%ap_cq_only=n.ne.0
+        case('again');     lagain=n.ne.0
+        case default
+           print*,'jtdxjt9: -0 takes qso= drift= single avg autoclear eme= pileup cqonly again - not '//list(i1:i2)
+           lok=.false.
+           return
+        end select
+     endif
+     i1=i2+2
+  enddo
+  return
+
+900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50'
+  lok=.false.
+  return
+end subroutine q65_settings
