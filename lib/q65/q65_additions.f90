@@ -28,18 +28,27 @@
 !          asks for a search before it makes it and takes it only when it was made from exactly what the ladder
 !          hands over. What is printed is what is printed without D - only sooner.
 !
+!   E (16) what was read is taken out, and a look under it (lib/q65/q65_subtract.f90): each signal the period's first
+!          look read from this period alone is taken out of the period's audio - its 85 tones are known - and what is
+!          left is decoded once more, everything of it, nothing counted into the averages a second time; what the
+!          first look did not print is printed. FT8's and FT4's subtraction, for Q65: a signal that lies under one
+!          some 13 dB stronger is not read without it, and WSJT-X passes over every signal that begins inside the
+!          width of one it has decoded (Q65_PLAN.md 8f). The host does it (decode_q65.f90); nothing of WSJT-X's is
+!          touched.
+!
 ! One decoder a process (decode_q65.f90), so one set of switches.
 module q65_additions
   implicit none
   private
   public :: q65_additions_set,q65_additions_get,q65_addition
-  public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_ALL
+  public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_ALL
 
   integer, parameter :: Q65_ADD_B=1            !the list decode at every signal of the period
   integer, parameter :: Q65_ADD_A=2            !... against the list of the station last heard there
   integer, parameter :: Q65_ADD_C=4            !a second look at the period with the drift search
   integer, parameter :: Q65_ADD_D=8            !the fine search side by side, in threads
-  integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D  !every addition there is
+  integer, parameter :: Q65_ADD_E=16           !what was read is taken out of the audio, and a look under it
+  integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E  !every addition there is
 
   integer, save :: additions=0
 

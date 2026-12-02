@@ -35,10 +35,14 @@
 !                         at every signal of the period (B); 2 against the list of the station last heard at that
 !                         signal's frequency in this run (A, which asks for B); 4 a second look at each period with
 !                         the drift search (C); 8 the fine search side by side, in threads (D: the same lines,
-!                         sooner). Not given, or 0: none - WSJT-X's decoder as it is
+!                         sooner); 16 what a period's first look read is taken out of its audio and the rest is
+!                         decoded once more (E: with it the run ends with a line on the error output - the looks,
+!                         the signals taken out and left in, the least their tones fell by, the lines found under
+!                         them). Not given, or 0: none - WSJT-X's decoder as it is
 !        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: the machine's, eight
 !                         at most. With D the run ends with a line on the error output: how often searches were made
-!                         ahead, how many, how many of them the ladder used and how many it was refused
+!                         ahead, how many, how many of them the ladder used and how many it was refused - and, at
+!                         its end, how many were stopped on the way because the ladder was not going to ask
 !        sidetest=K       a test's (test/decode/q65add.sh): 1 to 17 - every search D makes ahead is recorded with
 !                         its K-th input changed, and not one of them may be used; 99 - every search the ladder
 !                         takes is compared with WSJT-X's own, made in its place (the last two counts of the line)
@@ -76,6 +80,9 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_host, only: decode_q65,q65_options,q65_option_problem,Q65_OPTION_REFUSED
   use q65_additions, only: q65_addition,Q65_ADD_D   ! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition D)
   use q65_side, only: q65_side_counts
+  use q65_side, only: q65_side_stopped
+  use q65_host, only: q65_host_taken   ! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition E)
+  use q65_additions, only: Q65_ADD_E
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -89,6 +96,8 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   character(len=500) :: infile
   integer :: iarg,arglen,nutc,npts,nblocks,iblk,k0,k,nread,navail,nvalid,ndecoded,navg,status,neme,ipos,isize
   integer :: ioswav,nbatch,nmade,nused,nrefused,ncompared,ndiffer
+  integer :: nlooks,ntaken,nleft,nfound,nstopped
+  real :: least
   intrinsic :: time
   logical :: lagain,lseconds,lok
 
@@ -194,9 +203,15 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   ! CE3TSK 2026-12-02 (step 3, D): what was searched ahead, for the tests - said with D on, and whenever anything
   ! was searched ahead at all
   call q65_side_counts(nbatch,nmade,nused,nrefused,ncompared,ndiffer)
-  if(q65_addition(Q65_ADD_D) .or. nbatch.gt.0) write(0,'(6(a,i0))')                                            &
+  call q65_side_stopped(nstopped)
+  if(q65_addition(Q65_ADD_D) .or. nbatch.gt.0) write(0,'(7(a,i0),a)')                                          &
        'q65_files: side by side - searched ahead ',nbatch,' times, ',nmade,' searches, ',nused,' used, ',     &
-       nrefused,' refused, ',ncompared,' compared with WSJT-X''s own, ',ndiffer
+       nrefused,' refused, ',ncompared,' compared with WSJT-X''s own, ',ndiffer,'; ',nstopped,' stopped'
+  ! CE3TSK 2026-12-02 (step 3, E): what was taken out, for the tests - said with E on, and whenever a look was taken
+  call q65_host_taken(nlooks,ntaken,nleft,nfound,least)
+  if(q65_addition(Q65_ADD_E) .or. nlooks.gt.0) write(0,'(5(a,i0))')                                              &
+       'q65_files: taken out - ',nlooks,' looks under what was read, ',ntaken,' signals taken out, ',nleft,      &
+       ' left in, the least by ',int(least),' dB, lines found under them ',nfound
 
   deallocate(id2)
   return
@@ -339,7 +354,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   enddo
   return
 
-900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, add 0 to 15, threads 0 to 32, sidetest 0 to 17 or 99'
+900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, add 0 to 31, threads 0 to 32, sidetest 0 to 17 or 99'
   lok=.false.
   return
 end subroutine q65_settings

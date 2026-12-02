@@ -50,6 +50,9 @@ module q65_host
   use q65_heard, only: q65_heard_period,q65_heard_note,q65_heard_clear   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3, addition A)
   use q65_additions, only: q65_addition,Q65_ADD_C   ! CE3TSK 2026-12-02 (step 3, addition C): the second look
   use q65_side, only: q65_side_reset   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
+  use q65_additions, only: Q65_ADD_E   ! CE3TSK 2026-12-02 (step 3, addition E): what was read is taken out, a look under it
+  use q65_subtract, only: q65_take_out
+  use q65_tx, only: genq65_for_state
 
   implicit none
   private
@@ -57,6 +60,7 @@ module q65_host
   public :: q65_option_problem,Q65_OPTION_REFUSED
   public :: q65_program_lines,q65_program_line,Q65_MARK
   public :: q65_host_curves
+  public :: q65_host_taken
 
 ! decode_q65's status for a period that was not handed to the decoder: an option it is not written for
   integer, parameter :: Q65_OPTION_REFUSED=-2
@@ -89,6 +93,20 @@ module q65_host
   character(len=37), save :: seen(Q65_SEEN_MAX)
   integer, save :: nseen=0
   logical, save :: second_look=.false.
+! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition E): what the first look read of this period alone - not from the
+! averages - is kept with where it was read: the signals to take out of the audio for the look at what lay under
+! them. And what that look did, counted for the run (q65_host_taken; the file mode says it).
+  integer, parameter :: Q65_OUT_MAX=40
+  type :: q65_read
+     character(len=37) :: message=' '
+     real :: freq=0.,dt=0.
+     integer :: flag=0
+  end type q65_read
+  type(q65_read), save :: got(Q65_OUT_MAX)
+  integer, save :: ngot=0
+  logical, save :: under_look=.false.
+  integer, save :: nlooks=0,ntaken=0,nleft=0,nfound=0
+  real, save :: least_db=0.
   character(len=1), parameter :: Q65_MARK='='
 
 contains
@@ -158,10 +176,96 @@ contains
        call dec%decode_pcm(q65_decoded,id2,nsamples,look,input_id,status2)
        second_look=.false.
     endif
+    ! (step 3, E) what the first look read of this period is taken out of its audio, and what is left is decoded
+    ! once more, for what lay under it - not of a repeat
+    if(q65_addition(Q65_ADD_E) .and. status.eq.0 .and. .not.options%repeat .and. ngot.gt.0) then
+       call look_under(id2,nsamples,options,input_id)
+    endif
+    ngot=0
     call dec%get_curves(even_count,odd_count,df,dt,empty_current,empty_average,count)
     ndecoded=dec%decoded
     navg=1000*even_count+odd_count
   end subroutine decode_q65
+
+! CE3TSK 2026-12-02 (step 3, E): the period once more with what was read taken out of it.
+! A signal is taken out only when its message comes back from WSJT-X's own generator as it was printed (a call
+! shown as <...> does not), with the decoder's own hash tables and codec; one read from the averages was not kept
+! (it may not be readable in this period at all), and the second look's (C's, a drifting signal) neither.
+! The decode: the same period number and not a repeat - so nothing is counted into the averages a second time and
+! every signal is looked for, not the one at the Rx frequency alone. The engine keeps a period's spectra and its
+! analytic signal for a repeat: they are another audio's now, and are set aside before the look and after it (a
+! repeat of the period that follows decodes the audio as it came).
+  subroutine look_under(id2,nsamples,options,input_id)
+    integer(c_int16_t), contiguous, intent(in) :: id2(:)
+    integer, intent(in) :: nsamples
+    type(q65_options), intent(in) :: options
+    integer(c_int64_t), intent(in) :: input_id
+    integer(c_int16_t), allocatable :: rest(:)
+    real, allocatable :: dd(:)
+    integer :: npts,nsps,i,itone(85),i3,n3,ichk,iflag,nout,status2
+    real :: tstart,f,dt,gone
+    character(len=37) :: msg,msgsent
+
+    npts=options%period*12000
+    if(size(id2).lt.npts .or. .not.associated(dec%state)) return
+    nsps=1800
+    if(options%period.eq.30) nsps=3600
+    if(options%period.eq.60) nsps=7200
+    if(options%period.eq.120) nsps=16000
+    if(options%period.eq.300) nsps=41472
+    tstart=0.5
+    if(options%period.ge.60) tstart=1.0
+    allocate(dd(npts))
+    dd=id2(1:npts)
+    nout=0
+    do i=1,ngot
+       msg=got(i)%message
+       ichk=0
+       iflag=got(i)%flag
+       i3=-1
+       n3=-1
+       itone=0
+       call genq65_for_state(msg,ichk,msgsent,itone,i3,n3,iflag,dec%knowledge,dec%codec)
+       gone=0.
+       if(msgsent.eq.got(i)%message .and. i3.ge.0) then
+          call q65_take_out(dd,npts,itone,nsps,2**options%submode,got(i)%freq,got(i)%dt,tstart,f,dt,gone)
+       endif
+       if(gone.gt.0.) then
+          nout=nout+1
+          if(ntaken.eq.0 .or. gone.lt.least_db) least_db=gone
+          ntaken=ntaken+1
+       else
+          nleft=nleft+1
+       endif
+    enddo
+    if(nout.eq.0) return
+    allocate(rest(size(id2)))
+    rest=id2
+    rest(1:npts)=int(max(-32768.,min(32767.,anint(dd))),c_int16_t)
+    nlooks=nlooks+1
+    dec%state%spectra_valid=.false.
+    dec%state%analytic_valid=.false.
+    second_look=.true.
+    under_look=.true.
+    call q65_side_reset()
+    call dec%decode_pcm(q65_decoded,rest,nsamples,options,input_id,status2)
+    under_look=.false.
+    second_look=.false.
+    dec%state%spectra_valid=.false.
+    dec%state%analytic_valid=.false.
+  end subroutine look_under
+
+! What the looks under what was read did in this run: how many there were, the signals taken out and those left
+! in, the least a signal's tones fell by (dB), and the lines found under them.
+  subroutine q65_host_taken(looks,taken,left,found,least)
+    integer, intent(out) :: looks,taken,left,found
+    real, intent(out) :: least
+    looks=nlooks
+    taken=ntaken
+    left=nleft
+    found=nfound
+    least=least_db
+  end subroutine q65_host_taken
 
 ! The first option the decoder is not handed, and what it may be - field blank when there is none. WSJT-X's
 ! engine keeps the depth, the switches and the contest as numbers and checks them; here the depth is the decoder's
@@ -278,6 +382,16 @@ contains
           seen(nseen)=decoded
        endif
     endif
+    ! (step 3, E) what the first look reads of this period alone is kept with where it was read; what the look
+    ! under it prints is counted
+    if(idec.ge.0 .and. .not.second_look .and. nused.lt.2 .and. ngot.lt.Q65_OUT_MAX) then
+       ngot=ngot+1
+       got(ngot)%message=decoded
+       got(ngot)%freq=freq
+       got(ngot)%dt=dt
+       got(ngot)%flag=iflagdec
+    endif
+    if(idec.ge.0 .and. under_look) nfound=nfound+1
     display_utc=nutc
     if(ntrperiod.ge.60) display_utc=nutc/100
 

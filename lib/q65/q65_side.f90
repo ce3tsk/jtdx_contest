@@ -52,6 +52,7 @@ module q65_side
   implicit none
   private
   public :: q65_side_loops,q65_side_reset,q65_side_threads,q65_side_test,q65_side_counts
+  public :: q65_side_stopped
 
   integer, parameter :: MAXSIG=20        !q65's candidates(20,3)
   integer, parameter :: MAXPASS=3        !the ladder's passes are 0 to npasses, and npasses is 1, 2 or 3
@@ -85,6 +86,21 @@ module q65_side
   integer, save :: last_signal=0         !the last of the other signals the ladder asked for
   logical, save :: ahead=.true.          !the other signals are searched ahead (not once one was refused)
   integer, save :: nbatch=0,nmade=0,nused=0,nrefused=0,ncompared=0,ndiffer=0
+! (2026-12-02, after the first form made a period with a strong signal in it slower, not faster:) a search made
+! ahead that the ladder will not ask for is STOPPED. The ladder passes over a signal that lies inside the width of
+! one it has decoded, and takes a signal's passes only until one decodes. So, among the searches made at one
+! time, a signal's is not wanted once a signal BEFORE it in the ladder's order has decoded with it inside its
+! width, and a pass's is not wanted once a pass before it has decoded. A search asks before every fading width
+! it tries (side_loops) and before it is kept. Stopping one the ladder then asks for after all (the earlier
+! decode was a message read before: the ladder does not note such a one) costs time alone - the ladder makes
+! its own.
+  integer, save :: nstopped=0                    !searches stopped on the way
+  integer, save :: btasks=0                      !the searches of this time: how many,
+  integer, save :: bdone(MAXSIG+1)=0             !  which of them have decoded,
+  real, save :: bf0(MAXSIG+1)=0.                 !  where each one's signal is
+  real, save :: bf1(MAXSIG+1)=0.                 !  and where it was decoded
+  real, save :: blow=0.,bhigh=0.                 !  the ladder's width: a signal from blow to bhigh above a decode
+  logical, save :: bpasses=.false.               !  one signal, a search a pass
 
 contains
 
@@ -121,6 +137,12 @@ contains
     compared=ncompared
     differ=ndiffer
   end subroutine q65_side_counts
+
+! ... and the searches stopped on the way, because the ladder was not going to ask for them.
+  subroutine q65_side_stopped(stopped)
+    integer, intent(out) :: stopped
+    stopped=nstopped
+  end subroutine q65_side_stopped
 
   integer function threads_wanted()
     threads_wanted=threads
@@ -162,6 +184,23 @@ contains
     if(e%mark(1).ne.mark(1) .or. e%mark(2).ne.mark(2)) return
     same=.true.
   end function same
+
+! Is the search itask, of those made at this time, one the ladder will not ask for? (Outside such a time: no.)
+  logical function unwanted(itask)
+    integer, intent(in) :: itask
+    integer :: m
+    real :: fdiff
+
+    unwanted=.false.
+    if(itask.le.1 .or. itask.gt.btasks) return
+    !$omp critical(q65_side_done)
+    do m=1,itask-1
+       if(bdone(m).eq.0) cycle
+       fdiff=bf0(itask)-bf1(m)
+       if(bpasses .or. (fdiff.gt.blow .and. fdiff.lt.bhigh)) unwanted=.true.
+    enddo
+    !$omp end critical(q65_side_done)
+  end function unwanted
 
 ! The ladder's question before a call of q65_loops, with that call's arguments: icand the signal (0 the one at the
 ! Rx frequency, else its number among the period's other signals), ipass the pass, codec the decoder's own, and
@@ -288,7 +327,7 @@ contains
     real :: baud,fk,fdiff,xdt1,f1,snr2,drift
     character(len=78) :: c78
     character(len=13) :: recent(size(recent_calls))
-    logical :: failed,inside
+    logical :: failed,inside,stopped
     external q65_ap
 
     np=q65_work%npasses
@@ -319,6 +358,7 @@ contains
              if(fdiff.gt.-baud*mode_q65 .and. fdiff.lt.65*baud*mode_q65) inside=.true.
           enddo
           if(inside) cycle
+          if(memo(k,0)%made) cycle                   !searched an earlier time
           nsig=nsig+1
           sig(nsig)=k
           sxdt(nsig)=q65_work%candidates(k,2)
@@ -365,8 +405,16 @@ contains
 
     failed=.false.
     recent=recent_calls                              !the unpacker's, this thread's own: as the ladder left it
+    btasks=ntask                                     !what "not wanted" is asked of (unwanted)
+    bdone(1:ntask)=0
+    bpasses=nsig.eq.1
+    blow=-(6000.0/nsps2)*mode_q65
+    bhigh=65*(6000.0/nsps2)*mode_q65
+    do i=1,ntask
+       bf0(i)=sf0(min(i,nsig))
+    enddo
     !$omp parallel do num_threads(nuse) schedule(dynamic,1) default(shared) &
-    !$omp& private(me,n,p,p1,p2,xdt1,f1,snr2,dat4,idec,ibw,idfbest,idtbest,ndistbest,nrc,e)
+    !$omp& private(me,n,p,p1,p2,xdt1,f1,snr2,dat4,idec,ibw,idfbest,idtbest,ndistbest,nrc,e,stopped)
     do itask=1,ntask
        me=0
        !$ me=omp_get_thread_num()
@@ -381,19 +429,26 @@ contains
        endif
        call select_q65_codec(slot(me)%codec)
        do p=p1,p2
+          if(unwanted(itask)) exit                   !the ladder will not ask for it: not begun
           ibw=UNSET
           nrc=UNSET
           dat4=UNSET
           snr2=0.
           call side_loops(slot(me)%workspace,c00,npts2,nsps2,nsubmode,ndepth,sjpk(n),sxdt(n),sf0(n),stype(p,n),   &
                mode_q65,ibwa,ibwb,drift,maxiters,smask(:,p,n),ssym(:,p,n),xdt1,f1,snr2,dat4,idec,                &
-               ibw,idfbest,idtbest,ndistbest,nrc)
+               ibw,idfbest,idtbest,ndistbest,nrc,itask,stopped)
           if(q65_codec_status().ne.0) then
              !$omp critical(q65_side_failed)
              failed=.true.
              !$omp end critical(q65_side_failed)
              exit
           endif
+          if(stopped) then                           !stopped on the way: nothing of it is kept
+             !$omp atomic
+             nstopped=nstopped+1
+             exit
+          endif
+          if(unwanted(itask)) exit                   !not wanted any more when it ended: not kept either
           e=>memo(sig(n),p)                          !one task alone writes a signal's pass
           e%npts2=npts2
           e%nsps2=nsps2
@@ -426,10 +481,17 @@ contains
           e%nrc=nrc
           if(test.ge.1 .and. test.lt.COMPARE) call spoil(e)
           e%made=.true.
-          if(idec.ge.0) exit
+          if(idec.ge.0) then                         !decoded: what it covers is not wanted from here on
+             !$omp critical(q65_side_done)
+             bf1(itask)=f1
+             bdone(itask)=1
+             !$omp end critical(q65_side_done)
+             exit
+          endif
        enddo
     enddo
     !$omp end parallel do
+    btasks=0
     call select_q65_codec(codec)                     !this thread's, as the ladder had it
     recent_calls=recent
 
@@ -447,7 +509,7 @@ contains
 ! ibw, idfbest, idtbest, ndistbest, nrc (each left alone where q65_loops leaves it alone).
   subroutine side_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,xdt0,f0,iaptype,                &
        mode_q65,ibwa,ibwb,drift,maxiters,apmask,apsymbols,xdt1,f1,snr2,dat4,idec,                     &
-       ibw,idfbest,idtbest,ndistbest,nrc)
+       ibw,idfbest,idtbest,ndistbest,nrc,iask,stopped)
     integer, parameter :: NN=63
     type(q65_workspace_type), intent(inout) :: workspace
     integer, intent(in) :: npts2,nsps2,nsubmode,ndepth,jpk0,iaptype,mode_q65,ibwa,ibwb,maxiters
@@ -460,7 +522,10 @@ contains
     integer :: LL,irc,idfmax,idtmax,maxdist,ibw0,idf,ndf,idt,ndt,jpk,ndist
     real :: s3lim,baud,base,b90,b90ts,esnodb
     real, external :: db
+    integer, intent(in) :: iask                      !not WSJT-X's: which of this time's searches this one is,
+    logical, intent(out) :: stopped                  !  and that it was stopped on the way (unwanted)
 
+    stopped=.false.
     LL=64*(mode_q65+2)
     call workspace%ensure(npts2,LL)
     call workspace%prepare_fft(nsps2)
@@ -514,6 +579,10 @@ contains
           where(workspace%s3(1:LL*NN)>s3lim) workspace%s3(1:LL*NN)=s3lim
           call side_bzap(workspace%s3(1:LL*NN),LL) !Zap birdies
           do ibw=ibwa,ibwb
+             if(unwanted(iask)) then                 !(not WSJT-X's line: the ladder will not ask for this search)
+                stopped=.true.
+                return
+             endif
              ndist=ndf**2 + ndt**2 + (ibw-ibw0)**2
              if(ndist.gt.maxdist) cycle
              b90=1.72**ibw
