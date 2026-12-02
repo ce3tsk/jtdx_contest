@@ -7723,6 +7723,81 @@ QSO 数：%3
         <source>Threads</source>
         <translation>スレッド数</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Q65デコード</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>サブモード</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>最大ドリフト</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65: 6 m 以上での弱く広がった信号のための WSJT-X のモードです（スキャッター、EME）。T/R周期、サブモード、F Tol、デコーダーの設定は［デコード］メニューの［Q65デコード］にあります。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>平均化を有効にする</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65: シーケンスの周期を加算し（偶数周期と奇数周期は別々に）、その和もデコードします。複数の周期にわたって繰り返されたメッセージは、単独の周期では読めなくても読めることがあります。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>デコード後に平均を自動クリア</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65: ある周期でデコードできると平均を空にし、次のメッセージは新しい和から始まります。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>平均をクリア</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65: 偶数周期と奇数周期の平均を空にします。2つの数字はそれぞれに入っている周期の数です。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>単一デコード</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65: Rx周波数の F Tol 以内にある信号だけをデコードし、その周期の他の信号はデコードしません。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>EME遅延の後でデコード</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65: 月から約2.5秒遅れて戻ってくる信号のためのものです。その分だけ遅い位置まで探し、30秒周期は1秒遅くデコードします。</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -5197,6 +5197,46 @@ list. The list can be maintained in Settings (F2).</string>
      <addaction name="separator"/>
      <addaction name="menuMSK144_Threads"/>
     </widget>
+    <widget class="QMenu" name="menuQ65_decoding">
+     <property name="title">
+      <string>Q65 decoding</string>
+     </property>
+     <widget class="QMenu" name="menuQ65_TR">
+      <property name="title">
+       <string>T/R period</string>
+      </property>
+     </widget>
+     <widget class="QMenu" name="menuQ65_Submode">
+      <property name="title">
+       <string>Sub-mode</string>
+      </property>
+     </widget>
+     <widget class="QMenu" name="menuQ65_FTol">
+      <property name="title">
+       <string>F Tol</string>
+      </property>
+     </widget>
+     <widget class="QMenu" name="menuQ65_MaxDrift">
+      <property name="title">
+       <string>Max Drift</string>
+      </property>
+     </widget>
+     <addaction name="menuQ65_TR"/>
+     <addaction name="menuQ65_Submode"/>
+     <addaction name="menuQ65_FTol"/>
+     <addaction name="menuQ65_MaxDrift"/>
+     <addaction name="separator"/>
+     <addaction name="actionQ65_Fast"/>
+     <addaction name="actionQ65_Normal"/>
+     <addaction name="actionQ65_Deep"/>
+     <addaction name="separator"/>
+     <addaction name="actionQ65_Averaging"/>
+     <addaction name="actionQ65_AutoClearAvg"/>
+     <addaction name="actionQ65_ClearAvg"/>
+     <addaction name="separator"/>
+     <addaction name="actionQ65_Single"/>
+     <addaction name="actionQ65_Eme"/>
+    </widget>
     <widget class="QMenu" name="menuFT8_bandwidth">
      <property name="title">
         <string>FT* decode bandwidth</string>
@@ -5225,6 +5265,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="menuFT4_decoding"/>
     <addaction name="menuFT2_decoding"/>
     <addaction name="menuMSK144_decoding"/>
+    <addaction name="menuQ65_decoding"/>
     <addaction name="menuJT9_decoding"/>
    </widget>
    <widget class="QMenu" name="menuSave">
@@ -5290,6 +5331,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="actionJT9"/>
     <addaction name="actionT10"/>
     <addaction name="actionMSK144"/>
+    <addaction name="actionQ65"/>
     <addaction name="actionWSPR_2"/>
    </widget>
    <widget class="QMenu" name="menuMisc">
@@ -7641,6 +7683,93 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="toolTip">
     <string>MSK144: WSJT-X's meteor scatter mode, decoded while the period is received. Its T/R period, F Tol and depth are in the Decode menu, under MSK144 decoding.</string>
+   </property>
+  </action>
+  <action name="actionQ65">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Q65</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</string>
+   </property>
+  </action>
+  <action name="actionQ65_Fast">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Fast</string>
+   </property>
+  </action>
+  <action name="actionQ65_Normal">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Normal</string>
+   </property>
+  </action>
+  <action name="actionQ65_Deep">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Deep</string>
+   </property>
+  </action>
+  <action name="actionQ65_Averaging">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Enable averaging</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</string>
+   </property>
+  </action>
+  <action name="actionQ65_AutoClearAvg">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Auto Clear Avg after decode</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</string>
+   </property>
+  </action>
+  <action name="actionQ65_ClearAvg">
+   <property name="text">
+    <string>Clear Avg</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</string>
+   </property>
+  </action>
+  <action name="actionQ65_Single">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Single decode</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</string>
+   </property>
+  </action>
+  <action name="actionQ65_Eme">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Decode after EME delay</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</string>
    </property>
   </action>
   <action name="actionMSK144_Fast">

@@ -159,7 +159,7 @@ namespace
 
 #if defined (Q_OS_MAC)
   /* CE3TSK: macOS allows 4 MB of System V shared memory per segment, JTDX needs sizeof (dec_data),
-     about 13 MB. The launch daemon com.jtdx.sysctl.plist raises the limits at every boot, but it
+     about 25 MB (13 until Q65's five minutes of audio, 2026-12-01). The launch daemon com.jtdx.sysctl.plist raises the limits at every boot, but it
      used to be in effect only for users who copied it into /Library/LaunchDaemons by hand, with
      sudo, from the DMG - everybody else got "Unable to create shared memory segment" and nothing
      more. Now, when the limits are what is too small, JTDX offers to install it: macOS asks for an

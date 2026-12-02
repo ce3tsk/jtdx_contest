@@ -126,7 +126,7 @@ LogQSO::LogQSO(QSettings * settings, Configuration const * config, JTDXDateTime 
   /* (review 2026-11-13) Mode corrected by hand - it is what accept () logs: the step and the text follow it. The edits
      hold UTC (logqso.ui timeSpec, as WSJT-X's), so a click never jumps an hour at the PC's daylight saving change. */
   connect (ui->mode, &QLineEdit::textEdited, this, [this] (QString const& t) {
-      m_periodMs = log_period_ms (t, m_msk144Ms);
+      m_periodMs = log_period_ms (t, m_msk144Ms, m_q65Ms);
       showPeriod ();
     });
   showPeriod ();
@@ -282,7 +282,7 @@ void LogQSO::initLogQSO(QString const& hisCall, QString const& hisGrid, QString 
     else t+="  " + dist;
     ui->comments->setText(t);
   }
-  m_periodMs = log_period_ms (mode, m_msk144Ms);   // CE3TSK 2026-11-13 (TODO.md 3.-248): before JT9 may be logged as RTTY
+  m_periodMs = log_period_ms (mode, m_msk144Ms, m_q65Ms);   // CE3TSK 2026-11-13 (TODO.md 3.-248): before JT9 may be logged as RTTY
   showPeriod ();
   if(m_config->log_as_RTTY() and mode.left(3)=="JT9") mode="RTTY";
   ui->mode->setText(mode);
@@ -471,7 +471,7 @@ void LogQSO::accept()
     }
     myadif+=" <CALL:" + QString::number(hisCall.length()) + ">" + hisCall;
     myadif+=" <FREQ:" + QString::number(strDialFreq.length()) + ">" + strDialFreq;
-    if (mode == "FT4" || mode == "FT2") myadif+=" <MODE:4>MFSK <SUBMODE:"  + QString::number(mode.length()) + ">" + mode;   // CE3TSK: FT2 too
+    if (mode == "FT4" || mode == "FT2" || mode == "Q65") myadif+=" <MODE:4>MFSK <SUBMODE:"  + QString::number(mode.length()) + ">" + mode;   // CE3TSK: FT2 too; 2026-12-01: and Q65, ADIF's MFSK sub-mode as WSJT-X logs it
     else myadif+=" <MODE:"  + QString::number(mode.length()) + ">" + mode;
     myadif+=" <QSO_DATE:8>" + m_dateTimeOn.date().toString("yyyyMMdd");
     myadif+=" <TIME_ON:6>" + m_dateTimeOn.time().toString("hhmmss");

@@ -7737,6 +7737,81 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>Threads</source>
         <translation>Lõimed</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Q65 dekodeerimine</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>Alamrežiim</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>Maks. triiv</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65: WSJT-X-i režiim nõrkade ja hajunud signaalide jaoks 6 m ja kõrgematel sagedustel - hajumine, EME. T/R periood, alamrežiim, F Tol ja dekoodri seaded on menüüs Dekodeerimine, jaotises Q65 dekodeerimine.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>Luba keskmistamine</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65: jada perioodid liidetakse - paaris ja paaritud eraldi - ja ka summa dekodeeritakse. Mitme perioodi jooksul korratud sõnumit saab lugeda ka siis, kui ükski üksik periood seda ei anna.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>Tühjenda keskmine pärast dekodeerimist automaatselt</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65: keskmised tühjendatakse, kui periood on andnud dekodeeringu, nii et järgmine sõnum alustab uut summat.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>Tühjenda keskmine</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65: tühjendab paaris ja paaritute perioodide keskmised. Kaks arvu on perioodid kummaski.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>Üksikdekodeerimine</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65: dekodeeritakse ainult Rx sagedusel, F Tol piires olev signaal - mitte perioodi teised signaalid.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>Dekodeeri pärast EME viivitust</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65: signaalide jaoks, mis tulevad Kuult tagasi umbes 2,5 s hiljem - neid otsitakse nii palju hiljem ja 30 s periood dekodeeritakse sekund hiljem.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

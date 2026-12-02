@@ -93,8 +93,10 @@ private:
      logged mode (logfields.h log_period_ms ()), set by initLogQSO () */
   qint64 m_periodMs {15000};
   qint64 m_msk144Ms {15000};   // (2026-11-17) MSK144's T/R period, the operator's: the step when that mode is logged
+  qint64 m_q65Ms {30000};      // (2026-12-01) Q65's, the same way
 public:
   void setMsk144Period (double seconds) { m_msk144Ms = qRound64 (seconds * 1000.0); }
+  void setQ65Period (double seconds) { m_q65Ms = qRound64 (seconds * 1000.0); }   // CE3TSK 2026-12-01 (Q65_PLAN.md step 2): Q65's
 private:
   void showPeriod ();
   Radio::Frequency m_dialFreq;

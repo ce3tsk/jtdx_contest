@@ -47,11 +47,16 @@ module q65_host
 
   use, intrinsic :: iso_c_binding, only: c_int16_t,c_int64_t
   use q65_decode, only: q65_decoder,q65_options
+  use q65_heard, only: q65_heard_period,q65_heard_note,q65_heard_clear   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3, addition A)
+  use q65_additions, only: q65_addition,Q65_ADD_C   ! CE3TSK 2026-12-02 (step 3, addition C): the second look
+  use q65_side, only: q65_side_reset   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
 
   implicit none
   private
   public :: decode_q65,q65_host_reset,q65_host_clear_averages,q65_options
   public :: q65_option_problem,Q65_OPTION_REFUSED
+  public :: q65_program_lines,q65_program_line,Q65_MARK
+  public :: q65_host_curves
 
 ! decode_q65's status for a period that was not handed to the decoder: an option it is not written for
   integer, parameter :: Q65_OPTION_REFUSED=-2
@@ -62,7 +67,52 @@ module q65_host
 
   type(q65_counting_decoder), target, save :: dec
 
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): THE LINE IN THE RUNNING PROGRAM. File mode prints WSJT-X's line (above); the
+! program's windows, its ALL.TXT, its UDP messages and every reader behind them are written for this program's own
+! line - the time, the report, DT, the frequency, the mode's character, the message in 26 columns and the mark in
+! the column behind it. So, when the program asks (q65_program_lines, set by lib/q65/q65_program.f90 around its
+! decode), a decode is printed as
+!     hhmmss snr  dt freq = message                   M qXN#
+!   - hhmmss at EVERY period (WSJT-X: hhmm from 60 s on). Whether a line carries seconds is asked by the mode and by
+!     the mode's character in this program (modetiming.h), and Q65's periods are the operator's choice;
+!   - "=" for Q65 (Q65_MARK; Q65_PLAN.md section 9, decision 5: WSJT-X's ":" is FT4's here). modetiming.h's
+!     q65_mark is the same character on the program's side;
+!   - the message's first 26 characters, as every 77-bit mode's line here;
+!   - M, the mark (decision 6): blank for q0, the signal alone; "*" for q1, q2 and q4, the a priori decodes (CQ; my
+!     call; both calls and RRR, RR73 or 73); "^" for q3 and q5, the decodes against the list of expected messages;
+!   - WSJT-X's own flags behind a blank, as WSJT-X prints them: qX, the count of averaged periods when two or
+!     more, "#" for the spare 78th bit.
+  logical, save :: program_lines=.false.
+! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition C): the second look. What the first look printed of this period is
+! kept, and a message the second look reads is printed only when it is not among it.
+  integer, parameter :: Q65_SEEN_MAX=100
+  character(len=37), save :: seen(Q65_SEEN_MAX)
+  integer, save :: nseen=0
+  logical, save :: second_look=.false.
+  character(len=1), parameter :: Q65_MARK='='
+
 contains
+
+  subroutine q65_program_lines(on)
+    logical, intent(in) :: on
+    program_lines=on
+  end subroutine q65_program_lines
+
+! the program's line for a decode (the text alone: tested without a decoder, test/fortran/q65_host.f90)
+  subroutine q65_program_line(nutc,nsnr,dt,nfreq,decoded,idec,cflags,line)
+    integer, intent(in) :: nutc,nsnr,nfreq,idec
+    real, intent(in) :: dt
+    character(len=37), intent(in) :: decoded
+    character(len=4), intent(in) :: cflags
+    character(len=60), intent(out) :: line
+    character(len=1) :: mark
+
+    mark=' '
+    if(idec.eq.1 .or. idec.eq.2 .or. idec.eq.4) mark='*'
+    if(idec.eq.3 .or. idec.eq.5) mark='^'
+    write(line,1000) nutc,nsnr,dt,nfreq,Q65_MARK,decoded(1:26),mark,cflags
+1000 format(i6.6,i4,f5.1,i5,1x,a1,1x,a26,a1,1x,a4)
+  end subroutine q65_program_line
 
 ! id2        the period's audio at 12000 samples a second: options%period*12000 samples, of which the first
 !            nsamples were received and the rest is zero
@@ -78,7 +128,8 @@ contains
     type(q65_options), intent(in) :: options
     integer(c_int64_t), intent(in) :: input_id
     integer, intent(out) :: ndecoded,navg,status
-    integer :: even_count,odd_count,count
+    integer :: even_count,odd_count,count,status2
+    type(q65_options) :: look
     real :: df,dt,empty_current(0),empty_average(0)
     character(len=24) :: field
     character(len=48) :: limit
@@ -91,7 +142,22 @@ contains
        return
     endif
     dec%decoded=0
+    call q65_heard_period(options%utc,options%period,options%mycall)   ! (step 3, A) the period whose messages are kept
+    nseen=0
+    second_look=.false.
+    call q65_side_reset()   ! (step 3, D) nothing searched ahead for another decode is kept
     call dec%decode_pcm(q65_decoded,id2,nsamples,options,input_id,status)
+    ! (step 3, C) once more with the drift search, as the Decode button decodes - unless this already is such a
+    ! decode, or the operator's Max Drift is the drift search's own
+    if(q65_addition(Q65_ADD_C) .and. status.eq.0 .and. .not.options%repeat .and. options%max_drift.lt.50) then
+       look=options
+       look%repeat=.true.
+       look%max_drift=50
+       second_look=.true.
+       call q65_side_reset()
+       call dec%decode_pcm(q65_decoded,id2,nsamples,look,input_id,status2)
+       second_look=.false.
+    endif
     call dec%get_curves(even_count,odd_count,df,dt,empty_current,empty_average,count)
     ndecoded=dec%decoded
     navg=1000*even_count+odd_count
@@ -139,9 +205,50 @@ contains
     call dec%clear_averages()
   end subroutine q65_host_clear_averages
 
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): THE SYNC CURVES, for the program's Wide Graph (its plot "Q65_Sync").
+! DERIVED FROM WSJT-X 3.3.0-beta11's write_q65_curves (lib/q65_host_support.f90), value for value and in WSJT-X's
+! format, so that a file written here is one WSJT-X's own plotter draws: the first line holds the DT of the best
+! sync and the lowest and the highest value of the averaged curve; then, for every bin of the decoder's spectra
+! between the search range's two ends, the frequency, the AVERAGED sequence's sync (WSJT-X draws it red; all
+! nought until two periods are in the average) and THIS period's (orange) - each above its own lowest value in the
+! range, times 0.4. WSJT-X's routine also sends the values to its streaming program; that is not taken over.
+! nrows: the bins written; nought - and no file touched - when the decoder has no curve (it was not entered yet,
+! or the range holds no bin) or the file cannot be written.
+  subroutine q65_host_curves(low_frequency,high_frequency,filename,nrows)
+    integer, intent(in) :: low_frequency,high_frequency
+    character(len=*), intent(in) :: filename
+    integer, intent(out) :: nrows
+    real, allocatable :: current(:),average(:)
+    real :: df,dt,y0,y0_average,g_average,empty_current(0),empty_average(0)
+    integer :: even_count,odd_count,count,i1,i2,i,unit,status,active_count
+
+    nrows=0
+    call dec%get_curves(even_count,odd_count,df,dt,empty_current,empty_average,count)
+    if(count<=0.or.df<=0) return
+    allocate(current(count),average(count))
+    call dec%get_curves(even_count,odd_count,df,dt,current,average,count,active_count)
+    i1=max(1,nint(low_frequency/df))
+    i2=min(count,int(high_frequency/df))
+    if(i2<i1) return
+    y0=minval(current(i1:i2))
+    y0_average=minval(average(i1:i2))
+    g_average=0
+    if(active_count>=2) g_average=0.4
+    open(newunit=unit,file=filename,status='replace',iostat=status)
+    if(status/=0) return
+    write(unit,1000) dt,g_average*minval(average),g_average*maxval(average)
+    do i=i1,i2
+       write(unit,1000) i*df,g_average*(average(i)-y0_average),0.4*(current(i)-y0)
+    enddo
+1000 format(f10.3,2f15.6)
+    close(unit)
+    nrows=i2-i1+1
+  end subroutine q65_host_curves
+
 ! everything the decoder keeps between periods forgotten: the averages, the kept spectra, the history
   subroutine q65_host_reset()
     call dec%reset()
+    call q65_heard_clear()   ! (step 3, A) and who was heard where
   end subroutine q65_host_reset
 
   subroutine q65_decoded(this,nutc,snr1,nsnr,dt,freq,decoded,idec,nused,ntrperiod,iflagdec)
@@ -158,8 +265,19 @@ contains
     integer, intent(in) :: iflagdec  !Recovered spare 78th bit (see genq65/q65_ap)
     character*4 cflags
     integer display_utc
+    character(len=60) :: line
 
     if(.false.) display_utc=nint(snr1)          !the sync's strength: WSJT-X writes it to decoded.txt, not to the line
+    ! (step 3, C) the second look prints what the first did not; the first look's messages are kept for that
+    if(idec.ge.0) then
+       if(second_look) then
+          if(any(seen(1:nseen).eq.decoded)) return
+       endif
+       if(nseen.lt.Q65_SEEN_MAX) then
+          nseen=nseen+1
+          seen(nseen)=decoded
+       endif
+    endif
     display_utc=nutc
     if(ntrperiod.ge.60) display_utc=nutc/100
 
@@ -174,7 +292,11 @@ contains
        if(iflagdec.eq.1) cflags=trim(cflags)//'#'
     endif
 
-    if(ntrperiod.lt.60) then
+    if(program_lines) then
+       call q65_program_line(nutc,nsnr,dt,nint(freq),decoded,idec,cflags,line)
+       write(*,'(a)') trim(line)
+       call flush(6)
+    else if(ntrperiod.lt.60) then
        if(len_trim(cflags).gt.3) then
           write(*,1005) display_utc,nsnr,dt,nint(freq),decoded,cflags
        else
@@ -196,6 +318,7 @@ contains
     type is (q65_counting_decoder)
        if(idec.ge.0) this%decoded=this%decoded+1
     end select
+    if(idec.ge.0) call q65_heard_note(decoded,nint(freq))   ! (step 3, A) its sender is kept with where he was heard - when A is on
   end subroutine q65_decoded
 
 end module q65_host

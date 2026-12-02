@@ -7728,6 +7728,81 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>Threads</source>
         <translation>Dretve</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Q65 dekodiranje</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>Podmod</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>Maks. drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65: WSJT-X-ov mod za slabe i raspršene signale na 6 m i više - scatter, EME. T/R perioda, podmod, F Tol i postavke dekodera nalaze se u meniju Dekodiranje, pod Q65 dekodiranje.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>Uključi usrednjavanje</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65: periode jedne sekvence se zbrajaju - parne i neparne odvojeno - i zbroj se također dekodira. Poruka ponavljana kroz više perioda može se pročitati i tamo gdje je nijedna perioda sama ne daje.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>Automatski obriši prosjek nakon dekodiranja</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65: prosjeci se prazne kad perioda da dekodiranje, pa sljedeća poruka počinje novi zbroj.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>Obriši prosjek</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65: prazni prosjeke parnih i neparnih perioda. Dva broja su periode u svakom od njih.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>Jedno dekodiranje</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65: dekodira se samo signal na Rx frekvenciji, unutar F Tol - ne i ostali signali periode.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>Dekodiraj nakon EME kašnjenja</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65: za signale koji se s Mjeseca vraćaju oko 2,5 s kasnije - traže se toliko kasnije, a perioda od 30 s dekodira se sekundu kasnije.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

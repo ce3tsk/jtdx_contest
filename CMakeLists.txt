@@ -423,9 +423,10 @@ set (wsjt_FSRCS
   lib/ft4/ft4sim.f90
   lib/ft2/ft2sim.f90
   lib/ft8_decode.f90
-  # CE3TSK 2026-12-01 (Q65_PLAN.md step 0): the Q65 decoder - WSJT-X 3.3.0-beta11's files, in file mode only
-  # (jtdxjt9 --q65). test/q65_verbatim.sh holds every line of them that is not WSJT-X's. This program's own:
-  # q65_pack77.f90 (what stands between them and this program's packjt77), decode_q65.f90 (the decoder's host),
+  # CE3TSK 2026-12-01 (Q65_PLAN.md step 0): the Q65 decoder - WSJT-X 3.3.0-beta11's files, in file mode
+  # (jtdxjt9 --q65) and, since step 1a, in the running program. test/q65_verbatim.sh holds every line of them that
+  # is not WSJT-X's. This program's own: q65_pack77.f90 (what stands between them and this program's packjt77),
+  # decode_q65.f90 (the decoder's host), q65_program.f90 (the running program's periods, out of the shared block),
   # q65_files.f90 (file mode). q65sim and q65code are programs of their own, below
   lib/q65/types.f90
   lib/q65/fftw_tsan.f90
@@ -444,7 +445,11 @@ set (wsjt_FSRCS
   lib/q65/q65_encoding_modules.f90
   lib/q65/spec64.f90
   lib/q65/sec0.f90
+  lib/q65/q65_additions.f90
+  lib/q65/q65_heard.f90
+  lib/q65/q65_side.f90
   lib/q65/decode_q65.f90
+  lib/q65/q65_program.f90
   lib/q65/q65_files.f90
   # CE3TSK 2026-11-17 (MSK144_PLAN.md step 0): the MSK144 decoder - WSJT-X 3.0.2's routines, in file mode only
   # (jtdxjt9 --msk144). msk144sim and msk144code are programs of their own, below

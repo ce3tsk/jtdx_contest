@@ -54,6 +54,7 @@
 #include "JTDXDateTime.h"
 #include "thread_shutdown.hpp"   // CE3TSK: m_audioThread's deleter
 #include "msk144decoder.h"       // CE3TSK 2026-11-17: MSK144's decoder, in its own thread (MSK144_PLAN.md step 1a)
+#include "q65mode.h"             // CE3TSK 2026-12-01: Q65's numbers and rules (Q65_PLAN.md step 1a)
 #include "rigreport.h"   // CE3TSK 2026-10-15 (3.-107): the rig's band reports and a QSY the PTT held back
 #include "receptionspots.h"   // CE3TSK 2026-11-16 (3.-260): what we hear, kept from the program's start for the Reception map
 #include "call3file.h"        // (3.-261) CALL3.TXT by call, for where a station we hear is
@@ -446,6 +447,7 @@ private slots:
   void on_actionFT4_triggered();
   void on_actionFT2_triggered();   // CE3TSK
   void on_actionMSK144_triggered();   // CE3TSK 2026-11-17
+  void on_actionQ65_triggered();      // CE3TSK 2026-12-01
   void on_actionFT8_triggered();
   void on_actionJT65_triggered();
   void on_actionJT9_JT65_triggered();
@@ -655,6 +657,7 @@ private:
      with 1 as well.  Seen after an in-place language restart. */
   bool m_outAttenuationRestored = false;
   int m_outAttenuationPreTune = -1;   // CE3TSK: the drive to come back to when a tune ends, -1 = none captured
+  void restoreTxLevel ();   // CE3TSK 2026-12-01 (TODO.md 3.-329): at the program's start - band_changed () never ran on a band the mode has no row for
   // CE3TSK 2026-09-26: owned through a deleter that stops the thread within a bound, and leaves
   // it running if it is stuck in CoreAudio (thread_shutdown.hpp) - destroying a running QThread
   // member is fatal. The deleter also runs if the constructor throws after start ().
@@ -816,6 +819,32 @@ private:
   /* (2026-11-19, TODO.md 3.-277) MSK144 switched on in this profile: [Common] MSK144Enabled, no control in the GUI.
      Off, the mode is not offered (modetiming.h mode_offered ()): its entry and button greyed, no way into it. */
   bool m_mskEnabled = false;
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65 - WSJT-X 3.3.0-beta11's decoder in the decoder process (lib/q65/),
+     entered at each period's end as FT8's. The period and the sub-mode are the operator's (Decode > Q65 decoding);
+     q65mode.h holds the mode's numbers. [Common] Q65Enabled, no control in the GUI: off, the mode is not offered. */
+  bool m_q65Enabled = false;
+  int m_q65TR = 30;              // the T/R period, s: 15, 30, 60, 120 or 300 (WSJT-X begins with 30)
+  int m_q65Submode = 0;          // 0 A ... 5 F: the tone spacing, 1 to 32 times the symbol rate
+  int m_q65FTol = 50;            // F Tol, Hz
+  int m_q65Depth = 3;            // 1 Fast, 2 Normal, 3 Deep
+  int m_q65MaxDrift = 0;         // Max Drift, 0 to 50
+  bool m_q65Averaging = false;   // the periods of a sequence averaged
+  bool m_q65AutoClear = false;   // the averages emptied after a decode
+  bool m_q65Single = false;      // one decode a period, at the receive frequency
+  bool m_q65Eme = false;         // Decode after EME delay: a signal up to 2.5 s late more is looked for
+  bool m_q65ClearAvg = true;     // Clear Avg asked: the next decode empties the averages first (true at the start, as WSJT-X)
+  int m_q65Averages = 0;         // 1000 x the even periods + the odd periods in the decoder's averages, as it last said
+  QActionGroup * m_q65TRGroup = nullptr;
+  QActionGroup * m_q65SubmodeGroup = nullptr;
+  QActionGroup * m_q65FtolGroup = nullptr;
+  QActionGroup * m_q65DepthGroup = nullptr;
+  QActionGroup * m_q65DriftGroup = nullptr;
+  QDateTime m_q65LastTx;         // when we last began to transmit (the program's start until then): "a priori CQ only"
+  int m_q65SubmodeInUse = 0;    // (step 2) the sub-mode a transmission under way was started with (q65Apply ())
+  void q65MenuSetup ();
+  void q65MenuMark ();
+  void q65Apply ();
+  void q65SaveRecording (QDateTime const& now);
   /* (2026-11-29, MSK144_PLAN.md step 3 and section 21) this program's additions to WSJT-X's decoder that are switched
      on: [Common] MSK144Additions, the letters F A C B D E or ALL, no control in the GUI. None - the key not there -
      and the decoder is WSJT-X's, line for line (msk144feed.h additions_mask (), lib/msk144/msk144_extra.f90). */

@@ -550,6 +550,11 @@
             <string>Cumulative</string>
            </property>
           </item>
+          <item>
+           <property name="text">
+            <string notr="true">Q65_Sync</string>
+           </property>
+          </item>
          </widget>
         </item>
         <item>

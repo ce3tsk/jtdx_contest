@@ -190,6 +190,26 @@ namespace
       
       {5760065000, Modes::JT65, IARURegions::ALL,true},
       
+      /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a, decision 9): Q65's rows are WSJT-X 3.3.0-beta11's fifteen
+         (models/FrequencyList.cpp), with its regions. Where WSJT-X has two on a band - 6 m and 2 m, one of them the
+         EME frequency - the other is the one it prefers: that row stands first here and is the band's default,
+         the EME row is not. They are added once to a profile that already has a table (Configuration.cpp,
+         "Q65FrequenciesSeeded"). */
+      {50275000, Modes::Q65, IARURegions::ALL,true},
+      {50211000, Modes::Q65, IARURegions::ALL,false},      // EME
+      {144180000, Modes::Q65, IARURegions::ALL,true},
+      {144116000, Modes::Q65, IARURegions::ALL,false},     // EME
+      {222065000, Modes::Q65, IARURegions::R2,true},
+      {432065000, Modes::Q65, IARURegions::ALL,true},      // EME
+      {902065000, Modes::Q65, IARURegions::R2,true},
+      {1296065000, Modes::Q65, IARURegions::ALL,true},
+      {2301065000, Modes::Q65, IARURegions::ALL,true},
+      {2304065000, Modes::Q65, IARURegions::ALL,true},
+      {2320065000, Modes::Q65, IARURegions::ALL,true},
+      {3400065000, Modes::Q65, IARURegions::ALL,true},
+      {5760200000, Modes::Q65, IARURegions::ALL,true},
+      {10368200000, Modes::Q65, IARURegions::ALL,true},
+      {24048200000, Modes::Q65, IARURegions::ALL,true},
 	  
     };
 }

@@ -150,8 +150,10 @@ WideGraph::WideGraph(QSettings * settings, JTDXDateTime * jtdxtime, QWidget *par
 
   ui->widePlot->setCurrent(m_settings->value("Current",true).toBool());
   ui->widePlot->setCumulative(m_settings->value("Cumulative",false).toBool());
+  ui->widePlot->setQ65Sync(m_settings->value("Q65_Sync",false).toBool());   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): WSJT-X's key
   if(ui->widePlot->current()) ui->spec2dComboBox->setCurrentIndex(0);
   if(ui->widePlot->cumulative()) ui->spec2dComboBox->setCurrentIndex(1);
+  if(ui->widePlot->q65Sync()) ui->spec2dComboBox->setCurrentIndex(2);
 
   int nbpp=m_settings->value("BinsPerPixel",5).toInt(); if(!(nbpp>=1 && nbpp<=100)) nbpp=5;
   ui->widePlot->setBinsPerPixel(nbpp);
@@ -259,6 +261,7 @@ void WideGraph::saveSettings()                                           //saveS
   m_settings->setValue ("WaterfallAvg", ui->waterfallAvgSpinBox->value ());
   m_settings->setValue ("Current", ui->widePlot->current());
   m_settings->setValue ("Cumulative", ui->widePlot->cumulative());
+  m_settings->setValue ("Q65_Sync", ui->widePlot->q65Sync());
   m_settings->setValue ("BinsPerPixel", ui->widePlot->binsPerPixel ());
   m_settings->setValue ("StartFreq", ui->widePlot->startFreq ());
   m_settings->setValue ("WaterfallPalette", m_waterfallPalette);
@@ -461,9 +464,11 @@ void WideGraph::on_spec2dComboBox_currentIndexChanged(int n)
 {
   ui->widePlot->setCurrent(false);
   ui->widePlot->setCumulative(false);
+  ui->widePlot->setQ65Sync(false);
   if(n==0) ui->widePlot->setCurrent(true);
   if(n==1) ui->widePlot->setCumulative(true);
-  if(ui->widePlot->m_bScaleOK) ui->widePlot->draw(swide,false);
+  if(n==2) ui->widePlot->setQ65Sync(true);   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): the two sync curves of Q65's last decode
+  if(ui->widePlot->m_bScaleOK) ui->widePlot->draw(swide,false,n==2);
 }
 
 void WideGraph::on_fSplitSpinBox_valueChanged(int n)              //fSplit
@@ -691,6 +696,12 @@ void WideGraph::on_zero2dSlider_valueChanged(int value)               //Zero2
   if(ui->widePlot->m_bScaleOK) ui->widePlot->draw(swide,false);
   ui->zeroSpecLabel->setText("Zero " + QString::number(value));
 }
+
+// CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): Q65 on the Wide Graph (plotter.h)
+void WideGraph::setSubMode(int n) { ui->widePlot->setSubMode(n); }
+void WideGraph::setRedFile(QString const& name) { ui->widePlot->setRedFile(name); }
+void WideGraph::drawRed() { if(ui->widePlot->m_bScaleOK) ui->widePlot->drawRed(swide); }
+int WideGraph::q65CurvePoints(bool averaged) const { return averaged ? ui->widePlot->m_q65CurveAvg : ui->widePlot->m_q65Curve; }
 
 void WideGraph::setTol(int n)                                         //setTol
 {

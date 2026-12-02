@@ -115,6 +115,15 @@
      integer(c_int) :: ndecreq        ! CE3TSK: the decode request counter (commons.h has the why)
      integer(c_int) :: nft4bgeffort   ! CE3TSK item 78: the FT4 TX background switch, as nft8bgeffort - 0 off, 1 on
      integer(c_int) :: nsftol         ! CE3TSK: SuperFox receive - 0 off, N > 0 on with a sync search range of +/- N Hz (commons.h)
+     integer(c_int) :: nq65submode    ! CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's own fields - commons.h says what each is
+     integer(c_int) :: nq65maxdrift
+     integer(c_int) :: nq65depth
+     logical(c_bool) :: lq65average
+     logical(c_bool) :: lq65autoclear
+     logical(c_bool) :: lq65single
+     logical(c_bool) :: lq65eme
+     logical(c_bool) :: lq65cqonly
+     logical(c_bool) :: lq65clearavg
  end type params_block
 
   type, bind(C) :: dec_data

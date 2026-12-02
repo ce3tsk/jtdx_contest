@@ -27,6 +27,7 @@
 #include "distancefield.h"   /* CE3TSK 2026-10-20 */
 #include "stdcall.h"   /* CE3TSK 2026-11-13 */
 #include "modetiming.h"   /* CE3TSK 2026-11-18: lines_have_seconds () */
+#include "q65mode.h"      /* CE3TSK 2026-12-01: a Q65 line's flags (Q65_PLAN.md step 1a) */
 namespace dp = decode_priority;
 
 #include "moc_displaytext.cpp"
@@ -1712,6 +1713,17 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
             if (cntryDoubtFrom >= 0) cntryDoubtFrom += p.size ();   // CE3TSK: ?Chile? moved along
             tagColumns = p.size ();
         }
+        /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a, decision 6): a Q65 line carries WSJT-X's flags behind its mark -
+           "q" and how the message was decoded (0 the signal alone ... 5), the count of averaged periods when two
+           or more, "#" (q65mode.h). Q65's operators read them, so they are shown: between the mark and the country,
+           in a column of their own width, as the contest's points stand there - "K1JT K9AN R-16  * q3  U.S.A." */
+        if (q65::is_line (decodedText->string ())) {
+            QString p = ' ' + q65::flags (decodedText->string ()).leftJustified (4);
+            if (!cntry.isEmpty () && !cntry.startsWith (' ')) p += ' ';
+            cntry = p + cntry;
+            if (cntryDoubtFrom >= 0) cntryDoubtFrom += p.size ();
+            tagColumns += p.size ();
+        }
         /* CE3TSK 2026-10-20: the distance and azimuth to the grid the MESSAGE carries (distancefield.h) - not a grid
            remembered for the call or the DX Call box's, which `grid` above may hold; none for a grid in doubt (a likely
            phantom decode's grid), none without My Grid (grid_distance_azimuth () says false). In a contest both grids
@@ -1793,6 +1805,7 @@ void DisplayText::displayTransmittedText(QString text, QString myCall, QString h
                                           the first FT2 QSO showed one character on the lines
                                           received and another on the lines sent. */
     else if(modeTx=="MSK144") t1=" & ";   // CE3TSK 2026-11-17: WSJT-X's character for MSK144, as the decoder prints it
+    else if(modeTx=="Q65") t1=" "+q65::mark ()+" ";   // CE3TSK 2026-12-01 (Q65_PLAN.md): Q65's character here, "=" - as its decoder prints it
     else if(modeTx=="JT65") t1=" # ";
     else if(modeTx=="T10") t1=" + ";
     

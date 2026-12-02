@@ -45,6 +45,10 @@ public:
   bool   scale();
   bool   flatten();
   void   setTol(int n);
+  void   setSubMode(int n);                    // CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): Q65's sub-mode
+  void   setRedFile(QString const& name);      //   the file of Q65's sync curves
+  void   drawRed();                            //   a decode has ended: the lower plot anew
+  int    q65CurvePoints(bool averaged) const;  //   the points of the curve last drawn - this period's, or the averaged one
   void   setRxBand(QString band);
   void   setWSPRtransmitted();
   // CQ calls on the waterfall (cqspots.h): a station calling CQ, decoded on audio frequency freq (Hz) on the air of

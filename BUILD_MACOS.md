@@ -971,7 +971,8 @@ Updated for this fork:
 - Fixed the plist name `com.wsjtx.sysctl.plist` to `com.jtdx.sysctl.plist`.
 - Help goes to jtdx\_contest@ce3tsk.com, not to the upstream author. The notes still
   credit Arvo ES1JA, whose JTDX notes they started from.
-- The shared memory check asks for at least 13692348 - what one instance needs - rather
+- The shared memory check asks for at least 26652368 (13692348 until 2026-12-01, when the
+  audio buffer grew to the five minutes of Q65's longest period) - what one instance needs - rather
   than the exact 14680064 stock JTDX's daemon happened to set, and it now also says how to
   check `kern.sysv.shmall`, which is the limit the 512 MB change actually raises.
 

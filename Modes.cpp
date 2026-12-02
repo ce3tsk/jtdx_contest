@@ -20,7 +20,8 @@ namespace
     "FT4",
     "WSPR",
     "FT2",   // CE3TSK: index-parallel to the enum
-    "MSK144"   // CE3TSK 2026-11-17
+    "MSK144",   // CE3TSK 2026-11-17
+    "Q65"       // CE3TSK 2026-12-01
   };
 }
 

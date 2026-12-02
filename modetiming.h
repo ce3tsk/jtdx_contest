@@ -18,6 +18,7 @@
 
 #include <cmath>
 #include <QString>
+#include "q65mode.h"   // CE3TSK 2026-12-01 (Q65_PLAN.md step 2): Q65's transmission, by the period
 
 // the T/R period in seconds. 60 is the answer for JT9, JT65, T10 and WSPR, and the safe answer
 // for a mode this does not know: it is the longest, so a guard derived from it never under-waits.
@@ -74,6 +75,9 @@ inline bool clock_refresh_due (QString const& mode, int isecond)
   if (mode == "FT4") return isecond % 15 == 0 || isecond == 8 || isecond == 23
                          || isecond == 38 || isecond == 53;
   if (mode == "FT2") { int const s = isecond % 15; return s == 0 || s == 4 || s == 8 || s == 12; }
+  // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65's period is the operator's choice of 15, 30, 60, 120 or 300 s, and
+  // every one of them begins on a multiple of fifteen seconds; the colour is the period's own (setClockStyle)
+  if (mode == "Q65") return isecond % 15 == 0;
   return isecond == 0;   // the 60 s modes
 }
 
@@ -104,6 +108,8 @@ inline int guard_freq_hz (QString const& modeTx, int current)
 inline double tx_duration_s (QString const& modeTx, QString const& mode, double trPeriod = 0.0)
 {
   if (modeTx == "MSK144") return trPeriod > 0.25 ? trPeriod - 0.25 : 0.0;
+  // CE3TSK 2026-12-01 (Q65_PLAN.md step 2): Q65's too is the period's - its start delay and 85 symbols (q65mode.h)
+  if (modeTx == "Q65") return q65::valid_period (int (trPeriod)) ? q65::tx_duration_s (int (trPeriod)) : 0.0;
   if (modeTx == "FT8") return 13.64;               // 1.0 + 79*1920/12000.0
   if (modeTx == "FT4") return 6.04;                // 1.0 + 105*576/12000.0
   if (modeTx == "FT2") return 3.02;                // 0.5 + 105*288/12000.0: 2.52 s of signal in a 3.75 s period, so the margin is half a second, not FT4's whole one
@@ -122,6 +128,7 @@ inline int band_label_after_s (QString const& mode)
   if (mode == "FT4") return 6;
   if (mode == "FT2") return 3;
   if (mode == "MSK144") return 14;   // CE3TSK 2026-11-17: its period is the operator's, 5 to 30 s; FT8's figure
+  if (mode == "Q65") return 14;      // CE3TSK 2026-12-01: its period is the operator's, 15 to 300 s; the shortest's
   return 50;
 }
 
@@ -140,9 +147,11 @@ inline int relog_guard_ms (double period, int periods)
  * MSK144 - time their decode lines to the second: "hhmmss", six digits, where JT65, JT9 and T10 write "hhmm". The
  * line's columns follow from it (the message begins two columns further right), and so does the time on the line
  * between two periods. It was `mode.startsWith ("FT")` wherever it was asked, which MSK144 is not. */
+/* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): and Q65 - at every period, the five-minute one too: its lines in this
+ * program carry the period's start as hhmmss (lib/q65/decode_q65.f90; WSJT-X writes hhmm from 60 s on). */
 inline bool lines_have_seconds (QString const& mode)
 {
-  return mode.startsWith ("FT") || mode == "MSK144";
+  return mode.startsWith ("FT") || mode == "MSK144" || mode == "Q65";
 }
 
 /* CE3TSK 2026-11-19 (TODO.md 3.-275, the operator's "as recommended" on the review 3.-274's P1): the same question
@@ -151,18 +160,20 @@ inline bool lines_have_seconds (QString const& mode)
  * seconds; "#" JT65, "@" JT9 and "+" T10 have none. A UDP Reply names its line by that character (replyToUDP ()):
  * asked this way a line left in Band Activity from a mode of the other kind than the one the program is in now is
  * still found. test_qsoanswer walks every mode the program has and holds the two rules to each other. */
+// CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): "=" is Q65's (q65mode.h), with seconds
 inline bool mark_has_seconds (QString const& mark)
 {
-  return mark == "~" || mark == ":" || mark == ";" || mark == "&";
+  return mark == "~" || mark == ":" || mark == ";" || mark == "&" || mark == "=";
 }
 
 /* CE3TSK 2026-11-17 (MSK144_PLAN.md step 2): the modes whose messages are the 77-bit ones - FT8, FT4, FT2 and MSK144.
  * A call with a prefix or a suffix goes whole or as a hash in angle brackets, RR73 is a message of its own, a CQ takes
  * a word of up to four letters, the Tx fields are checked by the 77-bit packer, AutoSeq is the rule. JT65, JT9 and
  * T10 pack 72 bits. The same list as lines_have_seconds () today, asked for another reason. */
+// CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65's messages are the same 77 bits
 inline bool messages_77bit (QString const& mode)
 {
-  return mode.startsWith ("FT") || mode == "MSK144";
+  return mode.startsWith ("FT") || mode == "MSK144" || mode == "Q65";
 }
 
 /* CE3TSK 2026-11-19 (TODO.md 3.-277, the operator: "let's temporarily disable msk144 mode for the release, i.e. grey
@@ -172,8 +183,10 @@ inline bool messages_77bit (QString const& mode)
  * Mode menu's entry and the mode row's button are greyed and the name is one the program does not have: a stored or
  * parked "MSK144" starts in FT8, a schedule's entry is skipped. Everything asks this one question
  * (MainWindow::modeOffered ()); with the key on the program is the one it was before the key. */
-inline bool mode_offered (QString const& mode, bool msk144Enabled)
+/* CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): Q65 the same way, behind [Common] Q65Enabled - the mode is
+ * being built and has not been on the air. */
+inline bool mode_offered (QString const& mode, bool msk144Enabled, bool q65Enabled)
 {
-  return mode != "MSK144" || msk144Enabled;
+  return (mode != "MSK144" || msk144Enabled) && (mode != "Q65" || q65Enabled);
 }
 #endif

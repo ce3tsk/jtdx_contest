@@ -7723,6 +7723,81 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>Threads</source>
         <translation>Pavedieni</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Q65 dekodēšana</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>Apakšrežīms</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>Maks. dreifs</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65: WSJT-X režīms vājiem un izkliedētiem signāliem 6 m un augstāk - izkliede, EME. T/R periods, apakšrežīms, F Tol un dekodētāja iestatījumi ir izvēlnē Dekodēšana, sadaļā Q65 dekodēšana.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>Ieslēgt vidējošanu</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65: secības periodi tiek saskaitīti - pāra un nepāra atsevišķi - un tiek dekodēta arī summa. Ziņojumu, kas atkārtots vairākos periodos, var nolasīt arī tad, ja neviens atsevišķs periods to nedod.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>Automātiski notīrīt vidējo pēc dekodēšanas</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65: vidējie tiek iztukšoti, kad periods ir devis dekodējumu, tāpēc nākamais ziņojums sāk jaunu summu.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>Notīrīt vidējo</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65: iztukšo pāra un nepāra periodu vidējos. Abi skaitļi ir periodi katrā no tiem.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>Viens dekodējums</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65: tiek dekodēts tikai signāls Rx frekvencē, F Tol robežās - nevis citi perioda signāli.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>Dekodēt pēc EME aizkaves</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65: signāliem, kas atgriežas no Mēness apmēram 2,5 s vēlāk - tie tiek meklēti tikpat daudz vēlāk, un 30 s periods tiek dekodēts sekundi vēlāk.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

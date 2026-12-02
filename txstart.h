@@ -18,6 +18,7 @@ namespace tx_start
     if (576 == nsps) return 500;    // FT4
     if (288 == nsps) return 150;    // FT2
     if (6 == nsps) return 0;        // MSK144 (2026-11-17): from the period's start, see repeats_frame ()
+    if (1800 == nsps || 3600 == nsps) return 500;   // CE3TSK 2026-12-01: Q65's periods of 15 and 30 s (WSJT-X's Modulator; q65mode.h)
     return 1000;
   }
 

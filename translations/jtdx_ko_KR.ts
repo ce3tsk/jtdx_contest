@@ -7724,6 +7724,81 @@ QSO 수: %3
         <source>Threads</source>
         <translation>스레드</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Q65 디코딩</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>서브모드</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>최대 드리프트</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65: 6 m 이상에서 약하고 퍼진 신호를 위한 WSJT-X의 모드입니다(스캐터, EME). T/R 주기, 서브모드, F Tol, 디코더 설정은 디코드 메뉴의 Q65 디코딩에 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>평균화 사용</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65: 한 시퀀스의 주기들을 더하고(짝수 주기와 홀수 주기는 따로) 그 합도 디코딩합니다. 여러 주기에 걸쳐 반복된 메시지는 어느 한 주기만으로는 읽히지 않아도 읽을 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>디코딩 후 평균 자동 지우기</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65: 한 주기에서 디코딩이 되면 평균을 비워, 다음 메시지가 새 합으로 시작합니다.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>평균 지우기</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65: 짝수 주기와 홀수 주기의 평균을 비웁니다. 두 숫자는 각각에 들어 있는 주기의 수입니다.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>단일 디코딩</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65: Rx 주파수에서 F Tol 이내의 신호만 디코딩하고, 그 주기의 다른 신호는 디코딩하지 않습니다.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>EME 지연 후 디코딩</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65: 달에서 약 2.5초 늦게 돌아오는 신호를 위한 것입니다. 그만큼 더 늦은 위치까지 찾고, 30초 주기는 1초 늦게 디코딩합니다.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

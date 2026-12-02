@@ -8,6 +8,7 @@ subroutine jt9a()
   use ft4_mod1, only : dd4
   use ft8ensemble, only : nbgrun,nbgunits,lbgabort   ! CE3TSK: pipeline ensemble
   use ft4_mod1, only : nbg4run   ! CE3TSK: the FT4 TX background (item 59)
+  use q65_program_mod, only : q65_program_audio   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a)
   include 'jt9com.f90'
 
 ! These routines connect the shared memory region to the decoder.
@@ -71,6 +72,14 @@ subroutine jt9a()
 
   nnmode=local_params%nmode
 
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65 (66) takes the period's 16-bit audio as it stands in the block, up to
+! five minutes of it, and the count of samples received - WSJT-X's own jt9a hands its decoder the same. Nothing of
+! the float buffers below is Q65's: dd holds 52 s.
+  if(local_params%nmode.eq.66) then
+     call q65_program_audio(shared_data%id2,local_params%kin,logical(local_params%newdat))
+     go to 20
+  endif
+
   if(local_params%nmode.eq.8) then; npts1=180000
   else if(local_params%nmode.eq.4) then; npts1=73728
 ! CE3TSK: FT2's period is 3.75 s and the FT4 chain decodes it from a stream stretched x2, so the
@@ -132,6 +141,7 @@ subroutine jt9a()
   endif
 
 !  call timer('decoder ',0)
+20 continue
   call multimode_decoder(local_params)
   nlastreq=nreq   ! CE3TSK: served; anything newer than this is work waiting
 !  call timer('decoder ',1)

@@ -136,6 +136,10 @@ extern "C" {
 
   void genft4_(char* msg, int* ichk, int* ntxhash, char* msgsent, char ft4msgbits[], int itone[], fortran_charlen_t, fortran_charlen_t);
 
+  // CE3TSK 2026-12-01 (Q65_PLAN.md step 2): lib/q65/genq65.f90, WSJT-X 3.3.0-beta11's - a message's 85 tones; iflag is
+  // the spare 78th bit (Q65 Pileup's, nought here)
+  void genq65_(char* msg, int* ichk, char* msgsent, int itone[], int* i3, int* n3, int* iflag, fortran_charlen_t, fortran_charlen_t);
+
   // CE3TSK 2026-11-17 (MSK144_PLAN.md step 2): lib/msk144/genmsk_128_90.f90 - the frame's tones, the transmit pair
   void genmsk_128_90_(char* msg, int* ichk, char* msgsent, int itone[], int* itype, fortran_charlen_t, fortran_charlen_t);
 
@@ -754,6 +758,8 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   m_modeGroup = new QActionGroup(this);   // CE3TSK 2026-09-26: kept, transmitDisplay () greys it
   for (auto const& m : modeTable ()) m.action->setActionGroup(m_modeGroup);
   mskMenuSetup ();   // CE3TSK 2026-11-17: Decode > MSK144 decoding
+  q65MenuSetup ();   // CE3TSK 2026-12-01: Decode > Q65 decoding
+  m_q65LastTx = QDateTime::currentDateTimeUtc ();   // nothing sent yet: the program's start stands for it
   buildModeButtons ();   // CE3TSK: View > Mode buttons, one per entry just grouped
 
   QActionGroup* languageGroup = new QActionGroup(this);
@@ -1341,11 +1347,12 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   m_useDarkStyle = m_config.useDarkStyle(); setDecodeMenuColours();
   ui->actionUse_dark_style->setChecked (m_useDarkStyle);   // CE3TSK
   readSettings();		         //Restore user's setup params
+  restoreTxLevel ();   // CE3TSK 2026-12-01 (TODO.md 3.-329): the stored Tx level, whatever band and mode the program starts on
   if (ui->actionRemove_after_30days->isChecked ()) removeOldSavedFiles ();   // CE3TSK 2026-10-23: at each start, as WSJT-X
   refreshDecodePreset();   // P13: the preset lamp from the restored controls
 
   QString t;
-  if (m_mode.startsWith("FT")) t = "UTC     dB   DT "+tr("Freq   Message");
+  if (m_mode.startsWith("FT") || m_mode=="Q65") t = "UTC     dB   DT "+tr("Freq   Message");   // CE3TSK 2026-12-01
   else t = "UTC   dB   DT "+tr("Freq   Message");
   ui->decodedTextLabel->setTextFormat(Qt::PlainText); ui->decodedTextLabel->setText(t);
   ui->decodedTextLabel2->setText(t);
@@ -1692,6 +1699,7 @@ void MainWindow::writeSettings()
   iniOnly ("SuperFoxFreq", m_superFoxBase, 750);
   iniOnly ("ShowOTP", m_showOTP, false);
   iniOnly ("MSK144Enabled", m_mskEnabled, false);   // CE3TSK 2026-11-19 (TODO.md 3.-277): kept where it is on, never written off
+  iniOnly ("Q65Enabled", m_q65Enabled, false);      // CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): the same
   iniOnly ("MSK144Additions", msk144::additions_key (m_mskAdd, m_mskAddText), QString {});   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where one is on - and as it was written where it could not be read
   iniOnly ("UpdateCheck", m_updateCheckAuto, true);   // CE3TSK 2026-09-22: false = no background update check
   // a list, best server first (FoxVerifier.hpp); QSettings writes it "a, b" and one server as plain text
@@ -1730,6 +1738,16 @@ void MainWindow::writeSettings()
   m_settings->setValue("MSK144Depth",m_mskDepth);
   m_settings->setValue("MSK144ShMsgs",m_mskSh);   // (2026-11-18) short messages
   m_settings->setValue("MSK144threads",m_mskThreads);   // (2026-11-30) the threads of the decoder's searches, 0 Auto
+  // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Decode > Q65 decoding
+  m_settings->setValue("Q65TRperiod",m_q65TR);
+  m_settings->setValue("Q65Submode",m_q65Submode);
+  m_settings->setValue("Q65FTol",m_q65FTol);
+  m_settings->setValue("Q65Depth",m_q65Depth);
+  m_settings->setValue("Q65MaxDrift",m_q65MaxDrift);
+  m_settings->setValue("Q65Averaging",m_q65Averaging);
+  m_settings->setValue("Q65AutoClearAvg",m_q65AutoClear);
+  m_settings->setValue("Q65SingleDecode",m_q65Single);
+  m_settings->setValue("Q65EmeDelay",m_q65Eme);
   /* CE3TSK step 5: FT2's own values, one key per field of the recipe. They are written under
      their own names rather than shared with FT4 because the two modes want different answers:
      FT2 decodes a 3.75 s period against a 0.58 s deadline. */
@@ -2011,6 +2029,7 @@ void MainWindow::readSettings()
      judged: not offered, "MSK144" is a name the program does not have. The Mode menu's entries were set by
      applyContestLock () in the constructor, before the key was known - set again now. */
   m_mskEnabled=m_settings->value("MSK144Enabled",false).toBool();
+  m_q65Enabled=m_settings->value("Q65Enabled",false).toBool();   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's key, the same way
   modeEntriesEnable (m_contest.running);
   m_mode=m_settings->value("Mode","FT8").toString();
   m_modeTx=m_settings->value("ModeTx","FT8").toString();
@@ -2183,6 +2202,18 @@ void MainWindow::readSettings()
   m_mskDepth=m_settings->value("MSK144Depth",3).toInt(); if(!(m_mskDepth>=1 && m_mskDepth<=3)) m_mskDepth=3;
   m_mskSh=m_settings->value("MSK144ShMsgs",false).toBool();   // (2026-11-18) short messages: off, as WSJT-X starts
   m_mskThreads=msk144::threads_setting(m_settings->value("MSK144threads",0).toInt());   // (2026-11-30) Auto; a number that is none is Auto
+  // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): WSJT-X's values and its defaults - 30 s, sub-mode A, F Tol 50 Hz, Deep,
+  // Max Drift 0, the switches off. A value that is none of the mode's is the default; a sub-mode the period has not
+  // is the period's widest (q65mode.h).
+  m_q65TR=m_settings->value("Q65TRperiod",q65::default_period ()).toInt(); if(!q65::valid_period (m_q65TR)) m_q65TR=q65::default_period ();
+  m_q65Submode=q65::valid_submode (m_settings->value("Q65Submode",0).toInt(), m_q65TR);
+  m_q65FTol=q65::valid_ftol (m_settings->value("Q65FTol",q65::default_ftol ()).toInt());
+  m_q65Depth=q65::valid_depth (m_settings->value("Q65Depth",3).toInt());
+  m_q65MaxDrift=q65::valid_max_drift (m_settings->value("Q65MaxDrift",0).toInt());
+  m_q65Averaging=m_settings->value("Q65Averaging",false).toBool();
+  m_q65AutoClear=m_settings->value("Q65AutoClearAvg",false).toBool();
+  m_q65Single=m_settings->value("Q65SingleDecode",false).toBool();
+  m_q65Eme=m_settings->value("Q65EmeDelay",false).toBool();
   /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
      takes an unquoted value with commas - MSK144Additions=F,A,C - for a list of strings, and a list's toString () is
      empty: the letters never arrived, nothing was switched on, and the key was taken out of the ini at the close. */
@@ -2550,6 +2581,7 @@ void MainWindow::setStopHSym()
   }
   else if(m_mode=="FT4") m_hsymStop=21;
   else if(m_mode=="FT2") m_hsymStop=22;   // CE3TSK: 22*1728 = 38016 samples of a 45000-sample period
+  else if(m_mode=="Q65") m_hsymStop=q65::hsym_stop (m_q65TR, m_q65Eme);   // CE3TSK 2026-12-01: by the period (q65mode.h, WSJT-X's fixStop ())
   else if(m_mode.startsWith("JT") or m_mode=="T10") { m_hsymStop=173; if(m_config.decode_at_52s()) m_hsymStop=179; }
   else if(m_mode.startsWith ("WSPR")) m_hsymStop=396;
 }
@@ -2567,6 +2599,15 @@ void MainWindow::setClockStyle(bool reset)
   /* CE3TSK 2026-11-17 (MSK144_PLAN.md step 1a): MSK144's period is the operator's - 5, 10, 15 or 30 s - and the clock
      takes one colour for the first period of each pair and the other for the second, at the start and at every
      refresh alike (modetiming.h's clock_refresh_due asks every five seconds) */
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65's period is the operator's too - 15 to 300 s, so its number is
+     counted in the day, not in the minute - and the clock's colour is the period's the same way */
+  if(m_mode=="Q65") {
+    int const period = (t.time().msecsSinceStartOfDay()/1000)/qMax(1,m_q65TR);
+    if(period%2==0) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
+    else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+    m_start=false;
+    return;
+  }
   if(m_mode=="MSK144") {
     int const period = secms.toInt()/(1000*qMax(1,m_mskTR));
     if(period%2==0) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
@@ -2648,6 +2689,7 @@ void MainWindow::setMinButton()
 		else ui->TxMinuteButton->setText("TX 00");
       }
       else if(m_mode=="MSK144") ui->TxMinuteButton->setText("TX 1st");   // CE3TSK 2026-11-17: the first period of each pair, whatever its length
+      else if(m_mode=="Q65") ui->TxMinuteButton->setText("TX 1st");      // CE3TSK 2026-12-01: the same - its period is 15 to 300 s
       else ui->TxMinuteButton->setText(tr("TX Even"));
       ui->TxMinuteButton->setStyleSheet(QString("QPushButton {background: %1}").arg(Radio::convert_dark("#96ffff",m_useDarkStyle)));
     } else {
@@ -2657,6 +2699,7 @@ void MainWindow::setMinButton()
         else ui->TxMinuteButton->setText("TX 7.5");
       } 
       else if(m_mode=="MSK144") ui->TxMinuteButton->setText("TX 2nd");   // CE3TSK 2026-11-17
+      else if(m_mode=="Q65") ui->TxMinuteButton->setText("TX 2nd");      // CE3TSK 2026-12-01
       else ui->TxMinuteButton->setText(tr("TX Odd"));
       ui->TxMinuteButton->setStyleSheet(QString("QPushButton {background: %1}").arg(Radio::convert_dark("#ffff96",m_useDarkStyle)));
     }
@@ -2766,7 +2809,10 @@ void MainWindow::dataSink(qint64 frames)
   setStopHSym();
   if(ihsym==3*m_hsymStop/4) m_dialFreqRxWSPR=m_freqNominal;
   int nhsymEStopFT8 = m_hsymStop;
-  if(m_diskData || m_mode.startsWith("WSPR")) m_delay=0;
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65 has no decode moved by a late start - a period Monitor came on in
+     does not reach its last block and is not decoded, as in WSJT-X; what a delay left standing does is 14d 1 of
+     MSK144_PLAN.md */
+  if(m_diskData || m_mode.startsWith("WSPR") || m_mode=="Q65") m_delay=0;
 
 // let Win users to decode some intervals if some frames were dropped in system audio
 //#if defined(Q_OS_WIN)
@@ -2809,6 +2855,7 @@ void MainWindow::dataSink(qint64 frames)
      || (m_mode=="FT2" && m_delay > 0 && ihsymdelay >= m_hsymStop)
      || ((m_mode.startsWith("JT") || m_mode=="T10") && m_delay==0 && ihsym == m_hsymStop)
      || ((m_mode.startsWith("JT") || m_mode=="T10") && m_delay > 0 && ihsymdelay >= m_hsymStop)
+     || (m_mode=="Q65" && ihsym == m_hsymStop)          // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a)
      || (m_mode.startsWith("WSPR") && ihsym == m_hsymStop)) {
     QDateTime now = m_jtdxtime->currentDateTimeUtc2 ();
 //prevent dupe decoding
@@ -2818,6 +2865,7 @@ void MainWindow::dataSink(qint64 frames)
       /* CE3TSK: FT2's guard is half a period, 1.9 s, and it has to be counted in milliseconds -
          secsTo () truncates, so a 3.75 s period cannot be guarded with whole seconds. */
       else if(m_mode=="FT2" && last.msecsTo(now)<1900) { lastdelayed=false; return; }
+      else if(m_mode=="Q65") { }   // CE3TSK 2026-12-01: no delayed decode in this mode, and its periods begin at 15 s
       else if(!m_mode.startsWith("FT") && !m_mode.startsWith("WSPR") && last.secsTo(now)<46) { lastdelayed=false; return; }
       lastdelayed=false;
     }
@@ -2858,6 +2906,10 @@ void MainWindow::dataSink(qint64 frames)
         if(n<(m_TRperiod/2)) n=n+m_TRperiod;
         auto const& period_start=now.addSecs(-n);
         m_fnameWE=m_config.save_directory().absoluteFilePath (period_start.toString("yyMMdd_hhmmss"));
+      } else if(m_mode=="Q65") {
+        // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): the period's start, with seconds below a minute (q65mode.h) - the
+        // rule below divides by the period's minutes, which a period of 15 or 30 s has none of
+        m_fnameWE=m_config.save_directory().absoluteFilePath (q65::recording_name (now, m_q65TR));
       } else {
         auto const& period_start = now.addSecs (-(now.time ().minute () % (int(m_TRperiod) / 60)) * 60);
         m_fnameWE=m_config.save_directory ().absoluteFilePath (period_start.toString ("yyMMdd_hhmm"));
@@ -2868,7 +2920,8 @@ void MainWindow::dataSink(qint64 frames)
       if(m_mode=="FT2") samples=22*1728;   // CE3TSK: what the decoder is given, as FT4's line does
       // the following is potential a threading hazard - not a good
       // idea to pass pointer to be processed in another thread
-      if ((m_saveWav==2 || m_saveWav==1 || m_mode.mid (0,4) == "WSPR") && !m_fnameWE.isEmpty ())
+      if (m_mode=="Q65") { if ((m_saveWav==2 || m_saveWav==1) && !m_fnameWE.isEmpty ()) q65SaveRecording (now); }   // CE3TSK 2026-12-01: from a copy
+      else if ((m_saveWav==2 || m_saveWav==1 || m_mode.mid (0,4) == "WSPR") && !m_fnameWE.isEmpty ())
          m_saveWAVWatcher.setFuture (QtConcurrent::run (std::bind (&MainWindow::save_wave_file,
              this, m_fnameWE, &dec_data.d2[0], samples, m_config.my_callsign(),
              m_config.my_grid(), m_mode, m_freqNominal, m_hisCall, m_hisGrid,m_jtdxtime)));
@@ -3241,6 +3294,7 @@ void MainWindow::monitor (bool state)
          delay of up to 35 s stood until the mode was left, and FT8 then decoded at its first block (reproduced:
          tools/ui-check/msk144rx.sh types the band at second 16-28 of the minute) */
       else if(m_mode == "MSK144") m_delay = 0;
+      else if(m_mode == "Q65") m_delay = 0;   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): no decode moved by a late start (dataSink)
 	  else if(!m_mode.startsWith("WSPR")) {
          if(curdsec > 0 && curdsec < 350) m_delay=curdsec+m_addtx; else m_delay = 0; // 2 second processing delay
       }
@@ -3654,7 +3708,8 @@ void MainWindow::displayDialFrequency ()
       if(rig_report::tellDecoder (m_transmitting, m_config.rig_name ())) {
         m_bandChanged=true;
         int const nsec=(m_jtdxtime->currentMSecsSinceEpoch2() % 86400000)/1000;
-        m_nsecBandChanged=fmod(double(nsec),tr_period_of(m_mode));
+        // CE3TSK 2026-12-01: the period of MSK144 and of Q65 is the operator's (band_changed () asks the same way)
+        m_nsecBandChanged=fmod(double(nsec),m_mode=="MSK144" ? double(m_mskTR) : m_mode=="Q65" ? double(m_q65TR) : tr_period_of(m_mode));
       }
       if(m_config.write_decoded_debug()) {
         QString text = startup ? "program startup, m_lastBand: " : "QSO history initialized by band change from transceiver, m_lastBand: ";
@@ -3746,6 +3801,7 @@ void MainWindow::setModeLabelStyle (QString const& mode)
   else if (mode == "FT4") colour = "#a99ee2";
   else if (mode == "FT2") colour = "#ffacda";   // CE3TSK
   else if (mode == "MSK144") colour = "#ff6666";   // CE3TSK 2026-11-17: WSJT-X's
+  else if (mode == "Q65") colour = "#99ff33";      // CE3TSK 2026-12-01: WSJT-X's
   else if (mode == "JT65") colour = "#66ff66";
   else if (mode == "JT9+JT65") colour = "#ffff66";
   else if (mode == "WSPR-2") colour = "#ff66ff";
@@ -4355,6 +4411,8 @@ QVector<MainWindow::ModeEntry> const& MainWindow::modeTable () const
           /* CE3TSK 2026-11-17 (MSK144_PLAN.md step 1a): the eighth, not the fourth - "Band and mode buttons in one
              row" shows the menu's first four, FT8, FT4, FT2 and JT65, and they stay those */
           {"MSK144", ui->actionMSK144, &MainWindow::on_actionMSK144_triggered},
+          // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): the ninth, behind MSK144 - the one row's four stay as they are
+          {"Q65", ui->actionQ65, &MainWindow::on_actionQ65_triggered},
           {"WSPR-2", ui->actionWSPR_2, &MainWindow::on_actionWSPR_2_triggered}};
   return m_modeTable;
 }
@@ -4380,7 +4438,7 @@ bool MainWindow::runModeSlot (QString const& mode)
 // CE3TSK 2026-11-19 (TODO.md 3.-277): can this mode be entered at all - modetiming.h mode_offered (), MSK144's switch
 bool MainWindow::modeOffered (QString const& mode) const
 {
-  return mode_offered (mode, m_mskEnabled);
+  return mode_offered (mode, m_mskEnabled, m_q65Enabled);
 }
 
 /* which entries of the Mode menu can be picked (contestmode.h mode_entry_enabled ()): a mode that is offered and,
@@ -6809,6 +6867,131 @@ void MainWindow::mskMenuMark ()
   for (auto a : m_mskThreadsGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskThreads);
 }
 
+/* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Decode > Q65 decoding. The periods, the sub-modes, F Tol's values and Max
+   Drift's are built here from q65mode.h's lists; the depth and the switches are the form's entries. A pick is the
+   setting from the next period on (q65Apply ()). */
+void MainWindow::q65MenuSetup ()
+{
+  m_q65TRGroup = new QActionGroup {this};
+  for (int period : q65::periods ())
+    {
+      auto a = ui->menuQ65_TR->addAction (QString {"%1 s"}.arg (period));
+      a->setCheckable (true); a->setData (period); a->setActionGroup (m_q65TRGroup);
+    }
+  connect (m_q65TRGroup, &QActionGroup::triggered, this, [this] (QAction * a) {
+      if (a->data ().toInt () == m_q65TR) return;
+      m_q65TR = a->data ().toInt ();
+      q65Apply ();
+    });
+  m_q65SubmodeGroup = new QActionGroup {this};
+  for (int submode = 0; submode <= 5; ++submode)
+    {
+      auto a = ui->menuQ65_Submode->addAction (q65::submode_letter (submode));
+      a->setCheckable (true); a->setData (submode); a->setActionGroup (m_q65SubmodeGroup);
+    }
+  connect (m_q65SubmodeGroup, &QActionGroup::triggered, this, [this] (QAction * a) {
+      if (a->data ().toInt () == m_q65Submode) return;
+      m_q65Submode = a->data ().toInt ();
+      q65Apply ();
+    });
+  m_q65FtolGroup = new QActionGroup {this};
+  for (int tol : q65::ftols ())
+    {
+      auto a = ui->menuQ65_FTol->addAction (QString {"%1 Hz"}.arg (tol));
+      a->setCheckable (true); a->setData (tol); a->setActionGroup (m_q65FtolGroup);
+    }
+  connect (m_q65FtolGroup, &QActionGroup::triggered, this, [this] (QAction * a) {m_q65FTol = a->data ().toInt (); q65Apply ();});
+  m_q65DriftGroup = new QActionGroup {this};
+  for (int drift : q65::max_drifts ())
+    {
+      auto a = ui->menuQ65_MaxDrift->addAction (QString::number (drift));
+      a->setCheckable (true); a->setData (drift); a->setActionGroup (m_q65DriftGroup);
+    }
+  connect (m_q65DriftGroup, &QActionGroup::triggered, this, [this] (QAction * a) {m_q65MaxDrift = a->data ().toInt ();});
+  m_q65DepthGroup = new QActionGroup {this};
+  ui->actionQ65_Fast->setData (1); ui->actionQ65_Normal->setData (2); ui->actionQ65_Deep->setData (3);
+  for (auto a : {ui->actionQ65_Fast, ui->actionQ65_Normal, ui->actionQ65_Deep}) a->setActionGroup (m_q65DepthGroup);
+  connect (m_q65DepthGroup, &QActionGroup::triggered, this, [this] (QAction * a) {m_q65Depth = a->data ().toInt ();});
+  connect (ui->actionQ65_Averaging, &QAction::triggered, this, [this] (bool on) {m_q65Averaging = on;});
+  connect (ui->actionQ65_AutoClearAvg, &QAction::triggered, this, [this] (bool on) {m_q65AutoClear = on;});
+  connect (ui->actionQ65_Single, &QAction::triggered, this, [this] (bool on) {m_q65Single = on;});
+  connect (ui->actionQ65_Eme, &QAction::triggered, this, [this] (bool on) {m_q65Eme = on; q65Apply ();});
+  /* Clear Avg: the next decode empties the decoder's averages before it begins (WSJT-X's nclearave), and the two
+     counts read nought from now. */
+  connect (ui->actionQ65_ClearAvg, &QAction::triggered, this, [this] () {m_q65ClearAvg = true; m_q65Averages = 0; q65MenuMark ();});
+  q65MenuMark ();
+}
+
+// the marks of Decode > Q65 decoding; the sub-modes the period has not are greyed; Clear Avg carries the two counts
+void MainWindow::q65MenuMark ()
+{
+  if (!m_q65TRGroup) return;
+  for (auto a : m_q65TRGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65TR);
+  for (auto a : m_q65SubmodeGroup->actions ())
+    {
+      a->setChecked (a->data ().toInt () == m_q65Submode);
+      a->setEnabled (a->data ().toInt () <= q65::max_submode (m_q65TR));
+    }
+  for (auto a : m_q65FtolGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65FTol);
+  for (auto a : m_q65DriftGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65MaxDrift);
+  for (auto a : m_q65DepthGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65Depth);
+  ui->actionQ65_Averaging->setChecked (m_q65Averaging);
+  ui->actionQ65_AutoClearAvg->setChecked (m_q65AutoClear);
+  ui->actionQ65_Single->setChecked (m_q65Single);
+  ui->actionQ65_Eme->setChecked (m_q65Eme);
+  ui->actionQ65_ClearAvg->setText (tr ("Clear Avg") + QString {"   %1  %2"}.arg (m_q65Averages / 1000).arg (m_q65Averages % 1000));
+}
+
+/* a period, a sub-mode, F Tol or the EME delay picked: what commonActions () does with the period and no more - the
+   mode's whole switch would also take the dial back to the band's working frequency. A sub-mode the new period has
+   not becomes its widest. Outside the mode the pick is kept and nothing else is done. */
+void MainWindow::q65Apply ()
+{
+  m_q65Submode = q65::valid_submode (m_q65Submode, m_q65TR);
+  q65MenuMark ();
+  if (m_mode != "Q65") return;
+  bool const period_changed {int (m_TRperiod) != m_q65TR};
+  /* (step 2) a transmission under way was started with the symbols and the spacing that end here: it is halted,
+     Enable Tx with it - a period, and a sub-mode too, since the tones in the air are the old one's */
+  if ((m_transmitting || g_iptt == 1) && (period_changed || m_q65SubmodeInUse != m_q65Submode)) haltTx ("Q65 T/R period or sub-mode changed ");
+  m_q65SubmodeInUse = m_q65Submode;
+  m_TRperiod = m_q65TR;
+  m_logDlg->setQ65Period (m_TRperiod);
+  m_hsymStop = q65::hsym_stop (m_q65TR, m_q65Eme);
+  mode_label->setText (q65::label (m_q65TR, m_q65Submode));
+  m_wideGraph->setSubMode (m_q65Submode);   // (step 1b) the marks' width and F Tol's bar
+  m_wideGraph->setTol (m_q65FTol);
+  if (!period_changed) return;
+  if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"Q65 T/R period: %1 s"}.arg (m_q65TR));
+  if (m_tci) Q_EMIT m_config.transceiver_period (m_TRperiod);
+  else { m_modulator->setPeriod (m_TRperiod); m_detector->setPeriod (m_TRperiod); }
+  m_wideGraph->setPeriod (m_TRperiod, m_nsps);
+  progressBar->setMaximum (int (m_TRperiod));
+  progressBar->setFormat ("%v/" + QString::number (m_TRperiod));
+  setMinButton ();
+  setClockStyle (true);
+}
+
+/* the period's recording (Save): what the decoder was given - the samples received, and nothing behind them. The
+   buffer behind them still holds an earlier period, and the audio thread goes on writing there; so the file is
+   written from a copy, the period long (WSJT-X's own decoder ends its run at a file that is shorter). */
+void MainWindow::q65SaveRecording (QDateTime const& now)
+{
+  int const n {int (m_TRperiod) * RX_SAMPLE_RATE};
+  int const got {qBound (0, dec_data.params.kin, n)};
+  QVector<qint16> audio (n, 0);
+  std::copy (dec_data.d2, dec_data.d2 + got, audio.begin ());
+  QString const name {m_fnameWE};
+  QString const call {m_config.my_callsign ()}, grid {m_config.my_grid ()}, hisCall {m_hisCall}, hisGrid {m_hisGrid};
+  QString const mode {q65::label (m_q65TR, m_q65Submode)};
+  Frequency const dial {m_freqNominal};
+  auto * const clock = m_jtdxtime;
+  m_saveWAVWatcher.setFuture (QtConcurrent::run ([this, name, audio, call, grid, mode, dial, hisCall, hisGrid, clock] {
+      return save_wave_file (name, audio.constData (), audio.size (), call, grid, mode, dial, hisCall, hisGrid, clock);
+    }));
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Q65 period saved: " + q65::recording_name (now, m_q65TR) + ".wav");
+}
+
 void MainWindow::diskDat()                                   //diskDat()
 {
   if(dec_data.params.kin>0) {
@@ -8702,11 +8885,14 @@ void MainWindow::decode()                                       //decode()
   ui->DecodeButton->setChecked (true);
   if(!m_manualDecode) { m_processAuto_done = false; m_callFirst73 = false; }
   m_used_freq = 0;
-  if(m_diskData && !m_mode.startsWith("FT")) dec_data.params.nutc=dec_data.params.nutc/100;
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65's time is hhmmss at every period - a recording's as its name gives
+     it (read_wav_file: hhmmss, or hhmm with nought seconds), a period just received as its start (below). The even
+     and the odd periods of a sequence are told apart by it. */
+  if(m_diskData && !m_mode.startsWith("FT") && m_mode!="Q65") dec_data.params.nutc=dec_data.params.nutc/100;
   if(dec_data.params.newdat==1) {
     m_msDecStarted=m_jtdxtime->currentMSecsSinceEpoch2();
     m_clockMovedMs=0;   // CE3TSK 2026-10-23 (stationsync.h, the review 2026-10-23, 5): the jumps from here on, left out of its lag
-    if(!m_mode.startsWith("FT")) {
+    if(!m_mode.startsWith("FT") && m_mode!="Q65") {
       qint64 ms = m_msDecStarted % 86400000;
       int imin=ms/60000;
       int ihr=imin/60;
@@ -8724,6 +8910,8 @@ void MainWindow::decode()                                       //decode()
     isec=isec - fmod(double(isec),m_TRperiod);
     dec_data.params.nutc=10000*ihr + 100*imin + isec;
   }
+  if(dec_data.params.newdat==1 && (!m_diskData) && m_mode=="Q65")
+    dec_data.params.nutc=q65::period_utc (m_jtdxtime->currentDateTimeUtc2 (), m_q65TR);
   /* CE3TSK: is this period the Fox's, to be decoded by the SuperFox receiver? The decoder applies
      the same test to the same nutc (decoder.f90). Known here because two parameters depend on it:
      the search frequency below, and a Sync request, which the SuperFox path cannot serve. */
@@ -8858,6 +9046,22 @@ void MainWindow::decode()                                       //decode()
   if(m_mode=="JT9+JT65") {
     dec_data.params.ntol=20;
   }
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's settings (lib/q65/q65_program.f90 reads them; commons.h names
+     WSJT-X's fields). "A priori for CQ alone" is WSJT-X's rule: nothing was sent for five minutes, so nobody is
+     answering us - and never for a recording. Clear Avg is asked once: the decode that carries it has it. */
+  if(m_mode=="Q65") {
+    dec_data.params.ntol=m_q65FTol;
+    dec_data.params.nq65submode=m_q65Submode;
+    dec_data.params.nq65maxdrift=m_q65MaxDrift;
+    dec_data.params.nq65depth=m_q65Depth;
+    dec_data.params.lq65average=m_q65Averaging;
+    dec_data.params.lq65autoclear=m_q65AutoClear;
+    dec_data.params.lq65single=m_q65Single;
+    dec_data.params.lq65eme=m_q65Eme;
+    dec_data.params.lq65cqonly=!m_diskData && m_q65LastTx.secsTo (m_jtdxtime->currentDateTimeUtc2 ()) > 300;
+    dec_data.params.lq65clearavg=m_q65ClearAvg;
+    m_q65ClearAvg=false;
+  }
   if(dec_data.params.nutc < m_nutc0) m_RxLog = 1;       //Date and Time to all.txt
   m_nutc0=dec_data.params.nutc;
 
@@ -8870,6 +9074,7 @@ void MainWindow::decode()                                       //decode()
      halve the frequency limits. It carries FT2's settings in FT4's own parameter fields, which is
      why the shared block did not have to grow; the two modes never decode at the same time. */
   else if(m_mode=="FT2") dec_data.params.nmode=52;
+  else if(m_mode=="Q65") dec_data.params.nmode=66;   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): lib/q65/q65_program.f90
   else if(m_mode=="JT9+JT65") dec_data.params.nmode=9+65;
   else if(m_mode=="JT9") dec_data.params.nmode=9;
   else if(m_mode=="JT65") dec_data.params.nmode=65;
@@ -8879,6 +9084,18 @@ void MainWindow::decode()                                       //decode()
     dec_data.params.ntol=20; }
   
   dec_data.params.ntrperiod=int(m_TRperiod);
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): the Q65 request in ALL.TXT (debug), in the words of the decoder's file
+     mode - "jtdxjt9 --q65" with these options and the period's recording prints the lines this decode gives
+     (tools/ui-check/q65rx.sh does exactly that) */
+  if(m_mode=="Q65" && m_config.write_decoded_debug())
+    writeToALLTXT (QString {"Q65 decode: -p %1 -b %2 -d %3 -f %4 -i %5 -L %6 -H %7 -0 qso=%8,drift=%9,eme=%10%11%12%13 utc=%14 kin=%15"}
+                   .arg (int (m_TRperiod)).arg (q65::submode_letter (dec_data.params.nq65submode))
+                   .arg (dec_data.params.nq65depth + (dec_data.params.lq65average ? 16 : 0) + (dec_data.params.lq65autoclear ? 128 : 0))
+                   .arg (dec_data.params.nfqso).arg (dec_data.params.ntol).arg (dec_data.params.nfa).arg (qMin (dec_data.params.nfb, 5000))
+                   .arg (dec_data.params.nQSOProgress).arg (dec_data.params.nq65maxdrift).arg (dec_data.params.lq65eme ? 1 : 0)
+                   .arg (dec_data.params.lq65single ? ",single" : "").arg (dec_data.params.lq65cqonly ? ",cqonly" : "")
+                   .arg (dec_data.params.newdat ? "" : ",again")
+                   .arg (dec_data.params.nutc, 6, 10, QChar {'0'}).arg (dec_data.params.kin));
 
 //  strncpy(dec_data.params.datetime, m_dateTime.toLatin1(), 20);
   strncpy(dec_data.params.mycall, (m_config.my_callsign()+"            ").toLatin1(),12);
@@ -9220,10 +9437,24 @@ void MainWindow::readFromStdout()                             //readFromStdout
     if(t.startsWith("<DecodeFinished>")) {
       dec_data.params.nstophint=1;
       m_bDecoded = t.mid (20).trimmed ().toInt () > 0;
+      /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's last line says how many messages the period gave - "Save
+         decoded" keeps its recording by it - and how many periods are in the decoder's averages, the two counts
+         beside Clear Avg (q65mode.h) */
+      if (q65::decodes_of (QString::fromLatin1 (t)) >= 0) m_bDecoded = q65::decodes_of (QString::fromLatin1 (t)) > 0;
+      if (q65::averages_of (QString::fromLatin1 (t)) >= 0) { m_q65Averages = q65::averages_of (QString::fromLatin1 (t)); q65MenuMark (); }
+      // (step 1b) and the decoder's sync curves of this decode are in their file: the Wide Graph's plot "Q65_Sync"
+      if (q65::averages_of (QString::fromLatin1 (t)) >= 0)
+        {
+          m_wideGraph->drawRed ();
+          if (m_config.write_decoded_debug ())
+            writeToALLTXT (QString {"Q65 sync curves drawn: %1 point(s) of this period, %2 of the average"}
+                           .arg (m_wideGraph->q65CurvePoints (false)).arg (m_wideGraph->q65CurvePoints (true)));
+        }
       int mswait=750.0*m_TRperiod;
       if(!m_diskData) killFileTimer.start (mswait); //Kill in 3/4 of period
     // autoseq guard frequency band
       m_nguardfreq = guard_freq_hz (m_modeTx, m_nguardfreq);   // CE3TSK 2026-10-17: modetiming.h
+      if (m_modeTx == "Q65") m_nguardfreq = q65::guard_hz (m_q65TR, m_q65Submode);   // CE3TSK 2026-12-01 (Q65_PLAN.md step 2): its signal's width, the operator's choice
       int indxncand=t.indexOf("<ncand>")+7; m_ncand=t.mid(indxncand,5).toInt();
       int indxdt=t.indexOf("<avexdt>")+8; QString avexdt = t.mid(indxdt,6).trimmed();
 //  printf("%s(%0.1f) Timing decode stop, %d candidates\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),m_ncand);
@@ -9669,6 +9900,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
         if (lineMode=="FT4") msgmode="FT4";
         else if (lineMode=="FT2") msgmode="FT2";   // CE3TSK
         else if (lineMode=="MSK144") msgmode="MSK144";   // CE3TSK 2026-11-17
+        else if (lineMode=="Q65") msgmode="Q65";         // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): as WSJT-X spots it
         else if (decodedtext.isJT65()) msgmode="JT65";
         else if (lineMode.startsWith("JT9")) msgmode="JT9";
         else if (lineMode=="T10") msgmode="T10";
@@ -10045,6 +10277,21 @@ void MainWindow::guiUpdate()
         if(message[0] != '@' && (itone[40] >= 0 ? tx_check::Kind::Unencodable == txCheck77 (mskText).kind : !msk144::sh_sendable (mskText))) {
           for (int i = 0; i < NUM_MSK144_SYMBOLS; ++i) itone[i] = 0;
           std::memcpy (msgsent, "*** bad message ***                  ", 37);
+        }
+      }
+      /* CE3TSK 2026-12-01 (Q65_PLAN.md step 2): Q65 - the message's 85 tones, 0 the sync tone and 1 to 64 the data's
+         (WSJT-X's genq65, through this program's packer: lib/q65/q65_pack77.f90). A message it cannot pack comes
+         back as "*** bad message ***" with every tone nought, and is halted below as FT8's. A text beginning with
+         "@" is WSJT-X's single tone - its short messages, not in this program (Q65_PLAN.md, decision 7): the
+         generator would put a frequency where the first tone stands, so it is refused here as a message that
+         cannot be sent. */
+      else if(m_modeTx=="Q65") {
+        int ichk=0; int i3=-1; int n3=-1; int iflag=0;
+        if(message[0] == '@') {
+          for (int i = 0; i < q65::symbols (); ++i) itone[i] = 0;
+          std::memcpy (msgsent, "*** bad message ***                  ", 37);
+        } else {
+          genq65_(message, &ichk, msgsent, const_cast<int *> (itone), &i3, &n3, &iflag, 37, 37);
         }
       }
       else if(m_modeTx=="JT65") { gen65_(message, &ichk, msgsent, const_cast<int *> (itone), &m_currentMessageType, len1, len1); }
@@ -11465,6 +11712,7 @@ void MainWindow::countQSOs ()
   else if (m_mode == "FT4") { sprintf(c_txt,"FT4  %d",book.get_qso_count("FT4")); }
   else if (m_mode == "FT2") { sprintf(c_txt,"FT2  %d",book.get_qso_count("FT2")); }   // CE3TSK
   else if (m_mode == "MSK144") { sprintf(c_txt,"MSK144  %d",book.get_qso_count("MSK144")); }   // CE3TSK 2026-11-17
+  else if (m_mode == "Q65") { sprintf(c_txt,"Q65  %d",book.get_qso_count("Q65")); }               // CE3TSK 2026-12-01
   else if (m_mode == "JT9+JT65") { sprintf(c_txt,"JT65/9 %d/%d",book.get_qso_count("JT65"),book.get_qso_count("JT9")); }
   else if (m_mode == "JT9") { sprintf(c_txt,"JT9  %d",book.get_qso_count("JT9")); }
   else if (m_mode == "JT65") { sprintf(c_txt,"JT65  %d",book.get_qso_count("JT65")); }
@@ -12093,6 +12341,7 @@ void MainWindow::on_logQSOButton_clicked()
     else if(m_mode == "FT4") dateTimeQSOOff = currenttime.addSecs (7);
     else if(m_mode == "FT2") dateTimeQSOOff = currenttime.addSecs (3);   // CE3TSK
     else if(m_mode == "MSK144") dateTimeQSOOff = currenttime.addSecs (qMax (1, int (m_TRperiod) - 1));   // CE3TSK 2026-11-17: its period is the operator's
+    else if(m_mode == "Q65") dateTimeQSOOff = currenttime.addSecs (qMax (1, int (m_TRperiod) - 1));      // CE3TSK 2026-12-01: and Q65's
     else dateTimeQSOOff = currenttime.addSecs (50);
   }
   if (dateTimeQSOOff < m_dateTimeQSOOn) m_dateTimeQSOOn = dateTimeQSOOff;
@@ -12341,6 +12590,47 @@ void MainWindow::on_actionMSK144_triggered()
   m_fastGraph->showNormal ();
 }
 
+/* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65 - WSJT-X's mode for weak and spread signals on 6 m and above. Its
+   decoder is WSJT-X 3.3.0-beta11's, in the decoder process (lib/q65/): a period is handed to it at its end, as
+   FT8's is - at the block q65::hsym_stop () names for the period (setStopHSym ()). The period (15 to 300 s), the
+   sub-mode (A to E, F at 120 s), F Tol, the depth and the decoder's switches are the operator's: Decode > Q65
+   decoding. The audio comes in FT8's blocks of 3456 samples and the waterfall runs as in FT8.
+   (step 2) It transmits: 85 tones made by WSJT-X's generator (guiUpdate ()), sent by the modulator at the period's
+   symbol length and the sub-mode's spacing (transmit ()); the QSO is this program's, with the 77-bit messages. */
+void MainWindow::on_actionQ65_triggered()
+{
+  /* not offered ([Common] Q65Enabled, modetiming.h mode_offered ()): the entry is greyed, and Qt 5.15's
+     QAction::trigger () fires a greyed entry all the same (actiongate.h). Nothing changes; the mark goes back. */
+  if (!modeOffered ("Q65")) { if (auto * const now = modeAction (m_mode)) now->setChecked (true); return; }
+  if (m_mode=="WSPR-2") killFile();
+  if (m_mode!="Q65" && ui->enableTxButton->isChecked ()) ui->enableTxButton->click ();   // a transmission of the mode left ends here
+  m_mode="Q65";
+  WSPR_config(false);
+  m_q65Submode=q65::valid_submode (m_q65Submode, m_q65TR);
+  m_TRperiod=m_q65TR;            // before switch_mode: a band change on the way reads the period
+  switch_mode (Modes::Q65);
+  m_TRperiod=m_q65TR;
+  m_q65SubmodeInUse=m_q65Submode;
+  m_logDlg->setQ65Period (m_TRperiod);   // (step 2) the Log QSO window's step beside End
+  m_modeTx="Q65";
+  m_hsymStop=q65::hsym_stop (m_q65TR, m_q65Eme);
+  setModeLabelStyle ("Q65");
+  ui->actionQ65->setChecked(true);
+  ui->pbTxMode->setText("Tx Q65 =");
+  ui->pbTxMode->setEnabled(false);
+  on_AutoSeqButton_clicked(true);   // as the FT modes' slots - and as WSJT-X's own slot checks its Auto Seq
+  enableHoundAccess(false);
+  commonActions();
+  enableHoundAccess(false);
+  mode_label->setText (q65::label (m_q65TR, m_q65Submode));   // "Q65-30A", as WSJT-X names it
+  m_q65ClearAvg=true;            // the averages the decoder may still hold are another mode's time ago
+  q65MenuMark ();
+  // (step 1b) the Wide Graph: the signal's width at the marks, F Tol's bar, and where the decoder's sync curves stand
+  m_wideGraph->setSubMode (m_q65Submode);
+  m_wideGraph->setTol (m_q65FTol);
+  m_wideGraph->setRedFile (m_config.temp_dir ().absoluteFilePath ("red.dat"));
+}
+
 void MainWindow::on_actionFT8_triggered()
 {
   if (m_mode=="WSPR-2") killFile();
@@ -12498,7 +12788,7 @@ void MainWindow::commonActions ()
   mode_label->setText(m_mode);
   QString t;
   if (m_mode=="MSK144") t = "UTC     dB    T "+tr("Freq   Message");   // CE3TSK 2026-11-17: T, the moment in the period
-  else if (m_mode.startsWith("FT")) t = "UTC     dB   DT "+tr("Freq   Message");
+  else if (m_mode.startsWith("FT") || m_mode=="Q65") t = "UTC     dB   DT "+tr("Freq   Message");   // CE3TSK 2026-12-01: Q65's lines carry seconds too
   else t = "UTC   dB   DT "+tr("Freq   Message");
   ui->decodedTextLabel->setTextFormat(Qt::PlainText); ui->decodedTextLabel->setText(t);
   setBandLabelColour ("#fdedc5");
@@ -12591,7 +12881,7 @@ void MainWindow::WSPR_config(bool b)
     m_bSimplex = true;
   } else {
     QString t;
-    if (m_mode.startsWith("FT")) t = "UTC     dB   DT "+tr("Freq   Message");
+    if (m_mode.startsWith("FT") || m_mode=="Q65") t = "UTC     dB   DT "+tr("Freq   Message");   // CE3TSK 2026-12-01
     else t = "UTC   dB   DT "+tr("Freq   Message");
     ui->decodedTextLabel->setTextFormat(Qt::PlainText); ui->decodedTextLabel->setText(t);
     setBandLabelColour ("#fdedc5");
@@ -12871,6 +13161,7 @@ void MainWindow::band_changed (Frequency f)
       // TR period is the only reliable way in this point of code at the mode change
       double TRperiod=tr_period_of(m_mode);   // CE3TSK: modetiming.h - this chain used to forget FT2
       if(m_mode=="MSK144") TRperiod=m_mskTR;   // CE3TSK 2026-11-17: the operator's, not the mode's
+      if(m_mode=="Q65") TRperiod=m_q65TR;      // CE3TSK 2026-12-01: and Q65's
       int nseqmod = fmod(double(nsec),TRperiod);
       m_nsecBandChanged=nseqmod;
     }
@@ -13743,6 +14034,18 @@ void MainWindow::transmit (double snr)
     else Q_EMIT sendMessage (NUM_MSK144_SYMBOLS,6.0,1000.0,toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 2): Q65, as WSJT-X starts it - 85 symbols, each the period's length, the
+     tones the sub-mode's multiple of the symbol rate apart, the lowest at the Tx frequency; the modulator makes
+     them as it makes JT65's and JT9's. Its start delay is the symbol length's (txstart.h). And the moment is kept:
+     "a priori for CQ alone" asks when we last transmitted (decode ()). */
+  else if (m_modeTx == "Q65") {
+    toneSpacing=q65::tone_spacing_hz (m_q65TR, m_q65Submode);
+    double const sps {double (q65::nsps (m_q65TR))};
+    if (!m_tune) m_q65LastTx = m_jtdxtime->currentDateTimeUtc2 ();
+    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(q65::symbols (),sps,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
+    else Q_EMIT sendMessage (q65::symbols (),sps,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
+                        m_config.audio_output_channel(),true,snr,m_TRperiod);
+  }
   else if (m_modeTx == "JT65") {
     toneSpacing=11025.0/4096.0;
     if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_JT65_SYMBOLS,4096.0*12000.0/11025.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
@@ -13767,6 +14070,31 @@ void MainWindow::transmit (double snr)
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
   if(m_nlasttx==0 && !m_tune) m_nlasttx=m_ntx;
+}
+
+/* CE3TSK 2026-12-01 (TODO.md 3.-329): the stored Tx level is put on the Pwr slider - and through it sent to the sound
+   output - when the program starts, whatever the band and the mode.
+   The sound output starts with no attenuation and learns the level only when the slider's value changes. Until now
+   the stored level was put on the slider in band_changed () alone, in the part that runs once a band was chosen -
+   which a start in a mode that has no frequency row on the dial's band never reaches (switch_mode () picks the band
+   only when the mode's list has a row near the dial: Q65 or MSK144 on HF, FT4 on 160 m); and a stored level equal to
+   the slider's own value in the form, 1, changed nothing there, so no signal went out. Either way the program
+   transmitted at its FULL level with the slider at the bottom (found by tools/ui-check/badmessage.sh's Q65 rows on
+   20 m: -3 dBFS; test: tools/ui-check/txlevel.sh).
+   This is the program's own setValue, not the operator's hand: no tooltip, and nothing memorised as a band's level
+   (m_PwrBandSetOK). The band's own remembered level is applied after this, where it always was (band_changed (),
+   handle_transceiver_update ()); band_changed ()'s own restore stays for the one case left to it, below.
+   With TCI audio the level is the rig's drive and goes to the rig, not to the sound output: that way is left as it
+   was (not tried - no such rig here). */
+void MainWindow::restoreTxLevel ()
+{
+  if (m_outAttenuationRestored || m_tci) return;
+  bool const tips {m_block_pwr_tooltip};
+  m_block_pwr_tooltip = true; m_PwrBandSetOK = false;
+  if (ui->outAttenuation->value () != m_outAttenuation) ui->outAttenuation->setValue (m_outAttenuation);
+  else on_outAttenuation_valueChanged (m_outAttenuation);   // the same value: no change, so no signal - sent here
+  m_PwrBandSetOK = true; m_block_pwr_tooltip = tips;
+  m_outAttenuationRestored = true;
 }
 
 void MainWindow::on_outAttenuation_valueChanged (int a)

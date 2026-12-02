@@ -44,6 +44,7 @@ subroutine multimode_decoder(params)
   use ft4_mod1, only : nbg4run,nft4ensfrom,dd4prist   ! CE3TSK: the FT4 TX background (item 59)
   use ft4_mod1, only : ft4rxcost,nft4rxrun   ! CE3TSK item 80: FT4's RX budget auto
   use packjt77, only : lcommonft8b,ihash22,calls10,calls12,calls22,sent12call,hash_clock,lonair
+  use q65_program_mod, only : q65_program,q65_program_forget   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65, nmode 66
 
   include 'jt9com.f90'
 !  include 'timer_common.inc'
@@ -205,14 +206,16 @@ subroutine multimode_decoder(params)
   if(lnewmode) then; ft4rxcost=0.; nft4rxrun=0; endif   ! CE3TSK 2026-10-15: a real mode change (above)
 ! CE3TSK 2026-10-15: the hash tables are emptied on a band change - FT2 (52) too, it was left out - and on a real mode
 ! change (above); the 10-bit one (DXpedition messages) as well, it never was (test/decode/bandhash.sh)
-  if((params%lbandchanged .or. lnewmode) .and. (params%nmode.eq.8 .or. params%nmode.eq.4 .or. params%nmode.eq.52)) then
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65 (66) too - its messages are the same 77 bits and it reads the same tables
+  if((params%lbandchanged .or. lnewmode) .and. (params%nmode.eq.8 .or. params%nmode.eq.4 .or. params%nmode.eq.52 &
+       .or. params%nmode.eq.66)) then
     ihash22=-1; calls22=''; calls12=''; calls10=''; sent12call=''
   endif
 ! CE3TSK 2026-10-15: the decoder's clock (packjt77). 2026-10-16 (TODO 3.-113, the review 3.-111 D2, D3): a fresh period on
 ! the air only - a re-decode is the same period, however much later (test/decode/remembered.sh), and a wav file opened in
 ! the program is of another time (test/decode/myhash.sh)
-  if((params%nmode.eq.8 .or. params%nmode.eq.4 .or. params%nmode.eq.52) .and. params%newdat .and. lonair) &
-    call hash_clock(params%nutc)
+  if((params%nmode.eq.8 .or. params%nmode.eq.4 .or. params%nmode.eq.52 .or. params%nmode.eq.66) .and. params%newdat &
+       .and. lonair) call hash_clock(params%nutc)
 ! CE3TSK P11: a band or mode change also empties the hint decoder's message lists (the period's,
 ! the previous same-parity one and the deeper ones) and the call/DT lists - they are keyed by
 ! audio frequency and DT, meaningless under another dial, and with a four-period memory they
@@ -224,6 +227,20 @@ subroutine multimode_decoder(params)
      calldteven%call2=''; calldtodd%call2=''; lastrxmsg(1)%lstate=.false.
      call ft4hint_clear()   ! CE3TSK: the FT4 hint lists as well
      call sfox_forget()     ! CE3TSK: and the Fox the SuperFox receiver remembers, with its grid (sfrx_sub.f90)
+     call q65_program_forget()   ! CE3TSK 2026-12-01: and what the Q65 decoder keeps - averages, spectra, history
+  endif
+
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65. Its decoder is WSJT-X 3.3.0-beta11's, behind lib/q65/q65_program.f90,
+! which prints the period's lines and the line that ends them; the audio was handed to it by jt9a.f90. Nothing of
+! what follows here is Q65's - the start delay, the band-change blanking, the rms checks and the modes' branches are
+! the other modes' - but the wait at the end is every mode's: the program takes ".lock" back when it has read
+! "<DecodeFinished>".
+  if(params%nmode.eq.66) then
+     call q65_program(params%nutc,params%ntrperiod,params%nq65submode,params%nfqso,params%ntol,params%nfa,   &
+          params%nfb,params%nq65depth,params%nq65maxdrift,params%nQSOProgress,logical(params%lq65average),   &
+          logical(params%lq65autoclear),logical(params%lq65single),logical(params%lq65eme),                  &
+          logical(params%lq65cqonly),logical(params%lq65clearavg),logical(params%newdat),mycall,hiscall,hisgrid)
+     go to 810
   endif
 
   if(.not.params%nagain) ndelay=params%ndelay
@@ -1128,6 +1145,7 @@ tsync8=0.d0; tsync8s=0.d0; tsync8l=0.d0
   if(params%lforcesync .and. nFT8decd.eq.0) avexdt=0. ! reset value to let correct sliding in decoder
 !  close(13)
 
+810 continue   ! CE3TSK 2026-12-01: Q65 comes here from its own branch - its lines and its last line are printed
   do i=1,1000
     inquire(file=trim(temp_dir)//'/.lock',exist=fileExists)
     if(fileExists) return ! ready to exit from decoder, Decode button hung up issue

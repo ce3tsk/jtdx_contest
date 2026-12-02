@@ -7728,6 +7728,81 @@ Fortsæt denne log, eller start en ny?</translation>
         <source>Threads</source>
         <translation>Tråde</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Q65 dekodning</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>Undermode</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>Maks. drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65: WSJT-X's mode til svage og spredte signaler på 6 m og derover - scatter, EME. T/R-periode, undermode, F Tol og dekoderens indstillinger ligger i menuen Dekod under Q65 dekodning.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>Aktiver gennemsnit</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65: en sekvens' perioder lægges sammen - de lige og de ulige hver for sig - og summen dekodes også. En meddelelse, der gentages over flere perioder, kan læses, hvor ingen enkelt periode giver den.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>Ryd gennemsnit automatisk efter dekodning</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65: gennemsnittene tømmes, når en periode har givet en dekodning, så den næste meddelelse begynder en ny sum.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>Ryd gennemsnit</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65: tømmer gennemsnittene for de lige og de ulige perioder. De to tal er perioderne i hvert.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>Enkelt dekodning</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65: kun signalet på Rx-frekvensen, inden for F Tol, dekodes - ikke periodens andre signaler.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>Dekod efter EME-forsinkelse</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65: til signaler, der kommer tilbage fra Månen ca. 2,5 s forsinket - de søges så meget senere, og en 30 s periode dekodes et sekund senere.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

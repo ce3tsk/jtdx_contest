@@ -7728,6 +7728,81 @@ Continuer ce log ou en commencer un nouveau ?</translation>
         <source>Threads</source>
         <translation>Fils d'exécution</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 decoding</source>
+        <translation>Décodage Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Sub-mode</source>
+        <translation>Sous-mode</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Max Drift</source>
+        <translation>Dérive max.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65</source>
+        <translation>Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</source>
+        <translation>Q65 : le mode de WSJT-X pour les signaux faibles et étalés sur 6 m et au-dessus - scatter, EME. Sa période T/R, son sous-mode, F Tol et les réglages du décodeur sont dans le menu Décodage, sous Décodage Q65.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Enable averaging</source>
+        <translation>Activer le moyennage</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the periods of a sequence are added up - the even ones and the odd ones apart - and the sum is decoded as well. A message repeated over several periods can be read where no single period gives it.</source>
+        <translation>Q65 : les périodes d'une séquence sont additionnées - les paires et les impaires séparément - et la somme est décodée elle aussi. Un message répété sur plusieurs périodes peut être lu là où aucune période seule ne le donne.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Auto Clear Avg after decode</source>
+        <translation>Effacer la moyenne automatiquement après un décodage</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the averages are emptied when a period has given a decode, so the next message starts a new sum.</source>
+        <translation>Q65 : les moyennes sont vidées dès qu'une période a donné un décodage, si bien que le message suivant commence une nouvelle somme.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Clear Avg</source>
+        <translation>Effacer la moyenne</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: empties the averages of the even and of the odd periods. The two numbers are the periods in each.</source>
+        <translation>Q65 : vide les moyennes des périodes paires et des périodes impaires. Les deux nombres sont les périodes de chacune.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Single decode</source>
+        <translation>Décodage unique</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: only the signal at the Rx frequency, within F Tol, is decoded - not the other signals of the period.</source>
+        <translation>Q65 : seul le signal à la fréquence Rx, dans F Tol, est décodé - pas les autres signaux de la période.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Decode after EME delay</source>
+        <translation>Décoder après le délai EME</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
+        <translation>Q65 : pour les signaux qui reviennent de la Lune avec environ 2,5 s de retard - ils sont cherchés d'autant plus tard, et une période de 30 s est décodée une seconde plus tard.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

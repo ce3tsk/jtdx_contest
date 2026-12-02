@@ -9,7 +9,7 @@
 !
 !   --q65                 this mode
 !   -p SECONDS            the T/R period: 15 30 60 120 300 (default 60, WSJT-X's) - seconds in this mode
-!   -b LETTER             the sub-mode, A to E (default A)
+!   -b LETTER             the sub-mode, A to E, and F at a period of 120 s (default A)
 !   -f HERTZ              the receive frequency (default 1500)
 !   -i HERTZ              F Tol (default 10, what WSJT-X's jt9 takes when its -F is not given). Give it as -i: no
 !                         long option that takes a value works (lib/options.f90, see lib/msk144/msk144_files.f90)
@@ -31,6 +31,17 @@
 !        cqonly           a priori "CQ" only (the program hands it over when nothing was transmitted for a while)
 !        again            each file is decoded a second time as the Decode button decodes it: Deep, the target alone,
 !                         the period's spectra kept and the period not counted into the average a second time
+!        add=N            (Q65_PLAN.md step 3) this program's additions to WSJT-X's decoder, a sum of: 1 the list decode
+!                         at every signal of the period (B); 2 against the list of the station last heard at that
+!                         signal's frequency in this run (A, which asks for B); 4 a second look at each period with
+!                         the drift search (C); 8 the fine search side by side, in threads (D: the same lines,
+!                         sooner). Not given, or 0: none - WSJT-X's decoder as it is
+!        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: the machine's, eight
+!                         at most. With D the run ends with a line on the error output: how often searches were made
+!                         ahead, how many, how many of them the ladder used and how many it was refused
+!        sidetest=K       a test's (test/decode/q65add.sh): 1 to 17 - every search D makes ahead is recorded with
+!                         its K-th input changed, and not one of them may be used; 99 - every search the ladder
+!                         takes is compared with WSJT-X's own, made in its place (the last two counts of the line)
 !
 ! The file: 12000 Hz, 16 bit, mono. It is read as WSJT-X's jt9 reads it - in blocks of 3456 samples, as many whole
 ! blocks as the period holds (a period of 30 s: 104 blocks, 359424 samples; the last 576 are left at zero), and a
@@ -63,6 +74,8 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use readwav
   use, intrinsic :: iso_c_binding, only: c_int16_t,c_int64_t
   use q65_host, only: decode_q65,q65_options,q65_option_problem,Q65_OPTION_REFUSED
+  use q65_additions, only: q65_addition,Q65_ADD_D   ! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition D)
+  use q65_side, only: q65_side_counts
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -75,7 +88,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   integer(c_int16_t), allocatable :: id2(:)
   character(len=500) :: infile
   integer :: iarg,arglen,nutc,npts,nblocks,iblk,k0,k,nread,navail,nvalid,ndecoded,navg,status,neme,ipos,isize
-  integer :: ioswav
+  integer :: ioswav,nbatch,nmade,nused,nrefused,ncompared,ndiffer
   intrinsic :: time
   logical :: lagain,lseconds,lok
 
@@ -83,8 +96,11 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
      print*,'q65_files: the T/R period (-p) is in seconds here, 15 30 60 120 or 300 - got',ntrperiod
      return
   endif
-  if(nsubmode.lt.0 .or. nsubmode.gt.4) then
-     print*,'q65_files: the sub-mode (-b) is A to E'
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 2): and F at 120 s - WSJT-X's sixth sub-mode, which its main window and this
+! program's offer at that period alone. The file mode refused it, so what the program receives and sends as
+! Q65-120F could not be read here (test/decode/q65tx.sh found it).
+  if(nsubmode.lt.0 .or. nsubmode.gt.5 .or. (nsubmode.eq.5 .and. ntrperiod.ne.120)) then
+     print*,'q65_files: the sub-mode (-b) is A to E, and F at a period of 120 s'
      return
   endif
 
@@ -175,6 +191,13 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
      endif
   enddo
 
+  ! CE3TSK 2026-12-02 (step 3, D): what was searched ahead, for the tests - said with D on, and whenever anything
+  ! was searched ahead at all
+  call q65_side_counts(nbatch,nmade,nused,nrefused,ncompared,ndiffer)
+  if(q65_addition(Q65_ADD_D) .or. nbatch.gt.0) write(0,'(6(a,i0))')                                            &
+       'q65_files: side by side - searched ahead ',nbatch,' times, ',nmade,' searches, ',nused,' used, ',     &
+       nrefused,' refused, ',ncompared,' compared with WSJT-X''s own, ',ndiffer
+
   deallocate(id2)
   return
 
@@ -248,6 +271,8 @@ end subroutine q65_wav_utc
 subroutine q65_settings(list,opt,neme,lagain,lok)
 
   use q65_host, only: q65_options
+  use q65_additions, only: q65_additions_set,Q65_ADD_ALL   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3)
+  use q65_side, only: q65_side_threads,q65_side_test   ! CE3TSK 2026-12-02 (step 3, addition D)
   implicit none
   character(len=*), intent(in) :: list
   type(q65_options), intent(inout) :: opt
@@ -294,8 +319,18 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
         case('pileup');    opt%pileup=n.ne.0
         case('cqonly');    opt%ap_cq_only=n.ne.0
         case('again');     lagain=n.ne.0
+        case('add')                               ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3): the additions, all off
+           if(n.lt.0 .or. n.gt.Q65_ADD_ALL) go to 900
+           call q65_additions_set(n)
+        case('threads')                           ! CE3TSK 2026-12-02 (step 3, D): its threads
+           if(n.lt.0 .or. n.gt.32) go to 900
+           call q65_side_threads(n)
+        case('sidetest')                          ! and its test
+           if(n.lt.0 .or. (n.gt.17 .and. n.ne.99)) go to 900
+           call q65_side_test(n)
         case default
-           print*,'jtdxjt9: -0 takes qso= drift= single avg autoclear eme= pileup cqonly again - not '//list(i1:i2)
+           print*,'jtdxjt9: -0 takes qso= drift= single avg autoclear eme= pileup cqonly again add= threads= sidetest= - not '//  &
+                list(i1:i2)
            lok=.false.
            return
         end select
@@ -304,7 +339,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   enddo
   return
 
-900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50'
+900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, add 0 to 15, threads 0 to 32, sidetest 0 to 17 or 99'
   lok=.false.
   return
 end subroutine q65_settings

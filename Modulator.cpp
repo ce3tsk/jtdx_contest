@@ -244,7 +244,10 @@ qint64 Modulator::readData (char * data, qint64 maxSize)
 
         sample=0;
         for (unsigned i = 0; i < numFrames && m_ic <= i1; ++i) {
-          if(m_TRperiod > 16.0 || m_tuning || repeats) {   // CE3TSK 2026-11-17: MSK144 at any period
+          /* CE3TSK 2026-12-01 (Q65_PLAN.md step 2): and every mode whose tones are made here symbol by symbol - a tone
+             spacing above nought (FT8, FT4 and FT2 hand a negative one: their waveform is made beforehand, below).
+             Until Q65 no such mode had a period of 15 s: its transmission was silence. */
+          if(m_TRperiod > 16.0 || m_tuning || repeats || m_toneSpacing > 0.0) {   // CE3TSK 2026-11-17: MSK144 at any period
             isym=0;
             if(!m_tuning) isym=m_ic / (4.0 * m_nsps);         //Actual fsample=48000
             if (repeats) isym %= tx_start::frame_symbols (itone[40]);   // the frame again, 144 symbols or a short message's 40

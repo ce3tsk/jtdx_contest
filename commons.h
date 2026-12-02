@@ -2,7 +2,9 @@
 #define COMMONS_H
 
 #define NSMAX 6827
-#define NTMAX 120
+/* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): 300, was 120 - Q65's longest T/R period is five minutes, and its decoder
+   takes the whole period's audio (d2 below). lib/constants.f90 holds the same number for the decoder process. */
+#define NTMAX 300
 #define RX_SAMPLE_RATE 12000
 
 #ifdef __cplusplus
@@ -154,6 +156,18 @@ typedef struct dec_data {
     int nsftol;         // CE3TSK: SuperFox receive (SuperHound, SUPERFOX_PLAN.md) - 0 off; N > 0 on, with N Hz the
                         //   search range either side of nfqso for the SuperFox sync tone. When on, and lhound, the
                         //   Fox's (even) slot is decoded by the SuperFox receiver instead of the FT8 decoder
+    /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65 (nmode 66). The period is ntrperiod, the tolerance ntol, the
+       receive frequency nfqso, the search range nfa to nfb, the samples received kin - the fields every mode has;
+       these are the mode's own (lib/q65/q65_program.f90 reads them, WSJT-X's names in brackets). */
+    int nq65submode;    //   sub-mode 0 to 5, A to F [nsubmode]
+    int nq65maxdrift;   //   Max Drift 0 to 50 [max_drift]
+    int nq65depth;      //   1 Fast, 2 Normal, 3 Deep [ndepth's two low bits]
+    bool lq65average;   //   averaging over the periods of a sequence [ndepth's 16]
+    bool lq65autoclear; //   the averages emptied after a decode [ndepth's 128]
+    bool lq65single;    //   one decode a period, at the receive frequency [nexp_decode's 32]
+    bool lq65eme;       //   the search for a signal up to 2.5 s late more [emedelay]
+    bool lq65cqonly;    //   a priori for CQ alone: nothing was sent for five minutes [lapcqonly]
+    bool lq65clearavg;  //   the averages emptied before this decode: Clear Avg [nclearave]
     } params;
 } dec_data_t;
 

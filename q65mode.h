@@ -1,0 +1,165 @@
+// -*- Mode: C++ -*-
+#ifndef Q65MODE_H
+#define Q65MODE_H
+
+/* CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65's numbers and rules on the program's side, in one place, with a test
+ * (test/harness/test_q65mode.cpp) - as modetiming.h holds the other modes' and msk144feed.h MSK144's.
+ *
+ * Q65 is WSJT-X's mode for weak and spread signals on 6 m and above: 85 symbols of 65 tones, a T/R period of 15, 30,
+ * 60, 120 or 300 s and a tone spacing of 1, 2, 4, 8 or 16 times the symbol rate (sub-modes A to E; F at 120 s).
+ * The period and the sub-mode are the OPERATOR'S choice, not the mode's - nothing here may be asked by the mode's
+ * name alone where it depends on them. Its decoder is WSJT-X 3.3.0-beta11's and runs in the decoder process
+ * (lib/q65/); what the program adds is when a period is handed over, with which settings, and how its lines are
+ * read. The figures are WSJT-X's (widgets/mainwindow.cpp of 3.3.0-beta11: fixStop (), on_sbTR_valueChanged (),
+ * switch_mode (), decode ()), each named where it stands.
+ */
+
+#include <QChar>
+#include <QDateTime>
+#include <QList>
+#include <QString>
+#include <QTime>
+
+namespace q65
+{
+  /* The mode's character on a decode line, between the frequency and the message: "=". WSJT-X prints ":" for Q65,
+     which is FT4's in this program (Q65_PLAN.md section 9, decision 5). The decoder process prints the same
+     character (lib/q65/decode_q65.f90, Q65_MARK). */
+  inline QString mark () { return QStringLiteral ("="); }
+
+  // the T/R periods, in seconds
+  inline QList<int> periods () { return {15, 30, 60, 120, 300}; }
+  inline bool valid_period (int seconds) { return periods ().contains (seconds); }
+  inline int default_period () { return 30; }
+
+  /* the widest sub-mode a period has (0 A ... 5 F): C at 15 s, D at 30 s, F at 120 s, E at 60 and 300 s - WSJT-X's
+     on_sbTR_valueChanged () */
+  inline int max_submode (int period)
+  {
+    if (15 == period) return 2;
+    if (30 == period) return 3;
+    if (120 == period) return 5;
+    return 4;
+  }
+  inline int valid_submode (int submode, int period) { return submode < 0 ? 0 : submode > max_submode (period) ? max_submode (period) : submode; }
+  inline QString submode_letter (int submode) { return QString {QChar {char ('A' + (submode < 0 ? 0 : submode > 5 ? 5 : submode))}}; }
+
+  // "Q65-30A": the mode with its period and sub-mode, as WSJT-X's status bar and its ALL.TXT name it
+  inline QString label (int period, int submode) { return QStringLiteral ("Q65-%1%2").arg (period).arg (submode_letter (submode)); }
+
+  // F Tol's values in Hz (WSJT-X's switch_mode ()), and where it begins
+  inline QList<int> ftols () { return {1, 2, 5, 10, 20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000}; }
+  inline int default_ftol () { return 50; }
+  inline int valid_ftol (int hz) { return ftols ().contains (hz) ? hz : default_ftol (); }
+
+  // Max Drift, in units of the symbol rate a period: 0 to 50 in steps of 5 (WSJT-X's spin box)
+  inline QList<int> max_drifts () { return {0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50}; }
+  inline int valid_max_drift (int n) { return max_drifts ().contains (n) ? n : 0; }
+
+  // the decoder's depth: 1 Fast, 2 Normal, 3 Deep; Deep to begin with (WSJT-X's NDepth)
+  inline int valid_depth (int n) { return n < 1 || n > 3 ? 3 : n; }
+
+  /* The block of the period's audio at whose end the period is decoded. The audio comes in blocks of 3456 samples
+     (0.288 s) in this mode, as in FT8, and the period is handed to the decoder at the end of block number
+     hsym_stop - 13.8 s into 15, 27.6 into 30 (28.8 with "Decode after EME delay", which waits for a signal up to
+     2.5 s late), 56.4 into 60, 117.5 into 120 and 296.6 into 300. WSJT-X's fixStop (). There is no earlier decode
+     in this mode. */
+  inline int hsym_stop (int period, bool emeDelay)
+  {
+    if (30 == period) return emeDelay ? 100 : 96;
+    if (60 == period) return 196;
+    if (120 == period) return 408;
+    if (300 == period) return 1030;
+    return 48;
+  }
+
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 2): THE TRANSMISSION, WSJT-X 3.3.0-beta11's numbers (widgets/mainwindow.cpp
+     transmit (), Modulator.cpp, helper_functions.cpp). 85 symbols of one tone each; a symbol is 1800, 3600, 7200,
+     16000 or 41472 samples at 12000 a second by the period; the 65 tones stand the sub-mode's 1, 2, 4, 8, 16 or 32
+     symbol rates apart, the lowest - the sync tone - at the Tx frequency. The first symbol goes out half a second
+     into a period of 15 or 30 s and a whole second into the longer ones. */
+  inline int symbols () { return 85; }
+  inline int nsps (int period)
+  {
+    if (30 == period) return 3600;
+    if (60 == period) return 7200;
+    if (120 == period) return 16000;
+    if (300 == period) return 41472;
+    return 1800;
+  }
+  inline double tone_spacing_hz (int period, int submode) { return (1 << (submode < 0 ? 0 : submode > 5 ? 5 : submode)) * 12000.0 / nsps (period); }
+  // the signal's width: 65 tones
+  inline double bandwidth_hz (int period, int submode) { return 65.0 * tone_spacing_hz (period, submode); }
+  inline double tx_delay_s (int period) { return nsps (period) <= 3600 ? 0.5 : 1.0; }
+  // how long a transmission lasts from its period's start: 13.25, 26, 52, 114.33 and 294.76 s
+  inline double tx_duration_s (int period) { return tx_delay_s (period) + symbols () * nsps (period) / 12000.0; }
+  /* the guard band around our Tx frequency (modetiming.h guard_freq_hz, the other modes' figures are their
+     signals' widths too): a station within it is on our frequency */
+  inline int guard_hz (int period, int submode) { return int (bandwidth_hz (period, submode) + 0.999); }
+
+  /* The time the decoder is told for a period received just now: the period's start, hhmmss - at EVERY period
+     (WSJT-X's decode (): "nutc*100 + second" for Q65, whatever the period). The even and the odd periods of a
+     sequence are told apart by it. */
+  inline int period_utc (QDateTime const& nowUtc, int period)
+  {
+    int const p {period > 0 ? period : 60};
+    int const s {nowUtc.time ().msecsSinceStartOfDay () / 1000};
+    int const start {s - s % p};
+    return 10000 * (start / 3600) + 100 * ((start / 60) % 60) + start % 60;
+  }
+
+  /* The name of the period's recording (Save): the period's start, yyMMdd_hhmmss below a minute and yyMMdd_hhmm
+     from a minute on - WSJT-X's names, which its decoder and this program's file mode read the time from. The
+     period that ends now began less than a period ago. */
+  inline QString recording_name (QDateTime const& nowUtc, int period)
+  {
+    int const p {period > 0 ? period : 60};
+    qint64 const s {nowUtc.toSecsSinceEpoch ()};
+    QDateTime const start {QDateTime::fromSecsSinceEpoch (s - s % p, Qt::UTC)};
+    return start.toString (p < 60 ? "yyMMdd_hhmmss" : "yyMMdd_hhmm");
+  }
+
+  /* A decode line of the decoder process, as this program's windows read one (lib/q65/decode_q65.f90):
+         hhmmss snr  dt freq = message                   M qXN#
+     the mark M in the column every mode's mark stands in (49, counted from 0), and WSJT-X's flags behind a blank:
+     "q" and how the message was decoded (0 the signal alone ... 5), the count of averaged periods when two or more,
+     "#" for the spare 78th bit. flags () gives them, or nothing for a line that is not Q65's. */
+  inline bool is_line (QString const& line) { return line.mid (21, 1) == mark (); }
+  inline QString flags (QString const& line)
+  {
+    if (!is_line (line)) return QString {};
+    QString const f {line.mid (51, 4).trimmed ()};
+    return f.startsWith ('q') ? f : QString {};
+  }
+  // how many periods the decode is the average of (1: this period alone)
+  inline int averaged (QString const& line)
+  {
+    QString const f {flags (line)};
+    if (f.size () < 3) return 1;
+    QChar const c {f.at (2)};
+    if (c == '*') return 10;          // WSJT-X prints ten and more as "*"
+    return c.isDigit () ? qMax (1, c.digitValue ()) : 1;
+  }
+
+  /* The line that ends a decode carries, behind this program's four fields, "<q65avg>": 1000 x the even periods +
+     the odd periods that are in the decoder's averages - the two counts beside Clear Avg. -1 when the line has no
+     such field. */
+  inline int averages_of (QString const& finishedLine)
+  {
+    int const i {finishedLine.indexOf ("<q65avg>")};
+    if (i < 0) return -1;
+    bool ok {false};
+    int const n {finishedLine.mid (i + 8, 9).trimmed ().toInt (&ok)};
+    return ok && n >= 0 ? n : -1;
+  }
+  inline int decodes_of (QString const& finishedLine)
+  {
+    int const i {finishedLine.indexOf ("<q65dec>")};
+    if (i < 0) return -1;
+    bool ok {false};
+    int const n {finishedLine.mid (i + 8, 5).trimmed ().toInt (&ok)};
+    return ok && n >= 0 ? n : -1;
+  }
+}
+
+#endif

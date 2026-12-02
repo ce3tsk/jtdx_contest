@@ -310,6 +310,9 @@ contains
 
     use timer_module, only: timer
     use q65_pack77
+    use q65_additions, only: q65_addition,Q65_ADD_B,Q65_ADD_A   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3): the additions' switches
+    use q65_heard, only: q65_heard_list   ! CE3TSK 2026-12-01 (step 3, addition A): who was heard where
+    use q65_side, only: q65_side_loops   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
     use, intrinsic :: iso_c_binding
     use q65                               !Shared variables
     use prog_args
@@ -512,6 +515,8 @@ contains
        endif
 
        call timer('q65loop1',0)
+       if(.not.q65_side_loops(0,ipass,this%workspace,this%codec,c00,npts/2,nsps/2,nsubmode,effort,jpk0,xdt,f0,iaptype, &   ! CE3TSK: D - asked first
+            nQSOprogress,ncontest,lq65pileup,lapcqonly,ndecodes,f0decodes,xdt1,f1,snr2,dat4,idec)) &   ! CE3TSK: D
        call q65_loops(this%workspace,c00,npts/2,nsps/2,nsubmode,effort,jpk0,   &
             xdt,f0,iaptype,xdt1,f1,snr2,dat4,idec)
        call timer('q65loop1',1)
@@ -638,7 +643,8 @@ contains
        enddo
 
 !###  TEST REGION
-       if(ncontest.eq.-1) then
+       if(ncontest.eq.-1 .or. q65_addition(Q65_ADD_B)) then   ! CE3TSK 2026-12-01: addition B enters WSJT-X's test region
+          if(q65_addition(Q65_ADD_A)) call q65_heard_list(nint(f0),mycall,hiscall,hisgrid,codewords,ncw)   ! CE3TSK: A - the list of the station last heard here
           call timer('q65_dec0',0)
 ! Call top-level routine in q65 module: establish sync and try for a
 ! q3 or q0 decode.
@@ -680,6 +686,8 @@ contains
           endif
 
           call timer('q65loop2',0)
+          if(.not.q65_side_loops(icand,ipass,this%workspace,this%codec,c00,npts/2,nsps/2,nsubmode,effort,jpk0,xdt,f0,iaptype, &   ! CE3TSK: D - asked first
+               nQSOprogress,ncontest,lq65pileup,lapcqonly,ndecodes,f0decodes,xdt1,f1,snr2,dat4,idec)) &   ! CE3TSK: D
           call q65_loops(this%workspace,c00,npts/2,nsps/2,nsubmode,effort,jpk0,   &
                xdt,f0,iaptype,xdt1,f1,snr2,dat4,idec)
           call timer('q65loop2',1)
@@ -739,6 +747,7 @@ contains
        endif
 800    continue
     enddo  ! icand
+    if(q65_addition(Q65_ADD_A)) call q65_set_list(mycall,hiscall,hisgrid,codewords,ncw)   ! CE3TSK: A - the DX call's list again, for what follows
     if(iavg.eq.0 .and.navg(iseq).ge.2 .and. iand(effort,16).ne.0) go to 50
 
 900 if(ncontest.ne.1 .or. lagain) go to 999

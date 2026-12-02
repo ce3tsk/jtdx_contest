@@ -1,0 +1,170 @@
+! CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): Q65 in the running program - what stands between the block the program
+! and its decoder process share (commons.h, jt9com.f90) and the Q65 decoder's host (decode_q65.f90).
+!
+! The program hands a period over as every mode's: the audio in the block's id2, the settings in its parameter
+! block, nmode 66. jt9a.f90 calls q65_program_audio with the block's audio and decoder.f90 calls q65_program where
+! its modes branch. DERIVED FROM WSJT-X 3.3.0-beta11's lib/decoder_engine.f90: params_to_request (which field is
+! which option), engine_host_decode_request (the averages cleared first when Clear Avg asks; the samples received,
+! and nothing behind them) and engine_host_decode (a repeat of a period is the Decode button's).
+!
+! WHAT IS OURS, and not WSJT-X's:
+!   1. THE LINE is this program's (decode_q65.f90, q65_program_line): hhmmss at every period, the mode's character
+!      "=", the message in 26 columns, the mark in the column every mode's mark stands in, WSJT-X's "qXN" behind it.
+!   2. THE AUDIO IS KEPT HERE. The program copies the whole block when a period ends and only the settings when
+!      Decode is pressed again - and by then its count of samples (kin) is the NEXT period's, which is being
+!      received. So a period's audio and its count are taken once, when it is new (newdat), and a repeat decodes
+!      what was kept.
+!   3. A REPEAT is any decode of audio that is not new - the Decode button and "decode again" alike - as long as
+!      the period's length and the sub-mode are those it was first decoded with: the period is not counted into
+!      the averages a second time. With another length or sub-mode the decoder begins afresh, and so does the
+!      period's number.
+!   4. FORGOTTEN on a band change and when the mode was another one at the last decode (q65_program_forget, asked
+!      by decoder.f90 where it empties the hash tables and the hint lists): the averages, the kept spectra, the
+!      history of decodes by frequency. WSJT-X keeps them until Clear Avg is pressed.
+!   5. A PERIOD THE HOST REFUSES (an option out of its range - decode_q65.f90) is said in the window, as this
+!      program's decoders say what they cannot do: a line with the mark "d". The program does not send such a
+!      setting; a line is better than a period that silently gives nothing.
+!   6. THE LAST LINE is this program's "<DecodeFinished>" with its four fields - nought in the first three, which
+!      are FT8's and FT4's - and behind them "<q65avg>": 1000 x the even periods + the odd periods that are in the
+!      averages (WSJT-X's third number), for the two counts beside Clear Avg; and "<q65dec>", the messages printed
+!      (WSJT-X's second).
+!   7. (step 1b) THE SYNC CURVES go to "red.dat" in the program's temporary folder after every decode that was
+!      entered, as WSJT-X's decoder process writes them (decode_q65.f90, q65_host_curves): the Wide Graph's plot
+!      "Q65_Sync" reads the file when the decode has ended.
+! Tests: test/q65_wiring.sh (the fields, one by one), tools/ui-check/q65rx.sh (the program's lines against the
+! file mode's for the same recordings)
+module q65_program_mod
+
+  use, intrinsic :: iso_c_binding, only: c_int16_t,c_int64_t,c_short
+  use q65_host, only: decode_q65,q65_options,q65_option_problem,q65_host_reset,q65_host_clear_averages,   &
+       q65_program_lines,q65_host_curves,Q65_OPTION_REFUSED
+  use prog_args, only: temp_dir
+
+  implicit none
+  private
+  public :: q65_program_audio,q65_program,q65_program_forget,q65_program_options
+
+  integer, parameter :: NQ65MAX=300*12000         !the longest period's samples
+  integer(c_int16_t), allocatable, save :: audio(:)
+  integer, save :: nkept=0                        !the samples of the period that is kept
+  integer(c_int64_t), save :: period_id=0         !another number for every period
+  integer, save :: last_period=0,last_submode=-1  !what the kept period was first decoded with
+
+contains
+
+! A new period's audio, out of the block: its first kin samples, and nothing behind them (what stands there in
+! the block is an earlier period's).
+  subroutine q65_program_audio(id2,kin,newdat)
+    integer(c_short), intent(in) :: id2(NQ65MAX)
+    integer, intent(in) :: kin
+    logical, intent(in) :: newdat
+
+    if(.not.allocated(audio)) then
+       allocate(audio(NQ65MAX))
+       audio=0
+       nkept=0
+    endif
+    if(.not.newdat) return
+    nkept=max(0,min(kin,NQ65MAX))
+    if(nkept.gt.0) audio(1:nkept)=id2(1:nkept)
+    if(nkept.lt.NQ65MAX) audio(nkept+1:NQ65MAX)=0
+    period_id=period_id+1
+    last_period=0                                 !a new period: its first decode is no repeat
+    last_submode=-1
+  end subroutine q65_program_audio
+
+! everything the decoder keeps between periods, forgotten
+  subroutine q65_program_forget()
+    call q65_host_reset()
+    last_period=0
+    last_submode=-1
+  end subroutine q65_program_forget
+
+! The parameter block's fields as the decoder's options - WSJT-X's params_to_request, field for field, with the
+! names this program's block has (commons.h). No contest and no Pileup in Q65 here (Q65_PLAN.md, decisions 7, 8).
+  subroutine q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
+       laverage,lautoclear,lsingle,leme,lcqonly,mycall,hiscall,hisgrid,options)
+    integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress
+    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly
+    character(len=12), intent(in) :: mycall,hiscall
+    character(len=6), intent(in) :: hisgrid
+    type(q65_options), intent(out) :: options
+
+    options%utc=nutc
+    options%period=ntrperiod
+    options%submode=nsubmode
+    options%receive_frequency=nfqso
+    options%tolerance=ntol
+    options%low_frequency=nfa
+    options%high_frequency=min(nfb,5000)
+    options%effort=iand(ndepth,3)
+    options%max_drift=maxdrift
+    options%qso_progress=nqsoprogress
+    options%contest=0
+    options%average=laverage
+    options%auto_clear=lautoclear
+    options%single_decode=lsingle
+    options%eme=leme
+    options%pileup=.false.
+    options%ap_cq_only=lcqonly
+    options%now=time()
+    options%mycall=mycall
+    options%hiscall=hiscall
+    options%hisgrid=hisgrid
+    options%repeat=.false.
+  end subroutine q65_program_options
+
+! One decode asked by the program: the lines, and the line that ends them.
+  subroutine q65_program(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
+       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,mycall,hiscall,hisgrid)
+    !$ use omp_lib
+    integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress
+    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat
+    character(len=12), intent(in) :: mycall,hiscall
+    character(len=6), intent(in) :: hisgrid
+    type(q65_options) :: options
+    integer :: ndecoded,navg,status,npts,nvalid,ncurve
+    character(len=24) :: field
+    character(len=48) :: limit
+    character(len=40) :: said
+    real(8) :: t0,seconds
+
+    t0=0.d0
+    seconds=0.d0
+    !$ t0=omp_get_wtime()
+    call q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
+         laverage,lautoclear,lsingle,leme,lcqonly,mycall,hiscall,hisgrid,options)
+    ndecoded=0
+    navg=0
+    status=0
+    call q65_option_problem(options,field,limit)
+    if(field.ne.' ') then
+       said='Q65 refused: '//field
+       write(*,1020) nutc,said,'d'
+1020   format(i6.6,2x,a40,1x,a1)
+    else
+       if(.not.allocated(audio)) then
+          allocate(audio(NQ65MAX))
+          audio=0
+          nkept=0
+       endif
+       if(lclearavg) call q65_host_clear_averages()
+       options%repeat=(.not.newdat) .and. ntrperiod.eq.last_period .and. nsubmode.eq.last_submode
+       if(.not.newdat .and. .not.options%repeat) period_id=period_id+1   !the kept audio at another length or sub-mode
+       last_period=ntrperiod
+       last_submode=nsubmode
+       npts=ntrperiod*12000
+       nvalid=min(nkept,npts)
+       call q65_program_lines(.true.)
+       call decode_q65(audio(1:npts),nvalid,options,period_id,ndecoded,navg,status)
+       call q65_program_lines(.false.)
+       if(status.ne.0) ndecoded=0
+       if(status.eq.0) call q65_host_curves(options%low_frequency,options%high_frequency,trim(temp_dir)//'/red.dat',ncurve)
+    endif
+    !$ seconds=omp_get_wtime()-t0
+    write(*,1010) 0.0,0,0,seconds,navg,ndecoded
+1010 format('<DecodeFinished><avexdt>',f6.2,'<ncand>',i5,'<rxm>',i3,'<rxs>',f7.2,'<q65avg>',i9,'<q65dec>',i5)
+    call flush(6)
+  end subroutine q65_program
+
+end module q65_program_mod

@@ -39,7 +39,17 @@ public:
   QSize sizeHint() const;
   bool    m_bScaleOK;
 
-  void draw(float swide[], bool bScroll);		//Update the waterfall
+  void draw(float swide[], bool bScroll, bool bRed = false);		//Update the waterfall
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): Q65 on the Wide Graph, as WSJT-X 3.3.0-beta11's plotter has it - the
+     signal's width at the Rx and Tx marks by the sub-mode and the period, F Tol as a green bar either side of the
+     Rx mark, and the lower plot "Q65_Sync": the decoder's two sync curves of the period just decoded, read from
+     the file its process writes (lib/q65/decode_q65.f90, q65_host_curves) - orange this period's, red the averaged
+     sequence's once two periods are in it - with the DT of the best sync. drawRed () is called when a decode ends. */
+  void setSubMode(int n);
+  void setRedFile(QString const& name) {m_redFile = name;}
+  void setQ65Sync(bool b) {m_bQ65Sync = b;}
+  bool q65Sync() const {return m_bQ65Sync;}
+  void drawRed(float swide[]);
   void SetRunningState(bool running);
   void setPlotZero(int plotZero);
   int  plotZero();
@@ -131,6 +141,16 @@ private:
 
   bool    m_bCurrent;
   bool    m_bCumulative;
+  bool    m_bQ65Sync = false;      // CE3TSK 2026-12-01: the lower plot shows Q65's sync curves
+  bool    m_bFirst2D = true;       //   the lower plot's background was never drawn
+  bool    m_bResized2D = false;    //   ... or the widget changed its size since
+  qint32  m_rxFreq0 = -1;          //   the Rx frequency and the mode the lower plot was last drawn for
+  QString m_mode0;
+  QString m_redFile;               //   the sync curves' file
+public:
+  int     m_q65Curve = 0;          //   the points of this period's curve last drawn, and of the averaged one
+  int     m_q65CurveAvg = 0;
+private:
   bool    m_lockTxFreq;
   bool    m_filter;
   bool    m_houndFilter;

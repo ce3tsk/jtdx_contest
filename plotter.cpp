@@ -5,6 +5,8 @@
 #include <QVector>
 #include "commons.h"
 #include "Radio.hpp"
+#include <QFile>
+#include <QTextStream>
 
 #include "moc_plotter.cpp"
 
@@ -119,6 +121,7 @@ void CPlotter::resizeEvent(QResizeEvent* )                    //resizeEvent()
     m_ScalePixmap = QPixmap(m_w,30);
     m_ScalePixmap.fill(Qt::white);
     m_Percent2DScreen0 = m_Percent2DScreen;
+    m_bResized2D = true;   // CE3TSK 2026-12-01: the lower plot's background is another now (draw ())
   }
   DrawOverlay();
 }
@@ -165,7 +168,7 @@ void scale_by_median(float swide[], int* iz)
   for (int i=0; i<*iz; ++i) swide[i] /= smedian;
 }
 
-void CPlotter::draw(float swide[], bool bScroll)                            //draw()
+void CPlotter::draw(float swide[], bool bScroll, bool bRed)                            //draw()
 {
   int j,j0;
   float y,y2,ymin;
@@ -182,7 +185,17 @@ void CPlotter::draw(float swide[], bool bScroll)                            //dr
     followTip();
   }
   QPainter painter1(&m_WaterfallPixmap);
-  m_2DPixmap = m_OverlayPixmap.copy(0,0,m_w,m_h2);
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): the lower plot begins anew at every line of the waterfall - but not
+     while it shows Q65's sync curves, which are drawn once when a decode ends (bRed) and have to stand until the
+     next one. WSJT-X's rule: anew at the first draw, at a decode's end, in every other plot, and when the mode,
+     the size or the Rx frequency changed. */
+  if(m_bFirst2D or bRed or !m_bQ65Sync or m_mode!=m_mode0 or m_bResized2D or m_rxFreq!=m_rxFreq0) {
+    m_2DPixmap = m_OverlayPixmap.copy(0,0,m_w,m_h2);
+    m_bFirst2D=false;
+    m_bResized2D=false;
+    m_rxFreq0=m_rxFreq;
+  }
+  m_mode0=m_mode;
   QPainter painter2D(&m_2DPixmap);
   if(!painter2D.isActive()) return;
   QFont Font("Arial");
@@ -251,7 +264,7 @@ void CPlotter::draw(float swide[], bool bScroll)                            //dr
     if(m_bCumulative) y2=gain2d*(m_sum[i]/m_binsPerPixel + m_plot2dZero);
     if(m_Flatten==0) y2 += 15;                      //### could do better! ###
 
-    if(i==iz-1) painter2D.drawPolyline(LineBuf,j);
+    if(i==iz-1 and !m_bQ65Sync) painter2D.drawPolyline(LineBuf,j);   // CE3TSK 2026-12-01: not over Q65's sync curves
     LineBuf[j].setX(i);
     LineBuf[j].setY(int(0.9*m_h2-y2*m_h2/70.0));
     if(y2<y2min) y2min=y2;
@@ -287,8 +300,60 @@ painter1.setPen(pen);
 painter1.drawRect(rect.adjusted(0, 0, -pen.width(), -pen.width())); */
     }
   }
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): Q65's sync curves, WSJT-X's drawing of them. The file's first line:
+     the DT of the best sync and the lowest and highest value of the averaged curve - both nought until two periods
+     are averaged, and the red curve is drawn only then. Each further line: a frequency, the averaged sync (red,
+     ten pixels above), this period's (orange). */
+  if(bRed and m_bQ65Sync) {
+    QPoint LineBuf2[MAX_SCREENSIZE];
+    QPoint LineBuf3[MAX_SCREENSIZE];
+    int k=0;
+    int k2=0;
+    QFile f {m_redFile};
+    if(f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+      QTextStream in {&f};
+      float freq=0.,xdt=0.,smin=0.,smax=0.,sync_avg=0.,sync_current=0.;
+      in >> xdt >> smin >> smax;
+      if(in.status()==QTextStream::Ok) {
+        for(int i=0; i<99999; i++) {
+          in >> freq >> sync_avg >> sync_current;
+          if(in.status()!=QTextStream::Ok or k>=MAX_SCREENSIZE or k2>=MAX_SCREENSIZE) break;
+          int const x=XfromFreq(freq);
+          if(sync_avg > -99.0 and (smin!=0.0 or smax != 0.0)) {
+            LineBuf2[k2].setX(x);                            //Red sync curve
+            LineBuf2[k2].setY(int(m_h2*(0.9 - 0.09*gain2d*gain2d*sync_avg) - m_plot2dZero - 10));
+            k2++;
+          }
+          LineBuf3[k].setX(x);                               //Orange sync curve
+          LineBuf3[k].setY(int(m_h2*(0.9 - 0.09*gain2d*gain2d*sync_current) - m_plot2dZero));
+          k++;
+        }
+      }
+      f.close();
+      QPen pen0(Qt::red,2);
+      painter2D.setPen(pen0);
+      if(smin!=0.0 or smax != 0.0) painter2D.drawPolyline(LineBuf2,k2);
+      pen0.setColor("orange");
+      painter2D.setPen(pen0);
+      painter2D.drawPolyline(LineBuf3,k);
+      painter2D.setPen(Qt::white);
+      Font.setWeight(QFont::Bold);
+      painter2D.setFont(Font);
+      painter2D.drawText(m_w-100,m_h2/2,QString::asprintf("DT = %6.2f",xdt));
+      m_q65Curve = k;       // what was drawn, for whoever asks (the on-screen check)
+      m_q65CurveAvg = k2;
+    }
+  }
   update();                    //trigger a new paintEvent
   m_bScaleOK=true;
+}
+
+// CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): a decode has ended - the lower plot anew, with Q65's sync curves in "Q65_Sync"
+void CPlotter::drawRed(float swide[])
+{
+  m_q65Curve=0;
+  m_q65CurveAvg=0;
+  draw(swide,false,true);
 }
 
 void CPlotter::DrawOverlay()                                 //DrawOverlay()
@@ -430,16 +495,23 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
     overPainter.setCompositionMode(QPainter::CompositionMode_Source);
     overPainter.fillRect(0, 0, m_Size.width(), m_h, Qt::transparent);
   }
-  if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="T10") {
+  if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="T10" or m_mode=="Q65") {   // CE3TSK 2026-12-01: Q65 too
     x1=XfromFreq(m_rxFreq); x2=XfromFreq(m_rxFreq+bw);
     painter0.drawLine(x1,24,x1,30); painter0.drawLine(x1,28,x2,28); painter0.drawLine(x2,24,x2,30);
+    if(m_mode=="Q65") {
+      // F Tol: the decoder looks for the signal this far either side of the Rx frequency - a thin bar above the mark
+      QPen penTol(Qt::green, 1);
+      painter0.setPen(penTol);
+      painter0.drawLine(XfromFreq(m_rxFreq-m_tol),25,XfromFreq(m_rxFreq+m_tol),25);
+      painter0.setPen(pen0);
+    }
     if (m_bars) {
       overPainter.setPen(Qt::green);
       overPainter.drawLine(x1,0,x1,m_h); overPainter.drawLine(x2,0,x2,m_h);
     }
   }
 
-  if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="T10" or m_mode.left(4)=="WSPR") {
+  if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="T10" or m_mode.left(4)=="WSPR" or m_mode=="Q65") {   // CE3TSK 2026-12-01: Q65 too
     QPen pen1(Qt::red, 3);                   //Mark Tx freq with red
     painter0.setPen(pen1);
     x1=XfromFreq(m_txFreq); x2=XfromFreq(m_txFreq+bw);
@@ -520,6 +592,16 @@ float CPlotter::signalBandwidth() const
   else if(m_modeTx=="JT65") bw=66.0*11025.0/4096.0;
   else if(m_modeTx=="JT9") bw=9.0*12000.0/m_nsps;
   else if(m_modeTx=="T10") bw=9.0*4.0*12000.0/6912.0;
+  /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): Q65 - 65 tones, the sub-mode's 1 to 32 times the symbol rate apart;
+     the symbol is 1800, 3600, 7200, 16000 or 41472 samples by the period (WSJT-X's DrawOverlay ()) */
+  else if(m_mode=="Q65") {
+    int nsps=1800;
+    if(m_TRperiod==30) nsps=3600;
+    if(m_TRperiod==60) nsps=7200;
+    if(m_TRperiod==120) nsps=16000;
+    if(m_TRperiod==300) nsps=41472;
+    bw=65.0*(1 << qBound(0,m_nSubMode,5))*12000.0/nsps;
+  }
   return bw;
 }
 
@@ -927,5 +1009,6 @@ void CPlotter::setTimestamp(int n) { m_timestamp=n; }
 void CPlotter::setScale(bool b) { m_Scale=b; }
 void CPlotter::setFlatten(bool b) { m_Flatten=0; if(b) m_Flatten=1; }
 void CPlotter::setTol(int n) { m_tol=n; DrawOverlay(); }
+void CPlotter::setSubMode(int n) { m_nSubMode=n; DrawOverlay(); update(); }   // CE3TSK 2026-12-01: Q65's, the signal's width with it
 void CPlotter::setColours(QVector<QColor> const& cl) { g_ColorTbl = cl; }
 void CPlotter::SetPercent2DScreen(int percent) { m_Percent2DScreen=percent; resizeEvent(NULL); update(); }
