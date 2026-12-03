@@ -89,6 +89,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_side, only: q65_side_stopped
   use q65_host, only: q65_host_taken   ! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition E)
   use q65_additions, only: Q65_ADD_E
+  use q65_additions, only: Q65_ADD_H,Q65_ADD_M5,q65_tally_get   ! CE3TSK 2026-12-03 (the review of 818104d): what H and M5 did, said at the end
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -103,6 +104,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   integer :: iarg,arglen,nutc,npts,nblocks,iblk,k0,k,nread,navail,nvalid,ndecoded,navg,status,neme,ipos,isize
   integer :: ioswav,nbatch,nmade,nused,nrefused,ncompared,ndiffer
   integer :: nlooks,ntaken,nleft,nfound,nstopped
+  integer :: ntally(8)
   real :: least
   intrinsic :: time
   logical :: lagain,lseconds,lok
@@ -218,6 +220,14 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   if(q65_addition(Q65_ADD_E) .or. nlooks.gt.0) write(0,'(5(a,i0))')                                              &
        'q65_files: taken out - ',nlooks,' looks under what was read, ',ntaken,' signals taken out, ',nleft,      &
        ' left in, the least by ',int(least),' dB, lines found under them ',nfound
+  ! CE3TSK 2026-12-03 (the review of 818104d, R7): what H and M5 did, for the tests - said with H or M5 on
+  call q65_tally_get(ntally)
+  if(q65_addition(Q65_ADD_H)) write(0,'(4(a,i0),a)')                                                           &
+       'q65_files: began late - ',ntally(1),' first steps came to it, ',ntally(2),' of them once more and left out, ', &
+       ntally(3),' passes made, ',ntally(4),' read'
+  if(q65_addition(Q65_ADD_M5)) write(0,'(4(a,i0),a)')                                                          &
+       'q65_files: on the averages - ',ntally(5),' averages came to it, ',ntally(6),' of them once more and left out, ', &
+       ntally(7),' passes made, ',ntally(8),' read'
 
   deallocate(id2)
   return

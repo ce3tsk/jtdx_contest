@@ -59,6 +59,22 @@ namespace q65
   // the decoder's depth: 1 Fast, 2 Normal, 3 Deep; Deep to begin with (WSJT-X's NDepth)
   inline int valid_depth (int n) { return n < 1 || n > 3 ? 3 : n; }
 
+  /* CE3TSK 2026-12-03: Decode > Q65 decoding > Threads - how many threads the decoder's fine search runs on: 0 Auto,
+     1 to max_threads. [Common] Q65threads. The fine search is what the decoder makes when a signal is not read at
+     once - the weak ones - one pass after the other in WSJT-X; this program's decoder makes the passes of a signal,
+     and the signals of a period, side by side (lib/q65/q65_side.f90). What is decoded is the same at any count; the
+     time is not. Auto is a thread for every processor of the machine, eight at most; 1 is WSJT-X's one after the
+     other. What is stored and is no count is Auto. */
+  constexpr int max_threads = 8;
+  inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
+  /* the setting in the words of the decoder's file mode, for the request's line in ALL.TXT ("jtdxjt9 --q65" with
+     these options prints the lines the decode gave): nothing for one thread */
+  inline QString threads_keys (int threads)
+  {
+    int const n {threads_setting (threads)};
+    return 1 == n ? QString {} : QStringLiteral (",add=8,threads=%1").arg (n);
+  }
+
   /* The block of the period's audio at whose end the period is decoded. The audio comes in blocks of 3456 samples
      (0.288 s) in this mode, as in FT8, and the period is handed to the decoder at the end of block number
      hsym_stop - 13.8 s into 15, 27.6 into 30 (28.8 with "Decode after EME delay", which waits for a signal up to

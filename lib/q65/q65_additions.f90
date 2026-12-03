@@ -60,13 +60,18 @@
 !          WSJT-X decodes the averages with "CQ ? ?" and "MyCall ? ?" whatever the QSO's state; from Tx1 on
 !          "MyCall DxCall ?" is tried there too, behind WSJT-X's own passes. It reads the station whose call is
 !          known and whose grid is not - or is another than the DX Grid box holds: his call of us with his grid
-!          is on no list. The host tells this module the progress (q65_progress_set) before each period.
+!          is on no list. The host tells this module the progress (q65_progress_set) before each period - and
+!          whether a priori is for CQ alone, when M5 makes no pass, and whether this is Q65 Pileup, when its
+!          passes leave the 78th bit free (q65_ap_flags_set), as WSJT-X's fine search is told both.
 !
 !   H (256) a station that began late (lib/q65/q65_late.f90): where the first step read nothing from a single
-!          period, it is made again on the period's spectra with everything before symbol K+1 set to nought,
-!          for K = 24, 36, 48 and 60 of the 85 - WSJT-X's own list sync and list decode, sync search and decode,
-!          on other spectra. Symbols that were never sent are noise, and the decoder takes that noise for what
-!          was received; a symbol without energy says nothing about its tone, which is the truth about it.
+!          period, it is made again for K = 24, 36, 48 and 60 of the 85 symbols, each time taking everything
+!          before symbol K+1 for not received. WSJT-X's sync searches are made on the period's spectra with
+!          that part at nought; the symbol spectra are cut, at the place found, from the spectra as they are,
+!          and the symbols of that part made to say nothing - flat at the others' level for the list decode,
+!          at nought for the step's own decode. Symbols that were never sent are noise, and the decoder takes
+!          that noise for what was received. (H's first form decoded spectra at nought, and read by the
+!          audio's level: Q65_PLAN.md 8f.)
 !
 ! One decoder a process (decode_q65.f90), so one set of switches.
 module q65_additions
@@ -75,6 +80,10 @@ module q65_additions
   public :: q65_additions_set,q65_additions_get,q65_addition
   public :: q65_fine_step,q65_fine_dist,q65_fine_normal
   public :: q65_progress_set,q65_progress
+  public :: q65_ap_flags_set,q65_ap_cq_only,q65_ap_pileup
+  public :: q65_tally,q65_tally_get
+  public :: Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
+  public :: Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
   public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
 
   integer, parameter :: Q65_ADD_B=1            !the list decode at every signal of the period
@@ -90,6 +99,19 @@ module q65_additions
 
   integer, save :: additions=0
   integer, save :: progress=0                  !the QSO's progress of the period being decoded (M5), 0 to 5
+  logical, save :: cq_only=.false.             !a priori is asked for CQ alone (M5 makes no pass then)
+  logical, save :: pileup=.false.              !Q65 Pileup: the 78th bit is the partner's (M5's passes leave it free)
+
+! What H and M5 did in a run, counted for the tests (the file mode says it at its end, q65_files.f90)
+  integer, parameter :: Q65_T_LATE=1           !H: the first steps that came to it
+  integer, parameter :: Q65_T_LATE_AGAIN=2     !   of them, the same step once more - left out
+  integer, parameter :: Q65_T_LATE_PASS=3      !   the passes made, one for a K
+  integer, parameter :: Q65_T_LATE_READ=4      !   the passes that read a message
+  integer, parameter :: Q65_T_AVG=5            !M5: the averages that came to it
+  integer, parameter :: Q65_T_AVG_AGAIN=6      !   of them, the same average once more - left out
+  integer, parameter :: Q65_T_AVG_PASS=7       !   the passes made
+  integer, parameter :: Q65_T_AVG_READ=8       !   the passes that read a message
+  integer, save :: tally(8)=0
 
 contains
 
@@ -145,5 +167,32 @@ contains
   integer function q65_progress()
     q65_progress=progress
   end function q65_progress
+
+! M5 (the review of 818104d): what WSJT-X's fine search is told about its a priori passes, told by the host with
+! the progress - a priori for CQ alone, and Q65 Pileup.
+  subroutine q65_ap_flags_set(only_cq,in_pileup)
+    logical, intent(in) :: only_cq,in_pileup
+    cq_only=only_cq
+    pileup=in_pileup
+  end subroutine q65_ap_flags_set
+
+  logical function q65_ap_cq_only()
+    q65_ap_cq_only=cq_only
+  end function q65_ap_cq_only
+
+  logical function q65_ap_pileup()
+    q65_ap_pileup=pileup
+  end function q65_ap_pileup
+
+! One more of what H or M5 did (Q65_T_...), and the counts so far.
+  subroutine q65_tally(which)
+    integer, intent(in) :: which
+    if(which.ge.1 .and. which.le.size(tally)) tally(which)=tally(which)+1
+  end subroutine q65_tally
+
+  subroutine q65_tally_get(counts)
+    integer, intent(out) :: counts(8)
+    counts=tally
+  end subroutine q65_tally_get
 
 end module q65_additions

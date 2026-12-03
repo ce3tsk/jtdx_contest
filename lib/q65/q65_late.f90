@@ -32,12 +32,17 @@
 !
 ! MSHV has nothing of this kind.
 !
+! CE3TSK 2026-12-03 (the review of 818104d, R7): the same step once more is left out. With Max Drift 50 WSJT-X's
+! ladder enters its first step a second time, on the same spectra, for the drift search - and H's four passes
+! were made again, to read nothing that was not read. The passes are made once for a period's spectra, a
+! frequency, a range, a drift search, a list and the calls known.
+!
 ! WSJT-X's q65_dec0 calls this in one line, behind its own decode (test/q65_verbatim holds the line). Nothing
 ! until H is asked for (jtdxjt9 --q65 -0 add=256); the running program sets none of it.
 subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,decoded)
 
   use q65
-  use q65_additions, only: q65_addition,Q65_ADD_H
+  use q65_additions, only: q65_addition,Q65_ADD_H,q65_tally,Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
   implicit none
   integer, intent(in) :: iz,jz,nfqso,ntol,ia,ia2,LL
   real :: sp1(iz,jz)                       !the period's spectra as the first step used them
@@ -49,8 +54,19 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   real, allocatable :: s1h(:,:),s3h(:,:),ccf1h(:),ccf2h(:)
   real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb
   integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc
+  real(8) :: mark(10)
+  real(8), save :: mark_was(10)=-1.d0
 
   if(.not.q65_addition(Q65_ADD_H)) return
+  call q65_tally(Q65_T_LATE)
+! The same spectra at the same frequency with the same things known, once more: nothing to read that was not read.
+  mark=[sum(real(sp1,8)),sum(real(sp1(:,(jz+1)/2),8)),real(iz,8),real(jz,8),real(nfqso,8),real(ntol,8),   &
+       real(max_drift,8),real(ncw,8),real(sum(codewords(:,1:max(ncw,0))),8),real(sum(apsym0),8)]
+  if(all(mark.eq.mark_was)) then
+     call q65_tally(Q65_T_LATE_AGAIN)
+     return
+  endif
+  mark_was=mark
   nsubmode=0
   if(mode_q65.eq.2) nsubmode=1
   if(mode_q65.eq.4) nsubmode=2
@@ -65,6 +81,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   do ih=1,size(KLATE)
      jk=j0 + NSTEP*KLATE(ih)               !the last time step before symbol K+1, for a start on time
      if(jk.lt.1 .or. jk.ge.jz) cycle
+     call q65_tally(Q65_T_LATE_PASS)
      s1h=sp1
      s1h(:,1:jk)=0.
      if(ncw.gt.0) then
@@ -107,6 +124,10 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   candidates=cand0
   ncand=ncand0
   drift=drift0
+  if(idec.ge.0) then
+     call q65_tally(Q65_T_LATE_READ)
+     mark_was=-1.d0                        !(what was read is not "the same once more")
+  endif
 
   return
 end subroutine q65_late_passes

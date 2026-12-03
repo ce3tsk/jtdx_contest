@@ -52,7 +52,7 @@ module q65_side
 
   implicit none
   private
-  public :: q65_side_loops,q65_side_reset,q65_side_threads,q65_side_test,q65_side_counts
+  public :: q65_side_loops,q65_side_reset,q65_side_threads,q65_side_test,q65_side_counts,q65_side_threads_asked
   public :: q65_side_stopped
 
   integer, parameter :: MAXSIG=20        !q65's candidates(20,3)
@@ -117,6 +117,11 @@ contains
     integer, intent(in) :: n
     threads=min(max(n,0),MAXTHREADS)
   end subroutine q65_side_threads
+
+! The number asked for, as it stands (a test's: test/fortran/q65_program).
+  integer function q65_side_threads_asked()
+    q65_side_threads_asked=threads
+  end function q65_side_threads_asked
 
 ! A test's (test/decode/q65add.sh). 1 to 17: every search made ahead is recorded with one of its inputs changed -
 ! k says which - so that not one of them may be used. 99: every search the ladder takes is compared with WSJT-X's

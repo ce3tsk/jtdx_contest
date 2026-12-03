@@ -31,6 +31,11 @@
 !   7. (step 1b) THE SYNC CURVES go to "red.dat" in the program's temporary folder after every decode that was
 !      entered, as WSJT-X's decoder process writes them (decode_q65.f90, q65_host_curves): the Wide Graph's plot
 !      "Q65_Sync" reads the file when the decode has ended.
+!   8. (2026-12-03) THE THREADS. Decode > Q65 decoding > Threads is the block's nq65threads: the fine search side
+!      by side (this program's addition D, q65_side.f90) on that many threads - 0, Auto, a thread for every
+!      processor of the machine and eight at most; 1 one search after the other, as WSJT-X makes them and with
+!      no addition at all. The lines are the same at every count; the time a period takes is not. No other
+!      addition is the running program's (q65_program_threads).
 ! Tests: test/q65_wiring.sh (the fields, one by one), tools/ui-check/q65rx.sh (the program's lines against the
 ! file mode's for the same recordings)
 module q65_program_mod
@@ -39,10 +44,14 @@ module q65_program_mod
   use q65_host, only: decode_q65,q65_options,q65_option_problem,q65_host_reset,q65_host_clear_averages,   &
        q65_program_lines,q65_host_curves,Q65_OPTION_REFUSED
   use prog_args, only: temp_dir
+  use q65_additions, only: q65_additions_set,Q65_ADD_D
+  use q65_side, only: q65_side_threads
 
   implicit none
   private
-  public :: q65_program_audio,q65_program,q65_program_forget,q65_program_options
+  public :: q65_program_audio,q65_program,q65_program_forget,q65_program_options,q65_program_threads
+
+  integer, parameter, public :: Q65_PROGRAM_MAX_THREADS=8   !the menu's highest count (q65mode.h max_threads)
 
   integer, parameter :: NQ65MAX=300*12000         !the longest period's samples
   integer(c_int16_t), allocatable, save :: audio(:)
@@ -114,11 +123,28 @@ contains
     options%repeat=.false.
   end subroutine q65_program_options
 
+! Decode > Q65 decoding > Threads, as the block carries it: 1 - one search after the other, no addition; any other
+! count - the fine search side by side (D) on that many threads, 0 for as many as the machine has processors, eight
+! at most (q65_side.f90). What is no count of the menu's is Auto.
+  subroutine q65_program_threads(nthreads)
+    integer, intent(in) :: nthreads
+    integer :: n
+
+    n=nthreads
+    if(n.lt.0 .or. n.gt.Q65_PROGRAM_MAX_THREADS) n=0
+    if(n.eq.1) then
+       call q65_additions_set(0)
+    else
+       call q65_additions_set(Q65_ADD_D)
+    endif
+    call q65_side_threads(n)
+  end subroutine q65_program_threads
+
 ! One decode asked by the program: the lines, and the line that ends them.
   subroutine q65_program(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
-       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,mycall,hiscall,hisgrid)
+       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,mycall,hiscall,hisgrid)
     !$ use omp_lib
-    integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress
+    integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,nthreads
     logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat
     character(len=12), intent(in) :: mycall,hiscall
     character(len=6), intent(in) :: hisgrid
@@ -134,6 +160,7 @@ contains
     !$ t0=omp_get_wtime()
     call q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
          laverage,lautoclear,lsingle,leme,lcqonly,mycall,hiscall,hisgrid,options)
+    call q65_program_threads(nthreads)
     ndecoded=0
     navg=0
     status=0

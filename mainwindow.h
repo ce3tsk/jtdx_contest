@@ -832,6 +832,7 @@ private:
   bool m_q65AutoClear = false;   // the averages emptied after a decode
   bool m_q65Single = false;      // one decode a period, at the receive frequency
   bool m_q65Eme = false;         // Decode after EME delay: a signal up to 2.5 s late more is looked for
+  int m_q65Threads = 0;          // (2026-12-03) Threads: the decoder's fine search - 0 Auto, 1 to 8 (q65mode.h threads_setting ())
   bool m_q65ClearAvg = true;     // Clear Avg asked: the next decode empties the averages first (true at the start, as WSJT-X)
   int m_q65Averages = 0;         // 1000 x the even periods + the odd periods in the decoder's averages, as it last said
   QActionGroup * m_q65TRGroup = nullptr;
@@ -839,6 +840,7 @@ private:
   QActionGroup * m_q65FtolGroup = nullptr;
   QActionGroup * m_q65DepthGroup = nullptr;
   QActionGroup * m_q65DriftGroup = nullptr;
+  QActionGroup * m_q65ThreadsGroup = nullptr;
   QDateTime m_q65LastTx;         // when we last began to transmit (the program's start until then): "a priori CQ only"
   int m_q65SubmodeInUse = 0;    // (step 2) the sub-mode a transmission under way was started with (q65Apply ())
   void q65MenuSetup ();

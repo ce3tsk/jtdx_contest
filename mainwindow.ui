@@ -5221,6 +5221,12 @@ list. The list can be maintained in Settings (F2).</string>
        <string>Max Drift</string>
       </property>
      </widget>
+     <widget class="QMenu" name="menuQ65_Threads">
+      <property name="title">
+       <string>Threads</string>
+      </property>
+      <addaction name="actionQ65_ThreadsAuto"/>
+     </widget>
      <addaction name="menuQ65_TR"/>
      <addaction name="menuQ65_Submode"/>
      <addaction name="menuQ65_FTol"/>
@@ -5236,6 +5242,8 @@ list. The list can be maintained in Settings (F2).</string>
      <addaction name="separator"/>
      <addaction name="actionQ65_Single"/>
      <addaction name="actionQ65_Eme"/>
+     <addaction name="separator"/>
+     <addaction name="menuQ65_Threads"/>
     </widget>
     <widget class="QMenu" name="menuFT8_bandwidth">
      <property name="title">
@@ -7805,6 +7813,14 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
   </action>
   <action name="actionMSK144_ThreadsAuto">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Auto</string>
+   </property>
+  </action>
+  <action name="actionQ65_ThreadsAuto">
    <property name="checkable">
     <bool>true</bool>
    </property>

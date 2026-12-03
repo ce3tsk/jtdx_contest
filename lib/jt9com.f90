@@ -124,6 +124,7 @@
      logical(c_bool) :: lq65eme
      logical(c_bool) :: lq65cqonly
      logical(c_bool) :: lq65clearavg
+     integer(c_int) :: nq65threads    ! CE3TSK 2026-12-03: Decode > Q65 decoding > Threads (commons.h)
  end type params_block
 
   type, bind(C) :: dec_data

@@ -168,6 +168,8 @@ typedef struct dec_data {
     bool lq65eme;       //   the search for a signal up to 2.5 s late more [emedelay]
     bool lq65cqonly;    //   a priori for CQ alone: nothing was sent for five minutes [lapcqonly]
     bool lq65clearavg;  //   the averages emptied before this decode: Clear Avg [nclearave]
+    int nq65threads;    //   (2026-12-03) Decode > Q65 decoding > Threads: the threads of the fine search - 0 Auto,
+                        //   1 one search after the other (WSJT-X's), 2 to 8 [none: lib/q65/q65_side.f90 is ours]
     } params;
 } dec_data_t;
 

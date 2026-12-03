@@ -106,6 +106,7 @@
 #include "UpdateChecker.hpp"   // CE3TSK: Help > Check for updates, and the update icon
 #include "savepurge.h"   // CE3TSK 2026-10-23: Save > Remove saved files after 30 days
 #include "atutune.h"   // CE3TSK 2026-10-23: a right click on Tune, the radio's own antenna tuner
+#include "pwrmemory.h"   // CE3TSK 2026-12-03 (TODO.md 3.-346): the per-band levels, without the ones the slider cannot hold
 #include "swrguard.h"   // CE3TSK 2026-10-23: Halt Tx when SWR > 2.5
 #include "reservedlabel.h"   // CE3TSK 2026-10-26: the Pwr column keeps its size (3.-211)
 #include "call3file.h"   // CE3TSK 2026-10-23: CALL3.TXT's Lookup line and the old bundled list (3.-200)
@@ -1748,6 +1749,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("Q65AutoClearAvg",m_q65AutoClear);
   m_settings->setValue("Q65SingleDecode",m_q65Single);
   m_settings->setValue("Q65EmeDelay",m_q65Eme);
+  m_settings->setValue("Q65threads",m_q65Threads);   // (2026-12-03) the threads of the decoder's fine search, 0 Auto
   /* CE3TSK step 5: FT2's own values, one key per field of the recipe. They are written under
      their own names rather than shared with FT4 because the two modes want different answers:
      FT2 decodes a 3.75 s period against a 0.58 s deadline. */
@@ -2214,6 +2216,7 @@ void MainWindow::readSettings()
   m_q65AutoClear=m_settings->value("Q65AutoClearAvg",false).toBool();
   m_q65Single=m_settings->value("Q65SingleDecode",false).toBool();
   m_q65Eme=m_settings->value("Q65EmeDelay",false).toBool();
+  m_q65Threads=q65::threads_setting(m_settings->value("Q65threads",0).toInt());   // (2026-12-03) Auto; a number that is none is Auto
   /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
      takes an unquoted value with commas - MSK144Additions=F,A,C - for a list of strings, and a list's toString () is
      empty: the letters never arrived, nothing was switched on, and the key was taken out of the ini at the close. */
@@ -2445,8 +2448,10 @@ void MainWindow::readSettings()
   m_uploadSpots=m_settings->value("UploadSpots",false).toBool();
   
   ui->band_hopping_group_box->setChecked (m_settings->value ("BandHopping", false).toBool());
-  m_pwrBandTxMemory=m_settings->value("pwrBandTxMemory").toHash();
-  m_pwrBandTuneMemory=m_settings->value("pwrBandTuneMemory").toHash();
+  /* CE3TSK 2026-12-03 (TODO.md 3.-346): an entry outside the slider's range is not an entry (pwrmemory.h) - one
+     above it was the full level on that band, as the slider takes it for its upper end */
+  m_pwrBandTxMemory=pwrmemory::usable (m_settings->value("pwrBandTxMemory").toHash());
+  m_pwrBandTuneMemory=pwrmemory::usable (m_settings->value("pwrBandTuneMemory").toHash());
 
   m_swl=m_settings->value("SWLMode",false).toBool();
   ui->swlButton->setChecked(m_swl);
@@ -6919,6 +6924,16 @@ void MainWindow::q65MenuSetup ()
   /* Clear Avg: the next decode empties the decoder's averages before it begins (WSJT-X's nclearave), and the two
      counts read nought from now. */
   connect (ui->actionQ65_ClearAvg, &QAction::triggered, this, [this] () {m_q65ClearAvg = true; m_q65Averages = 0; q65MenuMark ();});
+  /* (2026-12-03) Threads - how many threads the decoder's fine search runs on: Auto (the form's entry) and one to
+     eight, as MSK144's. The count changes the time a period takes, never what it gives (lib/q65/q65_side.f90). */
+  m_q65ThreadsGroup = new QActionGroup {this};
+  ui->actionQ65_ThreadsAuto->setData (0); ui->actionQ65_ThreadsAuto->setActionGroup (m_q65ThreadsGroup);
+  for (int n = 1; n <= q65::max_threads; ++n)
+    {
+      auto a = ui->menuQ65_Threads->addAction (QString::number (n));
+      a->setCheckable (true); a->setData (n); a->setActionGroup (m_q65ThreadsGroup);
+    }
+  connect (m_q65ThreadsGroup, &QActionGroup::triggered, this, [this] (QAction * a) {m_q65Threads = a->data ().toInt ();});
   q65MenuMark ();
 }
 
@@ -6939,6 +6954,7 @@ void MainWindow::q65MenuMark ()
   ui->actionQ65_AutoClearAvg->setChecked (m_q65AutoClear);
   ui->actionQ65_Single->setChecked (m_q65Single);
   ui->actionQ65_Eme->setChecked (m_q65Eme);
+  for (auto a : m_q65ThreadsGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65Threads);
   ui->actionQ65_ClearAvg->setText (tr ("Clear Avg") + QString {"   %1  %2"}.arg (m_q65Averages / 1000).arg (m_q65Averages % 1000));
 }
 
@@ -9061,6 +9077,7 @@ void MainWindow::decode()                                       //decode()
     dec_data.params.lq65cqonly=!m_diskData && m_q65LastTx.secsTo (m_jtdxtime->currentDateTimeUtc2 ()) > 300;
     dec_data.params.lq65clearavg=m_q65ClearAvg;
     m_q65ClearAvg=false;
+    dec_data.params.nq65threads=m_q65Threads;   // (2026-12-03) Decode > Q65 decoding > Threads
   }
   if(dec_data.params.nutc < m_nutc0) m_RxLog = 1;       //Date and Time to all.txt
   m_nutc0=dec_data.params.nutc;
@@ -9088,13 +9105,13 @@ void MainWindow::decode()                                       //decode()
      mode - "jtdxjt9 --q65" with these options and the period's recording prints the lines this decode gives
      (tools/ui-check/q65rx.sh does exactly that) */
   if(m_mode=="Q65" && m_config.write_decoded_debug())
-    writeToALLTXT (QString {"Q65 decode: -p %1 -b %2 -d %3 -f %4 -i %5 -L %6 -H %7 -0 qso=%8,drift=%9,eme=%10%11%12%13 utc=%14 kin=%15"}
+    writeToALLTXT (QString {"Q65 decode: -p %1 -b %2 -d %3 -f %4 -i %5 -L %6 -H %7 -0 qso=%8,drift=%9,eme=%10%11%12%13%14 utc=%15 kin=%16"}
                    .arg (int (m_TRperiod)).arg (q65::submode_letter (dec_data.params.nq65submode))
                    .arg (dec_data.params.nq65depth + (dec_data.params.lq65average ? 16 : 0) + (dec_data.params.lq65autoclear ? 128 : 0))
                    .arg (dec_data.params.nfqso).arg (dec_data.params.ntol).arg (dec_data.params.nfa).arg (qMin (dec_data.params.nfb, 5000))
                    .arg (dec_data.params.nQSOProgress).arg (dec_data.params.nq65maxdrift).arg (dec_data.params.lq65eme ? 1 : 0)
                    .arg (dec_data.params.lq65single ? ",single" : "").arg (dec_data.params.lq65cqonly ? ",cqonly" : "")
-                   .arg (dec_data.params.newdat ? "" : ",again")
+                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads))
                    .arg (dec_data.params.nutc, 6, 10, QChar {'0'}).arg (dec_data.params.kin));
 
 //  strncpy(dec_data.params.datetime, m_dateTime.toLatin1(), 20);
