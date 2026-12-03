@@ -51,6 +51,7 @@ module q65_host
   use q65_additions, only: q65_addition,Q65_ADD_C   ! CE3TSK 2026-12-02 (step 3, addition C): the second look
   use q65_side, only: q65_side_reset   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
   use q65_additions, only: Q65_ADD_E   ! CE3TSK 2026-12-02 (step 3, addition E): what was read is taken out, a look under it
+  use q65_additions, only: q65_progress_set   ! CE3TSK 2026-12-02 (step 3, addition M5): the QSO's progress, for the averages' passes
   use q65_subtract, only: q65_take_out
   use q65_tx, only: genq65_for_state
 
@@ -161,6 +162,7 @@ contains
     endif
     dec%decoded=0
     call q65_heard_period(options%utc,options%period,options%mycall)   ! (step 3, A) the period whose messages are kept
+    call q65_progress_set(options%qso_progress)   ! (step 3, M5) the QSO's progress - asked on the averages when M5 is on
     nseen=0
     second_look=.false.
     call q65_side_reset()   ! (step 3, D) nothing searched ahead for another decode is kept

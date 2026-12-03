@@ -36,21 +36,60 @@
 !          width of one it has decoded (Q65_PLAN.md 8f). The host does it (decode_q65.f90); nothing of WSJT-X's is
 !          touched.
 !
+!   M2 (32) the fine search steps a quarter of a tone bin in frequency (lib/q65/q65_loops.f90 and its copy in
+!          q65_side.f90). WSJT-X's fine search tries the frequency the sync search found, half a bin either side
+!          of it and a whole bin either side. The sync search's spectra have bins of one baud: a signal that lies
+!          a quarter of a bin from a bin's centre lies a quarter of a bin from every frequency that is tried, and
+!          a decode attempt a quarter of a bin off has lost most of a dB. With M2 the five steps are the
+!          frequency itself, a quarter of a bin either side and half a bin either side; in the search's distance
+!          a quarter counts as the frequency itself and the half as WSJT-X's half. MSHV's fine search steps a
+!          quarter too, with another set that never tries the frequency itself (Q65_PLAN.md 6c, M2; measured
+!          against this one in 8f). Deep takes these five; Normal, which takes three of WSJT-X's (the frequency
+!          and half a bin either side), takes the five too - three quarter steps would leave the half bin out
+!          and lose the signals that lie there; Fast tries the one frequency, with M2 as without.
+!
+!   M1 (64) each time step of the spectra divided by its own level (lib/q65/q65_agc.f90): the first step's spectra
+!          - what the sync searches, the list decode and the first step's own decode read - time step by time
+!          step by their 45th percentile at the Rx frequency, and each symbol's spectrum of the fine search by its
+!          own. WSJT-X scales a period once: a static crash, a pulse, a receiver whose gain steps then weigh more
+!          than the quiet moments together, and the sync search follows them. MSHV's "AGC" is the first half of
+!          this with a cap on each time step's strongest bin; the cap is not taken - beside a steady strong
+!          signal it loses the weak one altogether (Q65_PLAN.md 6c, M1; measured: 8f).
+!
+!   M5 (128) on the averaged spectra, the a priori passes of the QSO's progress as well (lib/q65/q65_avgap.f90):
+!          WSJT-X decodes the averages with "CQ ? ?" and "MyCall ? ?" whatever the QSO's state; from Tx1 on
+!          "MyCall DxCall ?" is tried there too, behind WSJT-X's own passes. It reads the station whose call is
+!          known and whose grid is not - or is another than the DX Grid box holds: his call of us with his grid
+!          is on no list. The host tells this module the progress (q65_progress_set) before each period.
+!
+!   H (256) a station that began late (lib/q65/q65_late.f90): where the first step read nothing from a single
+!          period, it is made again on the period's spectra with everything before symbol K+1 set to nought,
+!          for K = 24, 36, 48 and 60 of the 85 - WSJT-X's own list sync and list decode, sync search and decode,
+!          on other spectra. Symbols that were never sent are noise, and the decoder takes that noise for what
+!          was received; a symbol without energy says nothing about its tone, which is the truth about it.
+!
 ! One decoder a process (decode_q65.f90), so one set of switches.
 module q65_additions
   implicit none
   private
   public :: q65_additions_set,q65_additions_get,q65_addition
-  public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_ALL
+  public :: q65_fine_step,q65_fine_dist,q65_fine_normal
+  public :: q65_progress_set,q65_progress
+  public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
 
   integer, parameter :: Q65_ADD_B=1            !the list decode at every signal of the period
   integer, parameter :: Q65_ADD_A=2            !... against the list of the station last heard there
   integer, parameter :: Q65_ADD_C=4            !a second look at the period with the drift search
   integer, parameter :: Q65_ADD_D=8            !the fine search side by side, in threads
   integer, parameter :: Q65_ADD_E=16           !what was read is taken out of the audio, and a look under it
-  integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E  !every addition there is
+  integer, parameter :: Q65_ADD_M2=32          !the fine search steps a quarter of a tone bin in frequency
+  integer, parameter :: Q65_ADD_M1=64          !each time step of the spectra divided by its own level
+  integer, parameter :: Q65_ADD_M5=128         !on the averages, the a priori passes of the QSO's progress as well
+  integer, parameter :: Q65_ADD_H=256          !the first step again with the period's beginning taken for not received
+  integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E+Q65_ADD_M2+Q65_ADD_M1+Q65_ADD_M5+Q65_ADD_H  !every addition there is
 
   integer, save :: additions=0
+  integer, save :: progress=0                  !the QSO's progress of the period being decoded (M5), 0 to 5
 
 contains
 
@@ -69,5 +108,42 @@ contains
     integer, intent(in) :: which
     q65_addition=iand(additions,which).ne.0
   end function q65_addition
+
+! M2, asked by the fine search (WSJT-X's q65_loops and its copy in q65_side.f90) where WSJT-X's text has a number.
+! The frequency step in tone bins: WSJT-X's half, a quarter with M2.
+  real function q65_fine_step()
+    q65_fine_step=0.5
+    if(iand(additions,Q65_ADD_M2).ne.0) q65_fine_step=0.25
+  end function q65_fine_step
+
+! A frequency step's part of the search's distance, ndf the step's number (0, -1, 1, -2, 2). WSJT-X's is its
+! square: 0 for the frequency itself, 1 for half a bin either side, 4 for a whole bin. With M2 the steps are a
+! quarter and a half: the quarter counts 0 - a signal is as likely to lie there as at the frequency itself - and
+! the half 1, as WSJT-X's half does.
+  integer function q65_fine_dist(ndf)
+    integer, intent(in) :: ndf
+    q65_fine_dist=ndf**2
+    if(iand(additions,Q65_ADD_M2).ne.0) q65_fine_dist=(ndf/2)**2
+  end function q65_fine_dist
+
+! How many frequency steps Normal takes: WSJT-X's three - the frequency and half a bin either side. With M2 five,
+! as Deep: the frequency and a quarter either side alone would leave out the half bin, where a signal half a bin
+! from the bins' centres is found.
+  integer function q65_fine_normal()
+    q65_fine_normal=3
+    if(iand(additions,Q65_ADD_M2).ne.0) q65_fine_normal=5
+  end function q65_fine_normal
+
+! M5: the QSO's progress (0 calling CQ ... 5 signing off), told by the host before it decodes a period and asked
+! by the averages' passes (q65_avgap.f90). What is no progress is nought.
+  subroutine q65_progress_set(n)
+    integer, intent(in) :: n
+    progress=0
+    if(n.ge.1 .and. n.le.5) progress=n
+  end subroutine q65_progress_set
+
+  integer function q65_progress()
+    q65_progress=progress
+  end function q65_progress
 
 end module q65_additions

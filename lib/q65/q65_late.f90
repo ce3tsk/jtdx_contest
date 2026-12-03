@@ -1,0 +1,149 @@
+! CE3TSK 2026-12-03 (Q65_PLAN.md step 3, addition H): a station that began late - the first step again, with the
+! period's beginning taken for not received.
+!
+! A transmission that begins late sends its tail in the tail's own time slots; the head is not sent (WSJT-X
+! starts a transmission up to three quarters into its period). WSJT-X's Q65 decoder reads such a period well for
+! as long as the signal is strong enough to carry the loss - at -22 dB every period with its first twelve seconds
+! of thirty missing. Past that it fails sooner than it has to: the symbols that were never sent are noise, and
+! the decoder takes their noise for what was received - in the sync searches, which add them up, and in the
+! symbol probabilities, where each of them says something wrong about its tone (measured, Q65_PLAN.md 8f).
+!
+! With H, where the first step read nothing from a single period, it is made again for K = 24, 36, 48 and 60 of
+! the 85 symbols, each time taking everything before symbol K+1 for not received:
+!   - WSJT-X's sync searches - the list sync when there is a list, the search for the sync symbols - on the
+!     period's spectra with that part set to nought;
+!   - the symbol spectra cut by WSJT-X's own routine, at the place found, from the spectra AS THEY ARE, and then
+!     the symbols of that part made to say nothing: for the list decode FLAT at the mean level of the others, for
+!     the step's own decode (without a priori symbols, "CQ ? ?", "MyCall ? ?") at NOUGHT;
+!   - WSJT-X's decodes on them: the list decode under WSJT-X's own condition, its loop over the widths as in
+!     q65_dec_q3; q65_dec_q012.
+! What a pass reads is handed back with that pass's frequency and time. The list of the period's other signals,
+! which the search for the sync symbols leaves for the decoder's later steps, is put back as the first step left
+! it. The averaged spectra are not tried this way, and the fine search is not: it follows where nothing was read,
+! as it does without H.
+!
+! Why flat for one decode and nought for the other, and why not from spectra at nought (measured, 8f). The codec
+! takes the mean of all bins of all symbols for the noise level. Symbols at nought pull that mean down by their
+! share, and the list decode, which holds its best word's likelihood against a fixed bar, then fails; flat at
+! the others' level the mean is right. The decode by belief propagation reads more with the symbols at nought.
+! And symbol spectra cut from spectra at nought meet WSJT-X's q65_bzap, which takes the first bin of a symbol
+! without energy for a birdie and sets that bin to 1.0 in every symbol - a constant, which is much or nothing by
+! the audio's level: the first form of H did that, read well at the simulator's level and badly at another.
+!
+! MSHV has nothing of this kind.
+!
+! WSJT-X's q65_dec0 calls this in one line, behind its own decode (test/q65_verbatim holds the line). Nothing
+! until H is asked for (jtdxjt9 --q65 -0 add=256); the running program sets none of it.
+subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,decoded)
+
+  use q65
+  use q65_additions, only: q65_addition,Q65_ADD_H
+  implicit none
+  integer, intent(in) :: iz,jz,nfqso,ntol,ia,ia2,LL
+  real :: sp1(iz,jz)                       !the period's spectra as the first step used them
+  real, intent(inout) :: f0,xdt,snr2
+  integer, intent(inout) :: dat4(13),idec
+  character(len=37), intent(inout) :: decoded
+  integer, parameter :: KLATE(4)=[24,36,48,60]   !symbols taken for not received, of 85
+  real, external :: db
+  real, allocatable :: s1h(:,:),s3h(:,:),ccf1h(:),ccf2h(:)
+  real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb
+  integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc
+
+  if(.not.q65_addition(Q65_ADD_H)) return
+  nsubmode=0
+  if(mode_q65.eq.2) nsubmode=1
+  if(mode_q65.eq.4) nsubmode=2
+  if(mode_q65.eq.8) nsubmode=3
+  if(mode_q65.eq.16) nsubmode=4
+  if(mode_q65.eq.32) nsubmode=5
+  baud=12000.0/nsps
+  allocate(s1h(iz,jz),s3h(-64:LL-65,63),ccf1h(-ia2:ia2),ccf2h(iz))
+  cand0=candidates                         !what the search for the sync symbols left for the other signals
+  ncand0=ncand
+  drift0=drift
+  do ih=1,size(KLATE)
+     jk=j0 + NSTEP*KLATE(ih)               !the last time step before symbol K+1, for a start on time
+     if(jk.lt.1 .or. jk.ge.jz) cycle
+     s1h=sp1
+     s1h(:,1:jk)=0.
+     if(ncw.gt.0) then
+        ccf1h=0.
+        call q65_ccf_85(s1h,iz,jz,nfqso,ia,ia2,ipk,jpk,f0l,xdtl,imsg_best,better,ccf1h)
+        if(better.ge.1.10 .or. mode_q65.ge.8) then      !(WSJT-X's own condition for its list decode)
+           s3h=0.
+           call q65_s1_to_s3(sp1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3h)
+           call q65_late_symbols(s3h,LL,jpk,jk,.true.)
+           do ibw=ibwa,ibwb                             !(WSJT-X's q65_dec_q3, its loop)
+              b90=1.72**ibw
+              b90ts=b90/baud
+              call q65_dec1(s3h,nsubmode,b90ts,esnodb,irc,dat4,decoded)
+              nrc=irc
+              if(irc.ge.0) then
+                 snr2=esnodb - db(2500.0/baud) + 3.0
+                 idec=3
+                 exit
+              endif
+           enddo
+           if(idec.ge.0) then
+              f0=f0l
+              xdt=xdtl
+              exit
+           endif
+        endif
+     endif
+     ccf2h=0.
+     call q65_ccf_22(s1h,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2h)
+     s3h=0.
+     call q65_s1_to_s3(sp1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3h)
+     call q65_late_symbols(s3h,LL,jpk,jk,.false.)
+     call q65_dec_q012(s3h,LL,snr2,dat4,idec,decoded)
+     if(idec.ge.0) then
+        f0=f0a
+        xdt=xdta
+        exit
+     endif
+  enddo
+  candidates=cand0
+  ncand=ncand0
+  drift=drift0
+
+  return
+end subroutine q65_late_passes
+
+! The symbols that lie in the part taken for not received - a symbol's time step is one of those up to jk, at the
+! lag the sync found - made to say nothing: flat at the mean level of the other symbols' bins, or at nought.
+subroutine q65_late_symbols(s3,LL,jpk,jk,flat)
+
+  use q65
+  implicit none
+  integer, intent(in) :: LL,jpk,jk
+  real, intent(inout) :: s3(LL,63)
+  logical, intent(in) :: flat
+  logical :: gone(63)
+  integer :: j,k,n,np
+  real :: w
+
+  j=j0+jpk-NSTEP+1
+  n=0
+  do k=1,85
+     j=j+NSTEP
+     if(sync(k).gt.0.0) cycle
+     n=n+1
+     gone(n)=j.le.jk
+  enddo
+  np=count(.not.gone)
+  if(np.eq.0 .or. np.eq.63) return
+  w=0.
+  if(flat) then
+     do n=1,63
+        if(.not.gone(n)) w=w+sum(s3(1:LL,n))
+     enddo
+     w=w/(real(np)*LL)
+  endif
+  do n=1,63
+     if(gone(n)) s3(1:LL,n)=w
+  enddo
+
+  return
+end subroutine q65_late_symbols

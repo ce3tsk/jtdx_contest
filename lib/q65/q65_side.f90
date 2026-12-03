@@ -47,6 +47,7 @@ module q65_side
   use q65_codec, only: q65_codec_create,select_q65_codec,q65_codec_status,q65_intrinsics_ff,q65_dec
   use q65_workspace, only: q65_workspace_type
   use q65_additions, only: q65_addition,Q65_ADD_D,Q65_ADD_B
+  use q65_additions, only: q65_fine_step,q65_fine_dist,q65_fine_normal   ! (addition M2) what q65_loops asks, asked by its copy here
   use packjt77, only: recent_calls
 
   implicit none
@@ -539,7 +540,7 @@ contains
     maxdist=4
     ibw0=(ibwa+ibwb)/2
     if(iand(ndepth,3).eq.2) then
-       idfmax=3
+       idfmax=q65_fine_normal()
        idtmax=3
        maxdist=5
     endif
@@ -561,7 +562,7 @@ contains
        ndf=idf/2
        if(mod(idf,2).eq.0) ndf=-ndf
        a=0.
-       a(1)=-(f0+0.5*baud*ndf)
+       a(1)=-(f0+q65_fine_step()*baud*ndf)
 ! Variable 'drift' is frequency increase over full TxT.  Therefore we want:
        a(2)=-0.5*drift
        call twkfreq(c00,workspace%c0(0:npts2-1),npts2,6000.0,a)
@@ -573,6 +574,7 @@ contains
           jpk=min(29000,jpk)
           call spec64(workspace%c0(0:npts2-1),workspace%cs,npts2,nsps2,  &
                mode_q65,jpk,workspace%s3(1:LL*NN),LL,NN,workspace%plan)
+          call q65_agc_symbols(workspace%s3(1:LL*NN),LL,NN)
           call pctile(workspace%s3(1:LL*NN),LL*NN,40,base)
           if(base<=0.) cycle
           workspace%s3(1:LL*NN)=workspace%s3(1:LL*NN)/base
@@ -583,7 +585,7 @@ contains
                 stopped=.true.
                 return
              endif
-             ndist=ndf**2 + ndt**2 + (ibw-ibw0)**2
+             ndist=q65_fine_dist(ndf) + ndt**2 + (ibw-ibw0)**2
              if(ndist.gt.maxdist) cycle
              b90=1.72**ibw
              if(b90.gt.345.0) cycle
@@ -608,7 +610,7 @@ contains
        idec=iaptype
        snr2=esnodb - db(2500.0/baud)
        xdt1=xdt0 +  nsps2*ndt/(16.0*6000.0)
-       f1=f0 + 0.5*baud*ndf
+       f1=f0 + q65_fine_step()*baud*ndf
     endif
 
     return

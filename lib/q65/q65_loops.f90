@@ -5,6 +5,7 @@ subroutine q65_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,    &
   use timer_module, only: timer
   use q65
   use q65_workspace, only: q65_workspace_type
+  use q65_additions, only: q65_fine_step,q65_fine_dist,q65_fine_normal   ! CE3TSK 2026-12-02 (step 3, addition M2): the fine search's frequency steps
   
   parameter (NN=63)
   parameter (LN=2176*63)           !LN=LL*NN; LL=64*(mode_q65+2), NN=63
@@ -30,7 +31,7 @@ subroutine q65_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,    &
   maxdist=4
   ibw0=(ibwa+ibwb)/2
   if(iand(ndepth,3).eq.2) then
-     idfmax=3
+     idfmax=q65_fine_normal()   ! CE3TSK: M2 - WSJT-X's 3, asked
      idtmax=3
      maxdist=5
   endif
@@ -51,7 +52,7 @@ subroutine q65_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,    &
      ndf=idf/2
      if(mod(idf,2).eq.0) ndf=-ndf
      a=0.
-     a(1)=-(f0+0.5*baud*ndf)
+     a(1)=-(f0+q65_fine_step()*baud*ndf)   ! CE3TSK: M2 - WSJT-X's 0.5, asked
 ! Variable 'drift' is frequency increase over full TxT.  Therefore we want:
      a(2)=-0.5*drift
      call twkfreq(c00,workspace%c0(0:npts2-1),npts2,6000.0,a)
@@ -63,13 +64,14 @@ subroutine q65_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,    &
         jpk=min(29000,jpk)
         call spec64(workspace%c0(0:npts2-1),workspace%cs,npts2,nsps2,  &
              mode_q65,jpk,workspace%s3(1:LL*NN),LL,NN,workspace%plan)
+        call q65_agc_symbols(workspace%s3(1:LL*NN),LL,NN)   ! CE3TSK: M1 - each symbol by its own level, nothing until asked for
         call pctile(workspace%s3(1:LL*NN),LL*NN,40,base)
         if(base<=0.) cycle
         workspace%s3(1:LL*NN)=workspace%s3(1:LL*NN)/base
         where(workspace%s3(1:LL*NN)>s3lim) workspace%s3(1:LL*NN)=s3lim
         call q65_bzap(workspace%s3(1:LL*NN),LL) !Zap birdies
         do ibw=ibwa,ibwb
-           ndist=ndf**2 + ndt**2 + (ibw-ibw0)**2
+           ndist=q65_fine_dist(ndf) + ndt**2 + (ibw-ibw0)**2   ! CE3TSK: M2 - WSJT-X's ndf**2, asked
            if(ndist.gt.maxdist) cycle
            b90=1.72**ibw
            if(b90.gt.345.0) cycle
@@ -96,7 +98,7 @@ subroutine q65_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,    &
      idec=iaptype
      snr2=esnodb - db(2500.0/baud)
      xdt1=xdt0 +  nsps2*ndt/(16.0*6000.0)
-     f1=f0 + 0.5*baud*ndf
+     f1=f0 + q65_fine_step()*baud*ndf   ! CE3TSK: M2 - WSJT-X's 0.5, asked
   endif
 
   return

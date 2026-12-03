@@ -38,7 +38,13 @@
 !                         sooner); 16 what a period's first look read is taken out of its audio and the rest is
 !                         decoded once more (E: with it the run ends with a line on the error output - the looks,
 !                         the signals taken out and left in, the least their tones fell by, the lines found under
-!                         them). Not given, or 0: none - WSJT-X's decoder as it is
+!                         them); 32 the fine search steps a quarter of a tone bin in frequency, not a half (M2:
+!                         Deep, and Normal with Deep's five steps); 64 each time step of the spectra is divided by
+!                         its own level - against static crashes, pulses and a receiver's gain steps (M1); 128 on
+!                         the averaged spectra the a priori passes of the QSO's progress (qso=N) are tried as well
+!                         (M5); 256 where a single period's first step read nothing it is made again with the
+!                         period's beginning taken for not received - a station that began late (H). Not given,
+!                         or 0: none - WSJT-X's decoder as it is
 !        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: the machine's, eight
 !                         at most. With D the run ends with a line on the error output: how often searches were made
 !                         ahead, how many, how many of them the ladder used and how many it was refused - and, at
@@ -354,7 +360,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   enddo
   return
 
-900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, add 0 to 31, threads 0 to 32, sidetest 0 to 17 or 99'
+900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, add 0 to 511, threads 0 to 32, sidetest 0 to 17 or 99'
   lok=.false.
   return
 end subroutine q65_settings

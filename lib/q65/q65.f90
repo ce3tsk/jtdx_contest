@@ -451,6 +451,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   endif
 
   i0=nint(nfqso/df)                             !Target QSO frequency
+  call q65_agc_spectra(s1,iz,jz,i0,LL)   ! CE3TSK 2026-12-02 (step 3, addition M1): each time step by its own level - nothing until asked for
   dat4=0
   if(ncw.gt.0 .and. iavg.le.1) then
 ! Try list decoding via "Deep Likelihood".
@@ -518,6 +519,8 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   if(idec.lt.0 .and. (iavg.eq.0 .or. iavg.eq.2)) then
      call q65_dec_q012(s3,LL,snr2,dat4,idec,decoded)
   endif
+  if(idec.lt.0 .and. iavg.eq.2) call q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)   ! CE3TSK 2026-12-02 (step 3, addition M5): the progress's a priori passes on the averages - nothing until asked for
+  if(idec.lt.0 .and. iavg.eq.0) call q65_late_passes(s1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,decoded)   ! CE3TSK 2026-12-03 (step 3, addition H): the step again with the period's beginning taken for not received - nothing until asked for
 
   if(idec.lt.0 .and. max_drift.eq.50 .and. stageno.eq.5) then
 
