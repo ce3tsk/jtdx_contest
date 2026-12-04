@@ -37,6 +37,22 @@
 ! were made again, to read nothing that was not read. The passes are made once for a period's spectra, a
 ! frequency, a range, a drift search, a list and the calls known.
 !
+! CE3TSK 2026-12-03 (the review of 818104d, R1): what a pass reads has to fit what was received. With the
+! beginning taken for not received a pass decodes from the symbols that are left - 29 of 63 at K = 48, 18 at
+! K = 60 - against bars WSJT-X set for all of them, and on 600 periods of noise H printed two phantom decodes:
+! the list decode of the pass K = 60 and the step's own decode of the pass K = 48. Two bars, in the passes alone:
+!   - the list decode is tried when the best word of the list stands LATE_BETTER above the next, 1.25 - where
+!     WSJT-X's first step asks 1.10, and no margin at all in the sub-modes D and wider. On noise that margin
+!     went up to 1.19 in 3000 searches; the late stations read from the list had 1.28 and more;
+!   - the step's own decode is kept when the word read fits the symbols taken for received. The fit is the
+!     mean, over those symbols, of the log of 64 times the probability the codec gives the word's tone - its
+!     own probabilities, from the symbols as they were cut, at the width that decoded. The fewer symbols are
+!     left, the higher a word read from noise comes by chance, so what is asked is the fit times the root of
+!     their number: at least LATE_FIT_ROOT, 6.4, at every K. The three such decodes the passes made from 6000
+!     periods of noise in two states had 5.9 to 6.0; the ninety-six of late stations had 6.8 and more. (A bar
+!     on the fit alone, 1.25 from K = 48 on, was the first form: on new noise the pass K = 60 gave 1.32.)
+! A decode that is refused is no decode, and the passes go on. Measured: Q65_PLAN.md 8f.
+!
 ! WSJT-X's q65_dec0 calls this in one line, behind its own decode (test/q65_verbatim holds the line). Nothing
 ! until H is asked for (jtdxjt9 --q65 -0 add=256); the running program sets none of it.
 subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,decoded)
@@ -50,10 +66,12 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   integer, intent(inout) :: dat4(13),idec
   character(len=37), intent(inout) :: decoded
   integer, parameter :: KLATE(4)=[24,36,48,60]   !symbols taken for not received, of 85
+  real, parameter :: LATE_BETTER=1.25            !a pass's list decode: the best word's margin over the next
+  real, parameter :: LATE_FIT_ROOT=6.4           !a pass's own decode: its fit times the root of the symbols received
   real, external :: db
-  real, allocatable :: s1h(:,:),s3h(:,:),ccf1h(:),ccf2h(:)
-  real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb
-  integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc
+  real, allocatable :: s1h(:,:),s3h(:,:),s3r(:,:),ccf1h(:),ccf2h(:)
+  real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb,fit
+  integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc,np
   real(8) :: mark(10)
   real(8), save :: mark_was(10)=-1.d0
 
@@ -74,7 +92,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   if(mode_q65.eq.16) nsubmode=4
   if(mode_q65.eq.32) nsubmode=5
   baud=12000.0/nsps
-  allocate(s1h(iz,jz),s3h(-64:LL-65,63),ccf1h(-ia2:ia2),ccf2h(iz))
+  allocate(s1h(iz,jz),s3h(-64:LL-65,63),s3r(-64:LL-65,63),ccf1h(-ia2:ia2),ccf2h(iz))
   cand0=candidates                         !what the search for the sync symbols left for the other signals
   ncand0=ncand
   drift0=drift
@@ -87,7 +105,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
      if(ncw.gt.0) then
         ccf1h=0.
         call q65_ccf_85(s1h,iz,jz,nfqso,ia,ia2,ipk,jpk,f0l,xdtl,imsg_best,better,ccf1h)
-        if(better.ge.1.10 .or. mode_q65.ge.8) then      !(WSJT-X's own condition for its list decode)
+        if(better.ge.LATE_BETTER) then                  !(WSJT-X's first step: 1.10, and no margin in D and wider)
            s3h=0.
            call q65_s1_to_s3(sp1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3h)
            call q65_late_symbols(s3h,LL,jpk,jk,.true.)
@@ -113,8 +131,13 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
      call q65_ccf_22(s1h,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2h)
      s3h=0.
      call q65_s1_to_s3(sp1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3h)
+     s3r=s3h                               !the symbols as they were cut: what the word read is held against
      call q65_late_symbols(s3h,LL,jpk,jk,.false.)
      call q65_dec_q012(s3h,LL,snr2,dat4,idec,decoded)
+     if(idec.ge.0) then
+        call q65_late_fit(s3r,LL,jpk,jk,nsubmode,(1.72**ibw)/baud,dat4,fit,np)   !(ibw: the width that decoded)
+        if(fit*sqrt(real(np)).lt.LATE_FIT_ROOT) idec=-1   !it does not fit what was received: no decode, the passes go on
+     endif
      if(idec.ge.0) then
         f0=f0a
         xdt=xdta
@@ -131,6 +154,47 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
 
   return
 end subroutine q65_late_passes
+
+! How well a decoded word fits the symbols taken for received: the mean, over them, of the log of 64 times the
+! probability the codec gives the word's tone in that symbol (its own probabilities, made from the symbols as
+! they were cut, for the fading width b90ts) - nought is a word that fits no better than any other - and how
+! many those symbols are.
+subroutine q65_late_fit(s3raw,LL,jpk,jk,nsubmode,b90ts,dat4,fit,np)
+
+  use q65
+  implicit none
+  integer, intent(in) :: LL,jpk,jk,nsubmode,dat4(13)
+  real, intent(in) :: s3raw(LL,63),b90ts
+  real, intent(out) :: fit
+  integer, intent(out) :: np
+  real :: s3prob(0:63,63)
+  real, allocatable :: s3w(:,:)
+  integer :: codeword(63),j,k,n
+  logical :: gone(63)
+
+  j=j0+jpk-NSTEP+1
+  n=0
+  do k=1,85
+     j=j+NSTEP
+     if(sync(k).gt.0.0) cycle
+     n=n+1
+     gone(n)=j.le.jk
+  enddo
+  call q65_enc(dat4,codeword)
+  allocate(s3w(LL,63))
+  s3w=s3raw                               !(the codec works in place)
+  call q65_intrinsics_ff(s3w,nsubmode,b90ts,1,s3prob)
+  np=0
+  fit=0.
+  do n=1,63
+     if(gone(n)) cycle
+     np=np+1
+     fit=fit + log(max(64.0*s3prob(codeword(n),n),1.e-30))
+  enddo
+  if(np.gt.0) fit=fit/np
+
+  return
+end subroutine q65_late_fit
 
 ! The symbols that lie in the part taken for not received - a symbol's time step is one of those up to jk, at the
 ! lag the sync found - made to say nothing: flat at the mean level of the other symbols' bins, or at nought.
