@@ -17,7 +17,9 @@
 #include <QChar>
 #include <QDateTime>
 #include <QList>
+#include <QMap>
 #include <QString>
+#include <QStringList>
 #include <QTime>
 
 namespace q65
@@ -46,6 +48,72 @@ namespace q65
 
   // "Q65-30A": the mode with its period and sub-mode, as WSJT-X's status bar and its ALL.TXT name it
   inline QString label (int period, int submode) { return QStringLiteral ("Q65-%1%2").arg (period).arg (submode_letter (submode)); }
+
+  /* CE3TSK 2026-12-04 (the operator: "first use the default and then later remember the last used settings"): THE
+     PERIOD AND THE SUB-MODE BY BAND. The two belong to the path, and the path to the band: ionospheric scatter on
+     6 m, tropospheric scatter and EME above it, rain scatter and EME on the microwaves. So each band has the pair
+     it begins with, and after that the pair last picked on it ([Common] Q65BandModes).
+
+     What a band begins with (the operator's choice): 6 m - Q65-30A; 2 m to 23 cm - Q65-60C; 13 cm and up -
+     Q65-60D; every other band - HF, 8 m, 4 m, a frequency in no band - the mode's own beginning, 30 s and A.
+     `band` is the band's name as the program writes it (Bands.cpp). */
+  struct BandMode
+  {
+    int period;
+    int submode;
+  };
+  inline BandMode band_default (QString const& band)
+  {
+    static QStringList const sixty_c {"2m", "1.25m", "70cm", "33cm", "23cm"};
+    static QStringList const sixty_d {"13cm", "9cm", "6cm", "3cm", "1.25cm", "6mm", "4mm", "2.5mm", "2mm", "1mm"};
+    if (sixty_c.contains (band)) return {60, 2};
+    if (sixty_d.contains (band)) return {60, 3};
+    return {default_period (), 0};
+  }
+  // a pair as one word, the label's tail - "60C"; nothing for a pair the mode has not
+  inline QString band_mode_word (int period, int submode)
+  {
+    return valid_period (period) && submode >= 0 && submode <= max_submode (period)
+      ? QString::number (period) + submode_letter (submode) : QString {};
+  }
+  // the word's pair; false for a word that is none - no period of the mode's, a letter the period has not
+  inline bool band_mode_of_word (QString const& word, BandMode * pair)
+  {
+    if (word.size () < 2) return false;
+    bool ok {false};
+    int const period {word.left (word.size () - 1).toInt (&ok)};
+    int const submode {word.at (word.size () - 1).unicode () - 'A'};
+    if (!ok || band_mode_word (period, submode) != word) return false;
+    if (pair) *pair = BandMode {period, submode};
+    return true;
+  }
+  /* the memory as the settings file holds it - "6m:30A 2m:60C", a band and its word, blanks between - and as the
+     program keeps it; an entry that is no band with a pair of the mode's is left out, the later of two for one
+     band stands */
+  inline QMap<QString, QString> band_memory (QString const& stored)
+  {
+    QMap<QString, QString> memory;
+    for (auto const& entry : stored.simplified ().split (' '))
+      {
+        int const at {entry.lastIndexOf (':')};
+        if (at < 1) continue;
+        if (band_mode_of_word (entry.mid (at + 1), nullptr)) memory.insert (entry.left (at), entry.mid (at + 1));
+      }
+    return memory;
+  }
+  inline QString band_memory_text (QMap<QString, QString> const& memory)
+  {
+    QStringList entries;
+    for (auto entry = memory.constBegin (); entry != memory.constEnd (); ++entry) entries << entry.key () + ':' + entry.value ();
+    return entries.join (' ');
+  }
+  // the band's pair: what was last picked on it, else what it begins with
+  inline BandMode band_mode (QMap<QString, QString> const& memory, QString const& band)
+  {
+    BandMode pair {band_default (band)};
+    band_mode_of_word (memory.value (band), &pair);
+    return pair;
+  }
 
   // F Tol's values in Hz (WSJT-X's switch_mode ()), and where it begins
   inline QList<int> ftols () { return {1, 2, 5, 10, 20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000}; }

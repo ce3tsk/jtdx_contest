@@ -82,6 +82,7 @@ module q65_additions
   public :: q65_progress_set,q65_progress
   public :: q65_ap_flags_set,q65_ap_cq_only,q65_ap_pileup
   public :: q65_tally,q65_tally_get
+  public :: q65_mark_bits,q65_mark_words
   public :: Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
   public :: Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
   public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
@@ -185,6 +186,28 @@ contains
   end function q65_ap_pileup
 
 ! One more of what H or M5 did (Q65_T_...), and the counts so far.
+! For the marks of "the same once more" (H's and M5's): what is known - the a priori symbols, the list's words - as
+! one number in which every value counts by its place. A plain sum is the same for two calls with as many bits set.
+  real(8) function q65_mark_bits(v)
+    integer, intent(in) :: v(:)
+    integer :: i
+    q65_mark_bits=0.d0
+    do i=1,size(v)
+       q65_mark_bits=q65_mark_bits + real(i,8)*real(v(i),8)
+    enddo
+  end function q65_mark_bits
+
+  real(8) function q65_mark_words(w,n)
+    integer, intent(in) :: w(:,:),n          !the list's first n words, a column each
+    integer :: i,k
+    q65_mark_words=0.d0
+    do k=1,min(max(n,0),size(w,2))
+       do i=1,size(w,1)
+          q65_mark_words=q65_mark_words + real(i+size(w,1)*(k-1),8)*real(w(i,k),8)
+       enddo
+    enddo
+  end function q65_mark_words
+
   subroutine q65_tally(which)
     integer, intent(in) :: which
     if(which.ge.1 .and. which.le.size(tally)) tally(which)=tally(which)+1

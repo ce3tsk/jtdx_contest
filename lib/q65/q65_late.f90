@@ -59,6 +59,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
 
   use q65
   use q65_additions, only: q65_addition,Q65_ADD_H,q65_tally,Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
+  use q65_additions, only: q65_mark_bits,q65_mark_words
   implicit none
   integer, intent(in) :: iz,jz,nfqso,ntol,ia,ia2,LL
   real :: sp1(iz,jz)                       !the period's spectra as the first step used them
@@ -72,14 +73,17 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   real, allocatable :: s1h(:,:),s3h(:,:),s3r(:,:),ccf1h(:),ccf2h(:)
   real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb,fit
   integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc,np
-  real(8) :: mark(10)
-  real(8), save :: mark_was(10)=-1.d0
+  real(8) :: mark(14)
+  real(8), save :: mark_was(14)=-1.d0
 
   if(.not.q65_addition(Q65_ADD_H)) return
   call q65_tally(Q65_T_LATE)
-! The same spectra at the same frequency with the same things known, once more: nothing to read that was not read.
+! The same spectra at the same frequency with the same things known, at the same depth, once more: nothing to read
+! that was not read. (2026-12-04, the review of a3a1a69: the depth's numbers - a repeat is decoded at Deep whatever
+! the depth is set to, and is not "the same" below it; and what is known by its places, not by its sum.)
   mark=[sum(real(sp1,8)),sum(real(sp1(:,(jz+1)/2),8)),real(iz,8),real(jz,8),real(nfqso,8),real(ntol,8),   &
-       real(max_drift,8),real(ncw,8),real(sum(codewords(:,1:max(ncw,0))),8),real(sum(apsym0),8)]
+       real(max_drift,8),real(ncw,8),q65_mark_words(codewords,ncw),q65_mark_bits(apsym0),                   &
+       real(ibwa,8),real(ibwb,8),real(maxiters,8),real(mode_q65,8)]
   if(all(mark.eq.mark_was)) then
      call q65_tally(Q65_T_LATE_AGAIN)
      return
@@ -168,7 +172,6 @@ subroutine q65_late_fit(s3raw,LL,jpk,jk,nsubmode,b90ts,dat4,fit,np)
   real, intent(out) :: fit
   integer, intent(out) :: np
   real :: s3prob(0:63,63)
-  real, allocatable :: s3w(:,:)
   integer :: codeword(63),j,k,n
   logical :: gone(63)
 
@@ -181,9 +184,7 @@ subroutine q65_late_fit(s3raw,LL,jpk,jk,nsubmode,b90ts,dat4,fit,np)
      gone(n)=j.le.jk
   enddo
   call q65_enc(dat4,codeword)
-  allocate(s3w(LL,63))
-  s3w=s3raw                               !(the codec works in place)
-  call q65_intrinsics_ff(s3w,nsubmode,b90ts,1,s3prob)
+  call q65_intrinsics_ff(s3raw,nsubmode,b90ts,1,s3prob)   !(the symbols are read, not changed)
   np=0
   fit=0.
   do n=1,63

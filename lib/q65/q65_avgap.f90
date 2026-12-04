@@ -39,7 +39,7 @@ subroutine q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)
 
   use q65
   use q65_additions, only: q65_addition,Q65_ADD_M5,q65_progress,q65_ap_cq_only,q65_ap_pileup,q65_tally,   &
-       Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
+       Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ,q65_mark_bits
   implicit none
   integer, intent(in) :: LL
   real :: s3(-64:LL-65,63)
@@ -50,8 +50,8 @@ subroutine q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)
   integer :: nsubmode,iaptype,nQSOprogress,ncontest,ipass,irc      !(ibw is the module's, as in q65_dec_q012)
   real :: baud,b90,b90ts,esnodb
   logical :: lapcqonly,lq65pileup
-  real(8) :: mark(7)
-  real(8), save :: mark_was(7)=-1.d0
+  real(8) :: mark(10)
+  real(8), save :: mark_was(10)=-1.d0
   real, external :: db
 
   if(.not.q65_addition(Q65_ADD_M5)) return
@@ -61,9 +61,10 @@ subroutine q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)
   lq65pileup=q65_ap_pileup()
   call q65_tally(Q65_T_AVG)
 
-! The same average at the same frequency with the same things known, once more: nothing to read that was not read.
+! The same average at the same frequency with the same things known, at the same depth, once more: nothing to read
+! that was not read. (2026-12-04, the review of a3a1a69: the depth's numbers, and what is known by its places.)
   mark=[sum(real(s3,8)),sum(real(s3(:,1:63:7),8)),real(LL,8),real(i0,8),real(nQSOprogress,8),   &
-       real(sum(apsym0),8),merge(1.d0,0.d0,lq65pileup)]
+       q65_mark_bits(apsym0),merge(1.d0,0.d0,lq65pileup),real(ibwa,8),real(ibwb,8),real(maxiters,8)]
   if(all(mark.eq.mark_was)) then
      call q65_tally(Q65_T_AVG_AGAIN)
      return

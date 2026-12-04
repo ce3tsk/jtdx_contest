@@ -643,8 +643,8 @@ contains
        enddo
 
 !###  TEST REGION
-       if(ncontest.eq.-1 .or. (q65_addition(Q65_ADD_B) .and. iavg.eq.0)) then   ! CE3TSK 2026-12-01: addition B enters WSJT-X's test region - 2026-12-03: for the single period alone (at the averages' stage it read the averaged spectra here: stations that had stopped)
-          call q65_others(1)   ! CE3TSK 2026-12-03 (B): the list of the period's signals is kept - the step called here writes it anew
+       if(ncontest.eq.-1 .or. q65_addition(Q65_ADD_B)) then   ! CE3TSK 2026-12-01: addition B enters WSJT-X's test region
+          call q65_others(1,iavg)   ! CE3TSK 2026-12-03 (B): the list of the period's signals is kept - the step called here writes it anew; 2026-12-04: and the step is made for the single period, whatever stage the ladder is in
           if(q65_addition(Q65_ADD_A)) call q65_heard_list(nint(f0),mycall,hiscall,hisgrid,codewords,ncw)   ! CE3TSK: A - the list of the station last heard here
           call timer('q65_dec0',0)
 ! Call top-level routine in q65 module: establish sync and try for a
@@ -652,7 +652,7 @@ contains
           call q65_dec0(iavg,iwave,ntrperiod,nint(f0),ntol,lclearave,  &
                emedelay,xdt,f0,snr1,width,dat4,snr2,idec,stageno)
           call timer('q65_dec0',1)
-          call q65_others(2)   ! CE3TSK 2026-12-03 (B): and put back - the loop walks the list it began with
+          call q65_others(2,iavg)   ! CE3TSK 2026-12-03 (B): and put back - the loop walks the list it began with, at the stage it was in
           if(idec.ge.0) then
              dtdec=xdt                    !We have a q3 or q0 decode at f0
              f0dec=f0

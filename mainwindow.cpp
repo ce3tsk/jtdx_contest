@@ -1742,6 +1742,7 @@ void MainWindow::writeSettings()
   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Decode > Q65 decoding
   m_settings->setValue("Q65TRperiod",m_q65TR);
   m_settings->setValue("Q65Submode",m_q65Submode);
+  m_settings->setValue("Q65BandModes",q65::band_memory_text (m_q65BandModes));   // (2026-12-04) the two by band, as last picked on each
   m_settings->setValue("Q65FTol",m_q65FTol);
   m_settings->setValue("Q65Depth",m_q65Depth);
   m_settings->setValue("Q65MaxDrift",m_q65MaxDrift);
@@ -2209,14 +2210,19 @@ void MainWindow::readSettings()
   // is the period's widest (q65mode.h).
   m_q65TR=m_settings->value("Q65TRperiod",q65::default_period ()).toInt(); if(!q65::valid_period (m_q65TR)) m_q65TR=q65::default_period ();
   m_q65Submode=q65::valid_submode (m_settings->value("Q65Submode",0).toInt(), m_q65TR);
+  /* (2026-12-04) the two by band: the pair last picked on each band; a band not in it has what it begins with - 30A
+     on 6 m, 60C from 2 m to 23 cm, 60D from 13 cm up (q65mode.h). The mode's entry and a band change take the
+     band's pair; the two keys above are what was in force at the last close, and decide nothing any more. */
+  m_q65BandModes=q65::band_memory (m_settings->value("Q65BandModes").toString());
   m_q65FTol=q65::valid_ftol (m_settings->value("Q65FTol",q65::default_ftol ()).toInt());
   m_q65Depth=q65::valid_depth (m_settings->value("Q65Depth",3).toInt());
   m_q65MaxDrift=q65::valid_max_drift (m_settings->value("Q65MaxDrift",0).toInt());
-  m_q65Averaging=m_settings->value("Q65Averaging",false).toBool();
-  m_q65AutoClear=m_settings->value("Q65AutoClearAvg",false).toBool();
+  m_q65Averaging=m_settings->value("Q65Averaging",true).toBool();      // (2026-12-04) on to begin with, and Auto Clear Avg with it:
+  m_q65AutoClear=m_settings->value("Q65AutoClearAvg",true).toBool();   //   the operator's settings on 6 m are the defaults
   m_q65Single=m_settings->value("Q65SingleDecode",false).toBool();
   m_q65Eme=m_settings->value("Q65EmeDelay",false).toBool();
   m_q65Threads=q65::threads_setting(m_settings->value("Q65threads",0).toInt());   // (2026-12-03) Auto; a number that is none is Auto
+  q65MenuMark ();   // (2026-12-04, the review of a3a1a69) the menu was marked before these were read: its marks are the settings' from here on
   /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
      takes an unquoted value with commas - MSK144Additions=F,A,C - for a list of strings, and a list's toString () is
      empty: the letters never arrived, nothing was switched on, and the key was taken out of the ini at the close. */
@@ -3736,6 +3742,7 @@ void MainWindow::displayDialFrequency ()
     /* CE3TSK 2026-11-18 (the review 3.-270 P4): MSK144's T/R period is the band's - of a band changed at the rig too,
        which does not come through band_changed (): the old band's period stayed */
     if (!band_name.isEmpty ()) mskBandPeriod (band_name);
+    q65BandMode (band_name);   // CE3TSK 2026-12-04: and Q65's period and sub-mode are the band's
   }
   if(report != rig_report::Action::Echo) m_lastBand = band_name;
   // search working frequencies for one we are within 10kHz of (1 Mhz of on VHF and up)
@@ -6887,6 +6894,7 @@ void MainWindow::q65MenuSetup ()
       if (a->data ().toInt () == m_q65TR) return;
       m_q65TR = a->data ().toInt ();
       q65Apply ();
+      q65BandRemember ();   // (2026-12-04) the pick is the band's from now on
     });
   m_q65SubmodeGroup = new QActionGroup {this};
   for (int submode = 0; submode <= 5; ++submode)
@@ -6898,6 +6906,7 @@ void MainWindow::q65MenuSetup ()
       if (a->data ().toInt () == m_q65Submode) return;
       m_q65Submode = a->data ().toInt ();
       q65Apply ();
+      q65BandRemember ();   // (2026-12-04)
     });
   m_q65FtolGroup = new QActionGroup {this};
   for (int tol : q65::ftols ())
@@ -6991,6 +7000,28 @@ void MainWindow::q65Apply ()
 /* the period's recording (Save): what the decoder was given - the samples received, and nothing behind them. The
    buffer behind them still holds an earlier period, and the audio thread goes on writing there; so the file is
    written from a copy, the period long (WSJT-X's own decoder ends its run at a file that is shorter). */
+/* CE3TSK 2026-12-04: the period and the sub-mode are the band's - what was last picked on it, else what it begins
+   with (q65mode.h: 30A on 6 m, 60C from 2 m to 23 cm, 60D from 13 cm up). Asked at a band change, in every mode -
+   the Decode menu's marks are the band's; in Q65 the new pair is in force at once, as a pick is (q65Apply ()). */
+void MainWindow::q65BandMode (QString const& band)
+{
+  if (band.isEmpty ()) return;
+  q65::BandMode const pair {q65::band_mode (m_q65BandModes, band)};
+  if (pair.period == m_q65TR && pair.submode == m_q65Submode) return;
+  m_q65TR = pair.period;
+  m_q65Submode = pair.submode;
+  q65Apply ();
+  if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"Q65 on %1: %2"}.arg (band, q65::label (m_q65TR, m_q65Submode)));
+}
+
+// a period or a sub-mode picked: remembered for the band the dial is on
+void MainWindow::q65BandRemember ()
+{
+  QString const band {m_config.bands ()->find (m_freqNominal)};
+  QString const word {q65::band_mode_word (m_q65TR, m_q65Submode)};
+  if (!band.isEmpty () && !word.isEmpty ()) m_q65BandModes.insert (band, word);
+}
+
 void MainWindow::q65SaveRecording (QDateTime const& now)
 {
   int const n {int (m_TRperiod) * RX_SAMPLE_RATE};
@@ -12623,6 +12654,10 @@ void MainWindow::on_actionQ65_triggered()
   if (m_mode!="Q65" && ui->enableTxButton->isChecked ()) ui->enableTxButton->click ();   // a transmission of the mode left ends here
   m_mode="Q65";
   WSPR_config(false);
+  {   // (2026-12-04) the band's period and sub-mode: what was last picked on it, else what it begins with
+    q65::BandMode const pair {q65::band_mode (m_q65BandModes, m_config.bands ()->find (m_freqNominal))};
+    m_q65TR=pair.period; m_q65Submode=pair.submode;
+  }
   m_q65Submode=q65::valid_submode (m_q65Submode, m_q65TR);
   m_TRperiod=m_q65TR;            // before switch_mode: a band change on the way reads the period
   switch_mode (Modes::Q65);
@@ -13257,6 +13292,7 @@ void MainWindow::band_changed (Frequency f)
   /* CE3TSK 2026-11-17 (MSK144_PLAN.md step 1b): the new band's T/R period. 2026-11-18 (the review 3.-270 P9): in every
      mode - the Decode menu's mark is the band's, and a pick there is stored for the band the dial is on. */
   mskBandPeriod (m_config.bands ()->find (m_freqNominal));
+  q65BandMode (m_config.bands ()->find (m_freqNominal));   // CE3TSK 2026-12-04: Q65's period and sub-mode by band, the same way
 }
 
 void MainWindow::enable_DXCC_entity ()

@@ -828,8 +828,8 @@ private:
   int m_q65FTol = 50;            // F Tol, Hz
   int m_q65Depth = 3;            // 1 Fast, 2 Normal, 3 Deep
   int m_q65MaxDrift = 0;         // Max Drift, 0 to 50
-  bool m_q65Averaging = false;   // the periods of a sequence averaged
-  bool m_q65AutoClear = false;   // the averages emptied after a decode
+  bool m_q65Averaging = true;    // the periods of a sequence averaged (2026-12-04: on to begin with, as the operator's station)
+  bool m_q65AutoClear = true;    // the averages emptied after a decode (2026-12-04: on to begin with)
   bool m_q65Single = false;      // one decode a period, at the receive frequency
   bool m_q65Eme = false;         // Decode after EME delay: a signal up to 2.5 s late more is looked for
   int m_q65Threads = 0;          // (2026-12-03) Threads: the decoder's fine search - 0 Auto, 1 to 8 (q65mode.h threads_setting ())
@@ -843,6 +843,11 @@ private:
   QActionGroup * m_q65ThreadsGroup = nullptr;
   QDateTime m_q65LastTx;         // when we last began to transmit (the program's start until then): "a priori CQ only"
   int m_q65SubmodeInUse = 0;    // (step 2) the sub-mode a transmission under way was started with (q65Apply ())
+  /* (2026-12-04) the T/R period and sub-mode by band: what was last picked on a band, as "60C" under the band's
+     name - [Common] Q65BandModes; a band that is not in it has what it begins with (q65mode.h band_default ()) */
+  QMap<QString, QString> m_q65BandModes;
+  void q65BandMode (QString const& band);
+  void q65BandRemember ();
   void q65MenuSetup ();
   void q65MenuMark ();
   void q65Apply ();
