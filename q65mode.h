@@ -244,6 +244,21 @@ namespace q65
     int const n {finishedLine.mid (i + 8, 5).trimmed ().toInt (&ok)};
     return ok && n >= 0 ? n : -1;
   }
+
+  /* CE3TSK 2026-12-04, the operator: "Let's add the Q65 mode button inbetween FT2 and JT65 buttons to 'Band and
+     mode buttons in a row'". The one row has the Mode menu's first four modes - FT8, FT4, FT2 and JT65, the
+     operator's choice of 2026-09-28 - and Q65, the ninth of the menu, before the last of them. Only where the mode
+     is offered ([Common] Q65Enabled): on a row of the few modes that matter a button that cannot be pressed has no
+     place - the Mode buttons row, which is the whole menu, has it greyed. menu: the menu's modes by their names, in
+     its order; the result: the row's modes, left to right. */
+  constexpr int one_row_menu_modes = 4;
+  inline QStringList one_row_modes (QStringList const& menu, bool offered)
+  {
+    QStringList row (menu.mid (0, one_row_menu_modes));
+    QString const name {QStringLiteral ("Q65")};
+    if (offered && menu.contains (name) && !row.contains (name)) row.insert (qMax (0, row.size () - 1), name);
+    return row;
+  }
 }
 
 #endif

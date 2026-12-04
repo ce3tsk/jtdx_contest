@@ -4342,8 +4342,25 @@ void MainWindow::on_actionMode_buttons_toggled (bool /* checked */)
    The two rows are one box (buttonRowsLayout) turned on its side: stacked, 3 px apart as the grid had them and
    the modes on top, or side by side - band buttons first, then the modes, the operator's order - with a wider gap
    between the groups. It is a layout, not a widget, so with both rows off it is empty and the grid leaves no
-   spacing for it - as it left none for two hidden rows. */
-static int const MODE_BUTTONS_ON_ONE_ROW {4};
+   spacing for it - as it left none for two hidden rows.
+
+   CE3TSK 2026-12-04, the operator: "Let's add the Q65 mode button inbetween FT2 and JT65 buttons to 'Band and mode
+   buttons in a row'": where Q65 is offered the row has five modes - FT8, FT4, FT2, Q65 and JT65. Which modes, and
+   in which order, is q65mode.h's one_row_modes (); the buttons are told by the mode table's names. Q65 stands ninth
+   in the menu, so on the one row its button is moved in front of JT65's - and back behind MSK144's when the rows
+   are the two of before, which stay in the menu's order. */
+QString MainWindow::modeName (QAction const * action) const
+{
+  for (auto const& m : modeTable ()) if (m.action == action) return QString::fromLatin1 (m.name);
+  return QString {};
+}
+
+QStringList MainWindow::oneRowModes () const
+{
+  QStringList menu;
+  for (auto const& b : m_modeButtons) menu << modeName (b.second);
+  return q65::one_row_modes (menu, modeOffered ("Q65"));
+}
 
 void MainWindow::on_actionBand_mode_buttons_toggled (bool /* checked */)
 {
@@ -4371,13 +4388,25 @@ void MainWindow::applyButtonRows ()
   ui->buttonRowsLayout->setSpacing (one_row ? 12 : 3);
   ui->modeButtonsWidget->setVisible (one_row || ui->actionMode_buttons->isChecked ());
   ui->bandButtonsWidget->setVisible (bandButtonsShown ());
+  QStringList const row = oneRowModes ();
+  QVector<QPushButton *> order;   // the buttons as they are to stand: the one row's first, in its order - else the menu's order
+  if (one_row)
+    for (auto const& name : row)
+      for (auto const& b : m_modeButtons) if (modeName (b.second) == name && !order.contains (b.first)) order << b.first;
   for (int i = 0; i < m_modeButtons.size (); ++i)
     {
       auto * const button = m_modeButtons[i].first;
-      bool const off_row {one_row && i >= MODE_BUTTONS_ON_ONE_ROW};
+      bool const off_row {one_row && !row.contains (modeName (m_modeButtons[i].second))};
       button->setProperty ("jtdxOffRow", off_row);   // read by the button's own follow () too
       button->setVisible (m_modeButtons[i].second->isVisible () && !off_row);
+      if (!order.contains (button)) order << button;
     }
+  for (int i = 0; i < order.size (); ++i)   // only a button out of its place is moved
+    if (ui->modeButtonsLayout->indexOf (order[i]) != i)
+      {
+        ui->modeButtonsLayout->removeWidget (order[i]);
+        ui->modeButtonsLayout->insertWidget (i, order[i]);
+      }
   shareButtonRow ();
 }
 
@@ -4387,7 +4416,7 @@ void MainWindow::applyButtonRows ()
 void MainWindow::shareButtonRow ()
 {
   bool const one_row {ui->actionBand_mode_buttons->isChecked ()};
-  ui->buttonRowsLayout->setStretch (0, one_row ? qMin (MODE_BUTTONS_ON_ONE_ROW, m_modeButtons.size ()) : 0);
+  ui->buttonRowsLayout->setStretch (0, one_row ? oneRowModes ().size () : 0);   // CE3TSK 2026-12-04: four, or five with Q65
   ui->buttonRowsLayout->setStretch (1, one_row ? m_bandButtons.size () : 0);
 }
 
@@ -4423,7 +4452,7 @@ QVector<MainWindow::ModeEntry> const& MainWindow::modeTable () const
           /* CE3TSK 2026-11-17 (MSK144_PLAN.md step 1a): the eighth, not the fourth - "Band and mode buttons in one
              row" shows the menu's first four, FT8, FT4, FT2 and JT65, and they stay those */
           {"MSK144", ui->actionMSK144, &MainWindow::on_actionMSK144_triggered},
-          // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): the ninth, behind MSK144 - the one row's four stay as they are
+          // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): the ninth, behind MSK144; on the one row it stands before JT65 (q65mode.h one_row_modes ())
           {"Q65", ui->actionQ65, &MainWindow::on_actionQ65_triggered},
           {"WSPR-2", ui->actionWSPR_2, &MainWindow::on_actionWSPR_2_triggered}};
   return m_modeTable;

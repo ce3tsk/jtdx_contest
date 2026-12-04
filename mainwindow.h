@@ -1487,6 +1487,8 @@ private:
   bool bandButtonsShown () const;   // on their own row or on the one row
   void applyButtonRows ();          // the rows and the View entries, from the three settings
   void shareButtonRow ();           // each group's share of the one row
+  QStringList oneRowModes () const; // CE3TSK 2026-12-04: the one row's modes, left to right (q65mode.h one_row_modes ())
+  QString modeName (QAction const * action) const;   // an entry of the Mode menu by the name m_mode carries
   // CE3TSK 2026-09-26: the Mode menu's eight modes by the name m_mode carries, in one table
   struct ModeEntry {char const * name; QAction * action; void (MainWindow::*slot) ();};
   QVector<ModeEntry> const& modeTable () const;
