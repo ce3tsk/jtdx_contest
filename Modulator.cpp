@@ -57,11 +57,14 @@ void Modulator::start (unsigned symbolsLength, double framesPerSymbol,
   fclose (pFile);
 #endif
 
+  /* CE3TSK 2026-12-05 (TODO.md 3.-363, the review of 3.-362): a modulator still going is stopped BEFORE the time is
+     taken - the stop can take as long as the output's buffer plays (soundout.cpp), and audio started behind it
+     would be that late against the place in the message the time gives */
+  if (m_state != Idle) stop ();
 // Time according to this computer which becomes our base time
   qint64 ms0 = m_jtdxtime->currentMSecsSinceEpoch2() % 86400000;
 //  qDebug() << "ModStart" << m_jtdxtime->currentDateTimeUtc().toString("hh:mm:ss.sss");
   unsigned mstr = ms0 % int(1000.0*m_period); // ms into the nominal Tx start time
-  if (m_state != Idle) stop ();
   m_quickClose = false;
   m_symbolsLength = symbolsLength;
   m_isym0 = std::numeric_limits<unsigned>::max (); // big number

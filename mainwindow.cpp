@@ -5805,6 +5805,7 @@ void MainWindow::closeEvent(QCloseEvent * e)
      before the rig, as a transmission's end does it (stopTx ()): the rig's stop brings a "Fake It" rig back to the
      receive dial (EmulateSplitTransceiver::stop ()), and a rig keyed by VOX - its PTT "None" to Hamlib - went on
      transmitting the audio still playing there, ~1 kHz off its frequency, until the audio ended with the program */
+  ptt1Timer.stop ();   // CE3TSK 2026-12-05 (TODO.md 3.-363): nor is an audio's start left waiting behind the program's close
   if (m_transmitting || m_tune || g_iptt == 1)
     {
       if (m_tci) Q_EMIT m_config.transceiver_modulator_stop (true);   // quick: the audio not played out
@@ -10820,16 +10821,19 @@ void MainWindow::startTx2()
     bool tci_active = m_tci;
     if (tci_active) modulator_active=m_tci_mod_active;
     else modulator_active=m_modulator->isActive ();
-    /* CE3TSK 2026-12-05 (TODO.md 3.-362; txstep.h, audio_start): no audio for a transmission halted or ended since
-       its PTT went up, and a modulator found active is started anew - a keyed rig is never left without its audio */
-    auto const audio = tx_step::audio_start (g_iptt, m_btxok, modulator_active);
+    /* CE3TSK 2026-12-05 (TODO.md 3.-362, 3.-363; txstep.h, audio_start): no audio for a transmission halted or ended
+       since its PTT went up, and a modulator found active does not end the start - it is started anew */
+    auto const audio = tx_step::audio_start (g_iptt, modulator_active);
     if (tx_step::AudioStart::None == audio) {
       if(m_config.write_decoded_debug()) writeToALLTXT("MainWindow::startTx2(): no audio started, the transmission was halted or has ended");
       return;
     }
-    if (tx_step::AudioStart::StartAnew == audio && m_config.write_decoded_debug())
-      writeToALLTXT("MainWindow::startTx2(): the modulator was still active, started anew");
-    { // TODO - not thread safe
+    if (tx_step::AudioStart::StartAnew == audio) {
+      if(m_config.write_decoded_debug()) writeToALLTXT("MainWindow::startTx2(): the modulator was still active, started anew");
+      // the sound card's modulator stops itself at a start (Modulator::start ()); TCI's does not: its stop goes first
+      if (tci_active) Q_EMIT m_config.transceiver_modulator_stop ();
+    }
+    { // TODO - not thread safe: setSpread () across threads - since 3.-362 with the modulator possibly active
       double fSpread=0.0;
       double snr=99.0;
       QString t=ui->tx5->currentText();

@@ -16,6 +16,8 @@
  * Nothing here changes what the program does - the conditions, their order and the reason texts are the old ones,
  * character for character, including terms that never decide (auto_at_tx_start's and assert_ptt's fTR < 99,
  * log_after_73's duplicate guard and its "not tuning"); they are named where they stand.
+ *
+ * One function here is not guiUpdate ()'s and IS new behaviour: audio_start (), 2026-12-05, asked by startTx2 ().
  */
 
 #include <QByteArray>
@@ -149,13 +151,18 @@ namespace tx_step
    * the rig reported the PTT (MainWindow::startTx2 (), the timer ptt1Timer). A transmission halted in that time was
    * ended, and its audio started all the same - with the rig unkeyed and nothing left to stop it: in FT8, FT4 and
    * FT2 the modulator does not end by itself. The NEXT transmission then found the modulator active and started
-   * nothing: the rig keyed and silent for its whole period. Now the audio starts only for a transmission that is
-   * still on - keyed, with Tx ok - and a modulator found active at that moment is started anew, never left as it
-   * is: a keyed rig is given its audio. (And a halt and a transmission's end stop the timer: MainWindow.) */
+   * nothing: the rig keyed and silent for its whole period. Now a halt and a transmission's end stop the timer
+   * (MainWindow), the audio starts only while the program holds the PTT up, and a modulator found active at that
+   * moment does not end the start: it is started anew (the sound card's modulator stops itself at a start; TCI's
+   * is sent its stop first, by MainWindow).
+   * (TODO.md 3.-363, the review) The PTT alone is asked - the program's own request, not the rig's report - and not
+   * Tx ok: Tx ok is set at the END of the pass that raises the PTT, and a box opened inside that pass (ALL.TXT
+   * cannot be opened) lets the delay run out before it; the transmission then went on keyed and silent. Tx ok
+   * guards nothing here that the timer's stops do not. */
   enum class AudioStart {None, Start, StartAnew};
-  inline AudioStart audio_start (int iptt, bool btxok, bool modulatorActive)
+  inline AudioStart audio_start (int iptt, bool modulatorActive)
   {
-    if (iptt != 1 || !btxok) return AudioStart::None;
+    if (iptt != 1) return AudioStart::None;
     return modulatorActive ? AudioStart::StartAnew : AudioStart::Start;
   }
 
