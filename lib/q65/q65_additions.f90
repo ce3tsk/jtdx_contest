@@ -21,7 +21,7 @@
 !          alone, the period's spectra kept, nothing counted into the averages a second time - and what the first
 !          look did not print is printed. A signal that drifts 20 Hz a minute is not read at all without the drift
 !          search, and the search costs a steady weak signal a little: neither setting is right for every signal
-!          (Q65_PLAN.md 8f). The host does it (decode_q65.f90); nothing of WSJT-X's is touched.
+!          (Q65_PLAN.md 8f). The host does it (decode_q65.f90); WSJT-X's files untouched. A phantom: file's end.
 !
 !   D (8)  the fine search side by side, in threads (lib/q65/q65_side.f90): the search WSJT-X's ladder makes for one
 !          signal after another, and one a priori pass after another, is made ahead for several at once; the ladder
@@ -239,3 +239,15 @@ contains
   end subroutine q65_scaled_counts
 
 end module q65_additions
+
+! WHAT C PRINTS WITH A QSO IN PROGRESS (found 2026-12-04; Q65_PLAN.md section 9, decision 24). On 600 periods of
+! noise, with my call known, no DX call given and the QSO progress 1, C printed one phantom decode:
+! "AA1AAA W2BAS R QE89" - WSJT-X's a priori pass with both calls, made in the drift search, the grid read from
+! noise. It is WSJT-X's own line: its decoder prints the same on that period with the DX call W2BAS entered, Max
+! Drift 50 and a QSO in progress, and nothing at Max Drift 0. C's part is that it takes the look with Max Drift
+! 50 at every period, unasked, and that a repeat with no DX call entered tries the station last heard at the Rx
+! frequency. The other three states of knowledge, and every state without a QSO in progress, printed nothing.
+! The operator's decision (2026-12-04): C stays as it is, off unless it is asked for, and is held to this - no
+! line that WSJT-X's decoder at Max Drift 50 would not print. Nothing in the decoder refuses a Q65 line; in the
+! running program the window marks one whose grid lies outside the sender's country (phantomdecodes.h), and
+! this line is such a one.
