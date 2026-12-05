@@ -10820,7 +10820,16 @@ void MainWindow::startTx2()
     bool tci_active = m_tci;
     if (tci_active) modulator_active=m_tci_mod_active;
     else modulator_active=m_modulator->isActive ();
-    if (!modulator_active) { // TODO - not thread safe
+    /* CE3TSK 2026-12-05 (TODO.md 3.-362; txstep.h, audio_start): no audio for a transmission halted or ended since
+       its PTT went up, and a modulator found active is started anew - a keyed rig is never left without its audio */
+    auto const audio = tx_step::audio_start (g_iptt, m_btxok, modulator_active);
+    if (tx_step::AudioStart::None == audio) {
+      if(m_config.write_decoded_debug()) writeToALLTXT("MainWindow::startTx2(): no audio started, the transmission was halted or has ended");
+      return;
+    }
+    if (tx_step::AudioStart::StartAnew == audio && m_config.write_decoded_debug())
+      writeToALLTXT("MainWindow::startTx2(): the modulator was still active, started anew");
+    { // TODO - not thread safe
       double fSpread=0.0;
       double snr=99.0;
       QString t=ui->tx5->currentText();
@@ -10866,11 +10875,11 @@ void MainWindow::startTx2()
       }
       return;
     }
-  if(m_config.write_decoded_debug()) writeToALLTXT("MainWindow::startTx2() failed to start modulator: m_modulator is active");
 }
 
 void MainWindow::stopTx()
 {
+  ptt1Timer.stop ();   // CE3TSK 2026-12-05 (TODO.md 3.-362): no audio starts behind a transmission's end (txstep.h, audio_start)
   if (m_tci) Q_EMIT m_config.transceiver_modulator_stop();
   else Q_EMIT endTransmitMessage ();
   m_btxok = false;
@@ -13723,6 +13732,7 @@ void MainWindow::on_stopTxButton_clicked()                    //Stop Tx
   if (m_tune) stop_tuning ();
   if (m_enableTx and !m_tuneup) enableTx_mode (false);
   m_btxok=false;
+  ptt1Timer.stop ();   // CE3TSK 2026-12-05 (TODO.md 3.-362): the audio's start that the PTT set going ends with the transmission
   m_nlasttx=0;
 //  if(m_autofilter && m_autoseq && m_filter) autoFilter (false);
   if(m_filter && (m_FilterState==1 || m_FilterState==2)) autoFilter (false);

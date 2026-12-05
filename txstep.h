@@ -144,6 +144,21 @@ namespace tx_step
     return (!btxok && btxok0 && iptt == 1) || haltTrans;
   }
 
+  /* ---- the audio of a transmission ----
+   * CE3TSK 2026-12-05 (TODO.md 3.-362, reported by Aki JA1NLX): the audio starts when the TX delay has run out after
+   * the rig reported the PTT (MainWindow::startTx2 (), the timer ptt1Timer). A transmission halted in that time was
+   * ended, and its audio started all the same - with the rig unkeyed and nothing left to stop it: in FT8, FT4 and
+   * FT2 the modulator does not end by itself. The NEXT transmission then found the modulator active and started
+   * nothing: the rig keyed and silent for its whole period. Now the audio starts only for a transmission that is
+   * still on - keyed, with Tx ok - and a modulator found active at that moment is started anew, never left as it
+   * is: a keyed rig is given its audio. (And a halt and a transmission's end stop the timer: MainWindow.) */
+  enum class AudioStart {None, Start, StartAnew};
+  inline AudioStart audio_start (int iptt, bool btxok, bool modulatorActive)
+  {
+    if (iptt != 1 || !btxok) return AudioStart::None;
+    return modulatorActive ? AudioStart::StartAnew : AudioStart::Start;
+  }
+
   /* ---- which text is sent ----
    * m_ntx: 1-6 the first tab's Tx1-Tx6, 7 the second tab's generated message, 8 its free text. Tx5's and the free
    * text's " ^" (the 73 marker of the field) is not sent. Any other number sends nothing. */
