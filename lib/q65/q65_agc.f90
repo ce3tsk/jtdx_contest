@@ -1,5 +1,5 @@
 ! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition M1), in its second form of 2026-12-04: a time step whose level
-! stands apart from the period's is brought to the period's level.
+! stands apart from the period's is brought to the period's level. (What it prints on noise: this file's end.)
 !
 ! WSJT-X's Q65 decoder takes a period's noise for even. Its sync searches add up the spectra of the symbols as
 ! they are, and the energies its decoder makes its symbol probabilities from are scaled once for the whole period
@@ -26,7 +26,7 @@
 ! M1, byte for byte. M1_APART is 2, 3 dB: on even noise no level stood that far from its period's median
 ! (measured on some 440 thousand; at 1.6 eighteen symbols did), and a disturbance smaller than that costs the
 ! decoder little and is left to it. What is gained against crashes and against gain steps of 6 dB and more is the
-! first form's, within two periods in thirty (measured, 8f).
+! first form's, within three periods in thirty (measured, 8f).
 !
 ! A SINGLE PERIOD'S SPECTRA ALONE: on the averaged spectra M1 does nothing (WSJT-X's first step asks it only
 ! for a single period). In the average a time step that a crash filled in one of the periods is one look among
@@ -125,3 +125,14 @@ subroutine q65_agc_symbols(s3,LL,NN)
   enddo
   call q65_scaled_count(2,nmoved)
 end subroutine q65_agc_symbols
+
+! WHAT M1 PRINTS ON NOISE (measured 2026-12-04; Q65_PLAN.md section 9, decision 19). A period that M1 makes
+! readable is read as the decoder reads any period: a station's message, and the decoder's own false alarms.
+! On 6000 periods of noise with thirty static crashes each - my call and the DX call known, a QSO in progress -
+! M1 printed two phantom decodes, both from WSJT-X's a priori pass with both calls: a grid read from noise. The
+! decoder without M1, and WSJT-X's, read nothing at all from such a period. On the same 6000 periods without the
+! crashes WSJT-X's decoder prints three of that kind itself, and M1 does not touch those periods. So M1 does not
+! raise the decoder's rate of phantom decodes; it brings that rate to periods that were lost. What M1 is held
+! to: on undisturbed audio, as every addition, no line that WSJT-X's decoder does not print (600 periods of
+! noise, alone and beside H, without and with a QSO in progress); on disturbed audio, WSJT-X's rate on the same
+! noise without the disturbance. The operator's decision: M1 stays, off unless it is asked for.

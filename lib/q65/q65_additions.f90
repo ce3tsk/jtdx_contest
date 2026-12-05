@@ -54,10 +54,10 @@
 !          against the median of the period's, and each symbol's spectrum of the fine search the same way;
 !          apart is more than twice the median or less than half of it. WSJT-X scales a period once: a
 !          static crash, a pulse, a receiver whose gain steps then weigh more than the quiet moments
-!          together, and the sync search follows them. A period without a disturbance is not touched. (The
-!          first form divided every step by its own level, and printed a phantom decode with a QSO in
-!          progress.) MSHV's "AGC" divides every time step and caps its strongest bin; the cap is not taken -
-!          beside a steady strong signal it loses the weak one altogether (Q65_PLAN.md 6c, M1; measured: 8f).
+!          together, and the sync search follows them. A period without a disturbance is not touched; one
+!          made readable has the decoder's own rate of phantom decodes (q65_agc.f90, its end). (The first
+!          form divided every step, and printed one on even noise with a QSO in progress.) MSHV's "AGC" caps
+!          a step's strongest bin too: not taken - it loses a weak signal beside a strong one (Q65_PLAN.md 6c; 8f).
 !
 !   M5 (128) on the averaged spectra, the a priori passes of the QSO's progress as well (lib/q65/q65_avgap.f90):
 !          WSJT-X decodes the averages with "CQ ? ?" and "MyCall ? ?" whatever the QSO's state; from Tx1 on
