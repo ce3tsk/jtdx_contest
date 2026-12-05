@@ -48,13 +48,16 @@
 !          and half a bin either side), takes the five too - three quarter steps would leave the half bin out
 !          and lose the signals that lie there; Fast tries the one frequency, with M2 as without.
 !
-!   M1 (64) each time step of the spectra divided by its own level (lib/q65/q65_agc.f90): the first step's spectra
-!          - what the sync searches, the list decode and the first step's own decode read - time step by time
-!          step by their 45th percentile at the Rx frequency, and each symbol's spectrum of the fine search by its
-!          own. WSJT-X scales a period once: a static crash, a pulse, a receiver whose gain steps then weigh more
-!          than the quiet moments together, and the sync search follows them. MSHV's "AGC" is the first half of
-!          this with a cap on each time step's strongest bin; the cap is not taken - beside a steady strong
-!          signal it loses the weak one altogether (Q65_PLAN.md 6c, M1; measured: 8f).
+!   M1 (64) a time step whose level stands apart from the period's is brought to the period's level
+!          (lib/q65/q65_agc.f90): the first step's spectra - what the sync searches, the list decode and the
+!          first step's own decode read - time step by time step, by their 45th percentile at the Rx frequency
+!          against the median of the period's, and each symbol's spectrum of the fine search the same way;
+!          apart is more than twice the median or less than half of it. WSJT-X scales a period once: a
+!          static crash, a pulse, a receiver whose gain steps then weigh more than the quiet moments
+!          together, and the sync search follows them. A period without a disturbance is not touched. (The
+!          first form divided every step by its own level, and printed a phantom decode with a QSO in
+!          progress.) MSHV's "AGC" divides every time step and caps its strongest bin; the cap is not taken -
+!          beside a steady strong signal it loses the weak one altogether (Q65_PLAN.md 6c, M1; measured: 8f).
 !
 !   M5 (128) on the averaged spectra, the a priori passes of the QSO's progress as well (lib/q65/q65_avgap.f90):
 !          WSJT-X decodes the averages with "CQ ? ?" and "MyCall ? ?" whatever the QSO's state; from Tx1 on
@@ -82,6 +85,7 @@ module q65_additions
   public :: q65_progress_set,q65_progress
   public :: q65_ap_flags_set,q65_ap_cq_only,q65_ap_pileup
   public :: q65_tally,q65_tally_get
+  public :: q65_scaled_count,q65_scaled_counts
   public :: q65_mark_bits,q65_mark_words
   public :: Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
   public :: Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
@@ -93,7 +97,7 @@ module q65_additions
   integer, parameter :: Q65_ADD_D=8            !the fine search side by side, in threads
   integer, parameter :: Q65_ADD_E=16           !what was read is taken out of the audio, and a look under it
   integer, parameter :: Q65_ADD_M2=32          !the fine search steps a quarter of a tone bin in frequency
-  integer, parameter :: Q65_ADD_M1=64          !each time step of the spectra divided by its own level
+  integer, parameter :: Q65_ADD_M1=64          !a time step whose level stands apart is brought to the period's
   integer, parameter :: Q65_ADD_M5=128         !on the averages, the a priori passes of the QSO's progress as well
   integer, parameter :: Q65_ADD_H=256          !the first step again with the period's beginning taken for not received
   integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E+Q65_ADD_M2+Q65_ADD_M1+Q65_ADD_M5+Q65_ADD_H  !every addition there is
@@ -112,6 +116,7 @@ module q65_additions
   integer, parameter :: Q65_T_AVG_AGAIN=6      !   of them, the same average once more - left out
   integer, parameter :: Q65_T_AVG_PASS=7       !   the passes made
   integer, parameter :: Q65_T_AVG_READ=8       !   the passes that read a message
+  integer, save :: scaled_by_level(2)=0              !M1: the time steps and the fine search's symbols brought to their period's level
   integer, save :: tally(8)=0
 
 contains
@@ -217,5 +222,20 @@ contains
     integer, intent(out) :: counts(8)
     counts=tally
   end subroutine q65_tally_get
+
+! CE3TSK 2026-12-04 (M1's second form): so many more time steps of the first step's spectra (which = 1) or symbols
+! of the fine search (2) brought to their period's level - the fine search's from D's threads too - and the counts
+! so far. A period without a disturbance adds nothing to either: that is what the tests ask of it.
+  subroutine q65_scaled_count(which,n)
+    integer, intent(in) :: which,n
+    if(which.lt.1 .or. which.gt.2 .or. n.le.0) return
+    !$omp atomic
+    scaled_by_level(which)=scaled_by_level(which)+n
+  end subroutine q65_scaled_count
+
+  subroutine q65_scaled_counts(counts)
+    integer, intent(out) :: counts(2)
+    counts=scaled_by_level
+  end subroutine q65_scaled_counts
 
 end module q65_additions

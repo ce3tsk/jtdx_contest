@@ -39,8 +39,10 @@
 !                         decoded once more (E: with it the run ends with a line on the error output - the looks,
 !                         the signals taken out and left in, the least their tones fell by, the lines found under
 !                         them); 32 the fine search steps a quarter of a tone bin in frequency, not a half (M2:
-!                         Deep, and Normal with Deep's five steps); 64 each time step of the spectra is divided by
-!                         its own level - against static crashes, pulses and a receiver's gain steps (M1); 128 on
+!                         Deep, and Normal with Deep's five steps); 64 a time step whose level stands apart from
+!                         the period's is brought to it - against static crashes, pulses and a receiver's
+!                         gain steps; a period without a disturbance is not touched (M1: with it the run ends
+!                         with a line on the error output - the time steps and the symbols it scaled); 128 on
 !                         the averaged spectra the a priori passes of the QSO's progress (qso=N) are tried as well
 !                         (M5); 256 where a single period's first step read nothing it is made again with the
 !                         period's beginning taken for not received - a station that began late (H). Not given,
@@ -90,6 +92,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_host, only: q65_host_taken   ! CE3TSK 2026-12-02 (Q65_PLAN.md step 3, addition E)
   use q65_additions, only: Q65_ADD_E
   use q65_additions, only: Q65_ADD_H,Q65_ADD_M5,q65_tally_get   ! CE3TSK 2026-12-03 (the review of 818104d): what H and M5 did, said at the end
+  use q65_additions, only: Q65_ADD_M1,q65_scaled_counts   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, said at the end
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -105,6 +108,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   integer :: ioswav,nbatch,nmade,nused,nrefused,ncompared,ndiffer
   integer :: nlooks,ntaken,nleft,nfound,nstopped
   integer :: ntally(8)
+  integer :: nagc(2)
   real :: least
   intrinsic :: time
   logical :: lagain,lseconds,lok
@@ -228,6 +232,10 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   if(q65_addition(Q65_ADD_M5)) write(0,'(4(a,i0),a)')                                                          &
        'q65_files: on the averages - ',ntally(5),' averages came to it, ',ntally(6),' of them once more and left out, ', &
        ntally(7),' passes made, ',ntally(8),' read'
+  ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, for the tests - said with M1 on
+  call q65_scaled_counts(nagc)
+  if(q65_addition(Q65_ADD_M1)) write(0,'(2(a,i0),a)')                                                          &
+       'q65_files: by its level - ',nagc(1),' time steps and ',nagc(2),' symbols brought to their period''s level'
 
   deallocate(id2)
   return

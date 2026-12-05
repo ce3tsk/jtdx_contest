@@ -451,7 +451,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   endif
 
   i0=nint(nfqso/df)                             !Target QSO frequency
-  call q65_agc_spectra(s1,iz,jz,i0,LL)   ! CE3TSK 2026-12-02 (step 3, addition M1): each time step by its own level - nothing until asked for
+  if(iavg.eq.0) call q65_agc_spectra(s1,iz,jz,i0,LL)   ! CE3TSK 2026-12-02 (step 3, addition M1; 2026-12-04: a single period's spectra, never the average's) - nothing until asked for
   dat4=0
   if(ncw.gt.0 .and. iavg.le.1) then
 ! Try list decoding via "Deep Likelihood".
