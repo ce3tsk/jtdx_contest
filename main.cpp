@@ -47,6 +47,7 @@
 #include "TraceFile.hpp"
 #include "mainwindow.h"
 #include "thread_shutdown.hpp"   /* CE3TSK */
+#include "instance_wait.hpp"     /* CE3TSK: a start waits for an instance that is still closing */
 #include "contestprofile.h"      /* CE3TSK: the copy of the ini on the first start */
 #include "commons.h"
 #include "lib/init_random_seed.h"
@@ -338,7 +339,12 @@ int main(int argc, char *argv[])
       // disallow multiple instances with same instance key
       QLockFile instance_lock {QDir {QStandardPaths::writableLocation (QStandardPaths::TempLocation)}.absoluteFilePath (a.applicationName () + ".lock")};
       instance_lock.setStaleLockTime (0);
-      while (!instance_lock.tryLock ())
+      /* CE3TSK 2026-12-06 (TODO.md 3.-368): the lock is waited for (instance_wait.hpp). An instance that is
+         still closing holds it until its rig is shut down, which may take seconds after its window is gone,
+         and the question below - asked at once until now - was then of a lock that is not stale. It is asked
+         when the lock is still held at the end of the wait, or when the operator does not want to wait; its
+         Retry waits again. */
+      while (instance_wait::Outcome::locked != instance_wait::wait_for (instance_lock, a.applicationName ()))
         {
           if (QLockFile::LockFailedError == instance_lock.error ())
             {
