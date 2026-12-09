@@ -29,6 +29,7 @@ public:
   int    nStartFreq();
   int    Fmin();
   int    Fmax();
+  int    FmaxNow();   // CE3TSK 2026-12-07 (JTTY step 1): as Fmax (), by the plot's geometry as it stands
   int    fSpan();
   void   saveSettings();
   void   setRxRange(int fMin);

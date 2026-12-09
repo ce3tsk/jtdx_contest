@@ -44,6 +44,8 @@
 #include "soundin.h"
 #include "Modulator.hpp"
 #include "Detector.hpp"
+#include "jttytxstream.h"   // CE3TSK 2026-12-07 (JTTY step 2a): JTTY's transmit audio device
+#include "jttylog.h"        // CE3TSK 2026-12-08 (JTTY step 2c): the exchange on its way into the log
 #include "plotter.h"
 #include "about.h"
 #include "widegraph.h"
@@ -115,6 +117,8 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QHBoxLayout>
+#include <QCheckBox>
+#include <QGridLayout>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPlainTextEdit>
@@ -623,6 +627,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   // hook up sound output stream slots & signals and disposal
   connect (this, &MainWindow::initializeAudioOutputStream, m_soundOutput, &SoundOutput::setFormat);
   connect (m_soundOutput, &SoundOutput::error, this, &MainWindow::showSoundOutError);
+  connect (m_soundOutput, &SoundOutput::started, this, &MainWindow::audioOutputStarted);   // CE3TSK 2026-12-08: its start's time, for ALL.TXT
   // connect (m_soundOutput, &SoundOutput::status, this, &MainWindow::showStatusMessage);
   connect (this, &MainWindow::outAttenuationChanged, m_soundOutput, &SoundOutput::setAttenuation);
   connect (m_audioThread.get (), &QThread::finished, m_soundOutput, &QObject::deleteLater);
@@ -672,6 +677,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   connect (m_mskDecoder, &Msk144Decoder::periodEnd, this, &MainWindow::mskPeriodEnd);
   connect (m_mskDecoder, &Msk144Decoder::secondLookDone, this, &MainWindow::mskSecondLookDone);   // (2026-11-30, finding 9)
   m_mskThread->start ();
+  jttySetup ();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): JTTY's receiver in its thread, its lines, the Detector's feed
 
   // setup the log QSO dialog
   connect (m_logDlg.data (), &LogQSO::acceptQSO, this, &MainWindow::acceptQSO2);
@@ -1610,6 +1616,9 @@ MainWindow::~MainWindow()
   // queued behind them, and a recording just opened kept it past the five seconds it is given
   mskNewRun ();
   m_mskThread.reset ();
+  // CE3TSK 2026-12-07 (JTTY step 1a): and JTTY's receiver, for the same reason - a recording being walked stops at its next block
+  if (m_jttyReceiver) { m_jttyReceiver->setFileRun (++m_jttyFileRun); m_jttyReceiver->stop (); }   // and what waits is not worked through
+  m_jttyThread.reset ();
   QString fname {QDir::toNativeSeparators(m_dataDir.absoluteFilePath ("wsjtx_wisdom.dat"))};
   QByteArray cfname=fname.toLocal8Bit();
   fftwf_export_wisdom_to_filename(cfname);
@@ -1701,6 +1710,16 @@ void MainWindow::writeSettings()
   iniOnly ("ShowOTP", m_showOTP, false);
   iniOnly ("MSK144Enabled", m_mskEnabled, false);   // CE3TSK 2026-11-19 (TODO.md 3.-277): kept where it is on, never written off
   iniOnly ("Q65Enabled", m_q65Enabled, false);      // CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): the same
+  iniOnly ("JTTYEnabled", m_jttyEnabled, false);    // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): the same
+  m_settings->setValue("JTTYFTol",m_jttyFTol);      // Decode > JTTY decoding
+  m_settings->setValue("JTTYLowerCase",m_jttyLowerCase);
+  if (m_jttyMacros)   // (step 2b) the macros' two options, kept where they are not as they begin; the sets where the mode is offered - nobody else's file gets either
+    {
+      iniOnly ("JTTYEnterSends", m_jttyMacros->enterSends (), true);
+      iniOnly ("JTTYMyCallPrefix", m_jttyMacros->myCallPrefix (), true);
+      if (m_jttySerial) iniOnly ("JTTYSerialNumber", m_jttySerial->value (), 1);   // (step 2c) WSJT-X's SerialNumberJTTY
+      if (m_jttyEnabled) m_jttyMacros->save (*m_settings);
+    }
   iniOnly ("MSK144Additions", msk144::additions_key (m_mskAdd, m_mskAddText), QString {});   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where one is on - and as it was written where it could not be read
   iniOnly ("UpdateCheck", m_updateCheckAuto, true);   // CE3TSK 2026-09-22: false = no background update check
   // a list, best server first (FoxVerifier.hpp); QSettings writes it "a, b" and one server as plain text
@@ -2033,6 +2052,7 @@ void MainWindow::readSettings()
      applyContestLock () in the constructor, before the key was known - set again now. */
   m_mskEnabled=m_settings->value("MSK144Enabled",false).toBool();
   m_q65Enabled=m_settings->value("Q65Enabled",false).toBool();   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's key, the same way
+  m_jttyEnabled=m_settings->value("JTTYEnabled",false).toBool();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): JTTY's key, the same way
   modeEntriesEnable (m_contest.running);
   m_mode=m_settings->value("Mode","FT8").toString();
   m_modeTx=m_settings->value("ModeTx","FT8").toString();
@@ -2221,6 +2241,17 @@ void MainWindow::readSettings()
   m_q65AutoClear=m_settings->value("Q65AutoClearAvg",true).toBool();   //   the operator's settings on 6 m are the defaults
   m_q65Single=m_settings->value("Q65SingleDecode",false).toBool();
   m_q65Eme=m_settings->value("Q65EmeDelay",false).toBool();
+  // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): Decode > JTTY decoding - WSJT-X's values of F Tol and its default, 20 Hz (jttymode.h)
+  m_jttyFTol=jtty::valid_ftol (m_settings->value("JTTYFTol",jtty::default_ftol).toInt());
+  m_jttyLowerCase=m_settings->value("JTTYLowerCase",false).toBool();
+  if (m_jttyMacros)   // (step 2b) the macros: WSJT-X's two options, on to begin with as there, and the sets
+    {
+      m_jttyMacros->setEnterSends (m_settings->value("JTTYEnterSends",true).toBool());
+      m_jttyMacros->setMyCallPrefix (m_settings->value("JTTYMyCallPrefix",true).toBool());
+      if (m_jttySerial) m_jttySerial->setValue (m_settings->value("JTTYSerialNumber",1).toInt());   // (step 2c)
+      m_jttyMacros->load (*m_settings);
+    }
+  jttyMenuMark ();
   m_q65Threads=q65::threads_setting(m_settings->value("Q65threads",0).toInt());   // (2026-12-03) Auto; a number that is none is Auto
   q65MenuMark ();   // (2026-12-04, the review of a3a1a69) the menu was marked before these were read: its marks are the settings' from here on
   /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
@@ -2593,6 +2624,7 @@ void MainWindow::setStopHSym()
   else if(m_mode=="FT4") m_hsymStop=21;
   else if(m_mode=="FT2") m_hsymStop=22;   // CE3TSK: 22*1728 = 38016 samples of a 45000-sample period
   else if(m_mode=="Q65") m_hsymStop=q65::hsym_stop (m_q65TR, m_q65Eme);   // CE3TSK 2026-12-01: by the period (q65mode.h, WSJT-X's fixStop ())
+  else if(m_mode=="JTTY") m_hsymStop=jtty::hsym_stop;   // CE3TSK 2026-12-07: WSJT-X's - and before the line below, which asks by "JT"
   else if(m_mode.startsWith("JT") or m_mode=="T10") { m_hsymStop=173; if(m_config.decode_at_52s()) m_hsymStop=179; }
   else if(m_mode.startsWith ("WSPR")) m_hsymStop=396;
 }
@@ -2800,6 +2832,7 @@ void MainWindow::dataSink(qint64 frames)
   // CE3TSK 2026-11-17 (MSK144_PLAN.md step 1a): MSK144 is decoded window by window as the audio arrives - no symbol
   // spectra, no decode at the period's end, no jtdxjt9
   if(m_mode=="MSK144") { m_delay=0; mskSink (frames); return; }   // (step 1b) and no start delay of another mode's is kept
+  if(m_mode=="JTTY") jttyTick ();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): the dial, and where the receiver looks
 
 // Get power, spectrum, and ihsym
   trmin=m_TRperiod/60.0;
@@ -2854,6 +2887,11 @@ void MainWindow::dataSink(qint64 frames)
     }
   }
 //#endif
+
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): JTTY has no period to decode at its end - its receiver reads the audio
+     as it arrives, in a thread of its own (jttyreceiver.h). The waterfall above is all this function does in the
+     mode. It ends here because the mode's name begins with the "JT" the 60 s modes are asked by below. */
+  if(m_mode=="JTTY") { m_delay=0; return; }
 
   int ihsymdelay=0;
   if(m_delay > 0) ihsymdelay=delay_blocks(m_delay,m_nsps)+ihsym;   // CE3TSK: modetiming.h
@@ -3024,6 +3062,17 @@ QString MainWindow::save_wave_file (QString const& name, short const * data, int
 
 void MainWindow::showSoundInError(const QString& errorMsg) { JTDXMessageBox::critical_message(this, "", tr("Error in SoundInput"), errorMsg); }
 void MainWindow::showSoundOutError(const QString& errorMsg) { JTDXMessageBox::critical_message(this, "", tr("Error in SoundOutput"), errorMsg); }
+
+/* CE3TSK 2026-12-08 (the operator: "do 1 and 2 as recommended"; JTTY_PLAN.md 8h): how long the sound output's own
+   start took - for every transmission of every mode, and for Tune - as a debug line in ALL.TXT. In the test
+   sandbox a start sometimes takes one to two seconds: the PTT is up, the sequencer on time, and nothing is on the
+   output yet. Whether the station's own audio does the same nobody knows - no test may use its codec. This line
+   tells, in ordinary operation, with "Write debug to ALL.TXT" on. (The line is filed when the start has ended:
+   its own time of day is the start's end.) */
+void MainWindow::audioOutputStarted (qint64 ms)
+{
+  if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"Audio output started in %1 ms"}.arg (ms));
+}
 void MainWindow::showStatusMessage(const QString& statusMsg) { statusBar()->showMessage(statusMsg); }
 
 
@@ -3258,6 +3307,11 @@ void MainWindow::monitorForTx (bool state)
 void MainWindow::monitor (bool state)
 {
   ui->monitorButton->setChecked (state);
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): Monitor off - the operator's, a recording's, or our own transmission's
+     (monitorForTx ()): JTTY's reception ends here, and the messages still growing are closed as "reception ended".
+     The next audio after Monitor is on again begins another (Detector.hpp). */
+  if (!state && m_jttyOn) Q_EMIT jttyEnd (m_mskOwnTx ? jtty::reason_transmission : jtty::reason_monitor_stopped);
+  if (m_jttyTx) m_jttyTx->setMonitoring (state);   // (step 2a) for the lamp
   /* CE3TSK 2026-11-17: MSK144's windows still waiting are of what was received before - a new run.
      2026-11-18 (the review 3.-270 P1): not for our own transmission (monitorForTx ()). The period that was being
      received ends where the transmission begins, and what the decoder has not yet returned of it - its last lines,
@@ -3306,6 +3360,7 @@ void MainWindow::monitor (bool state)
          tools/ui-check/msk144rx.sh types the band at second 16-28 of the minute) */
       else if(m_mode == "MSK144") m_delay = 0;
       else if(m_mode == "Q65") m_delay = 0;   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): no decode moved by a late start (dataSink)
+      else if(m_mode == "JTTY") m_delay = 0;  // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): nor in JTTY, which has no decode at a period's end
 	  else if(!m_mode.startsWith("WSPR")) {
          if(curdsec > 0 && curdsec < 350) m_delay=curdsec+m_addtx; else m_delay = 0; // 2 second processing delay
       }
@@ -3338,6 +3393,15 @@ void MainWindow::on_enableTxButton_clicked (bool checked)
     }
   // CE3TSK 2026-10-20: every way to Enable Tx comes here - hopping stops (bandhopping.h)
   if (checked && hopping ()) stopHopping (hopRefusalText (band_hopping::Refusal::EnableTx));
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md steps 1 and 2a): Enable Tx is the period modes' switch - it lets the sequencer
+     transmit in its periods. JTTY has none: its transmitter is turned on and off by hand, with F9. Every way to
+     Enable Tx comes here; the operator's hand on it has stopped the hopping, as in every mode. */
+  if (checked && m_mode == "JTTY")
+    {
+      ui->enableTxButton->setChecked (false);
+      statusBar ()->showMessage (tr ("In JTTY the transmitter is turned on and off with F9"), 10000);
+      return;
+    }
   // CE3TSK 2026-10-21: and Wait and Reply's eight periods end (WSJT-X: stopWRTimer), and Enable Tx on ends a hold
   m_waitReplyTimer.stop ();
   if (checked) m_waitReplyHeld.clear ();
@@ -3457,6 +3521,9 @@ void MainWindow::enableTxButton_off () { enableTx_mode (false); }
 
 void MainWindow::keyPressEvent( QKeyEvent *e )                //keyPressEvent
 {
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): Esc in JTTY cancels what is being sent and clears the Tx box - and
+     then is the operator's Halt Tx as in every mode, below */
+  if (Qt::Key_Escape == e->key () && m_mode == "JTTY" && m_jttyTx) m_jttyTx->escape ();
   int n;
   switch(e->key())
     {
@@ -3586,6 +3653,11 @@ void MainWindow::keyPressEvent( QKeyEvent *e )                //keyPressEvent
         ui->filterButton->click();
         return;
       }
+      break;
+    /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): F9 is JTTY's PTT, on and off */
+    case Qt::Key_F9:
+      // (the review) once for a key held down: the keyboard's repeat would turn it off and on thirty times a second
+      if (m_mode == "JTTY" && m_jttyTx) { if (!e->isAutoRepeat ()) jttyKey (!m_jttyTx->armed ()); return; }
       break;
     case Qt::Key_Escape:
       haltTx("TX halted via Escape button ");
@@ -3814,6 +3886,7 @@ void MainWindow::setModeLabelStyle (QString const& mode)
   else if (mode == "FT2") colour = "#ffacda";   // CE3TSK
   else if (mode == "MSK144") colour = "#ff6666";   // CE3TSK 2026-11-17: WSJT-X's
   else if (mode == "Q65") colour = "#99ff33";      // CE3TSK 2026-12-01: WSJT-X's
+  else if (mode == "JTTY") colour = "#ffcc99";     // CE3TSK 2026-12-07: this program's - WSJT-X gives the mode's label none
   else if (mode == "JT65") colour = "#66ff66";
   else if (mode == "JT9+JT65") colour = "#ffff66";
   else if (mode == "WSPR-2") colour = "#ff66ff";
@@ -4454,6 +4527,8 @@ QVector<MainWindow::ModeEntry> const& MainWindow::modeTable () const
           {"MSK144", ui->actionMSK144, &MainWindow::on_actionMSK144_triggered},
           // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): the ninth, behind MSK144; on the one row it stands before JT65 (q65mode.h one_row_modes ())
           {"Q65", ui->actionQ65, &MainWindow::on_actionQ65_triggered},
+          // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): the tenth, behind Q65
+          {"JTTY", ui->actionJTTY, &MainWindow::on_actionJTTY_triggered},
           {"WSPR-2", ui->actionWSPR_2, &MainWindow::on_actionWSPR_2_triggered}};
   return m_modeTable;
 }
@@ -4479,7 +4554,7 @@ bool MainWindow::runModeSlot (QString const& mode)
 // CE3TSK 2026-11-19 (TODO.md 3.-277): can this mode be entered at all - modetiming.h mode_offered (), MSK144's switch
 bool MainWindow::modeOffered (QString const& mode) const
 {
-  return mode_offered (mode, m_mskEnabled, m_q65Enabled);
+  return mode_offered (mode, m_mskEnabled, m_q65Enabled, m_jttyEnabled);
 }
 
 /* which entries of the Mode menu can be picked (contestmode.h mode_entry_enabled ()): a mode that is offered and,
@@ -5461,6 +5536,18 @@ void MainWindow::statusChanged()
 
 bool MainWindow::eventFilter(QObject *object, QEvent *event)  //eventFilter()
 {
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): the keys JTTY's Tx box may not take for text. (Step 2b: Enter and
+     Ctrl+Up / Ctrl+Down, which stood here, are taken before the box sees them, with the mode's other keys -
+     jttymacros.h; with "Enter sends message" off Enter comes through, and is the box's own: a line's end. F9 and
+     Esc the box does not take: they reach keyPressEvent ().) */
+  if (object == m_jttyBox && m_jttyTx && QEvent::KeyPress == event->type ())
+    {
+      auto const * const key = static_cast<QKeyEvent const *> (event);
+      /* (the review of step 2a; WSJT-X keeps them out the same way) no Undo or Redo while a part of the box is
+         locked: the lock's own guard takes a wrong edit back with undo (), and the operator's undo goes the other
+         way - through the sent text's colours and, the stack quiet, into the sent text itself */
+      if (m_jttyTx->committedLength () > 0 && (key->matches (QKeySequence::Undo) || key->matches (QKeySequence::Redo))) return true;
+    }
   switch (event->type())
     {
     case QEvent::WindowActivate:
@@ -5794,6 +5881,7 @@ void MainWindow::subProcessError (QProcess * process, QProcess::ProcessError)
 void MainWindow::closeEvent(QCloseEvent * e)
 {
   m_valid = false;              // suppresses subprocess errors
+  if (m_jttyTx) m_jttyTx->closing ();   // CE3TSK 2026-12-07 (JTTY step 2a): nothing more is taken for transmission
   /* CE3TSK 2026-10-16 (TODO 3.-113, the review 3.-111 G9): a QSY held back for the PTT (rigreport.h (c)) is not sent after
      the rig is closed below - setRig () opens a closed rig again (Configuration::transceiver_online ()) */
   m_pendingQsy.drop ();
@@ -5811,6 +5899,10 @@ void MainWindow::closeEvent(QCloseEvent * e)
       if (m_tci) Q_EMIT m_config.transceiver_modulator_stop (true);   // quick: the audio not played out
       else Q_EMIT endTransmitMessage (true);
     }
+  /* CE3TSK 2026-12-07 (JTTY step 2a, its review): and JTTY's own audio device, which the Modulator's stop does
+     not reach - before the rig goes, for the same two rigs (a "Fake It" rig back on its receive dial, a rig keyed
+     by VOX) */
+  if (jttyTransmitting ()) Q_EMIT jttyEndStream ();
   m_config.transceiver_offline ();
   writeSettings ();
   m_guiTimer.stop ();
@@ -7079,12 +7171,24 @@ void MainWindow::diskDat()                                   //diskDat()
     m_wideGraph->setCqOrigin (static_cast<qint64> (m_freqNominal), m_mode, true);   // (3.-250's review) the live CQ calls hidden
     // (2026-11-15) its rows one period of their own: its decoded lines go to it (tracespots.h)
     m_wideGraph->beginReplay ();
+    /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): a recording opened in JTTY goes to the receiver's thread, and the
+       waterfall is drawn here as ever - as far as the recording goes: the mode's period is 180 s, and a recording
+       of ten seconds has nothing behind it to draw. The next recording of "Decode remaining files in directory" is
+       opened when the walk AND these rows are done (the review of step 1: the walk of a short recording ended
+       first, and the next one's diskDat () ran inside this loop). */
+    bool const jtty {m_mode=="JTTY"};
+    if(jtty) { m_jttyDrawing=true; m_jttyFileEnded=false; jttyPlayRecording (); }
     for(int n=1; n<=m_hsymStop; n++) {                      // Do the waterfall spectra
       k=(n+1)*kstep;
+      if(jtty && k > dec_data.params.kin + kstep) break;
 //      if(k > dec_data.params.kin) break;
       dec_data.params.npts8=k/8;
       dataSink(k);
       qApp->processEvents();                                //Update the waterfall
+    }
+    if(jtty) {
+      m_jttyDrawing=false;
+      if(m_jttyFileEnded) { m_jttyFileEnded=false; if(m_diskData) m_startAnother=m_loopall; }
     }
   } else {
     JTDXMessageBox::information_message(this, "", tr("No data read from disk. Wrong file format?"));
@@ -8917,6 +9021,8 @@ void MainWindow::on_DecodeButton_clicked (bool /* checked */)	//Decode request
     if(m_diskData && dec_data.params.kin>0) mskPlayRecording ();
     return;
   }
+  // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, its review): JTTY's receiver reads the audio as it arrives - nothing to ask for
+  if(m_mode=="JTTY") { ui->DecodeButton->setChecked (false); return; }
   if(!m_rxDone) { ui->DecodeButton->setChecked (false); return; }
   if(!m_decoderBusy && m_mode != "WSPR-2") {
     dec_data.params.newdat=0;
@@ -8944,6 +9050,8 @@ void MainWindow::decode()                                       //decode()
   // CE3TSK 2026-11-17 (MSK144_PLAN.md step 1a): MSK144 is decoded as it is received, in this process (mskSink ()) -
   // jtdxjt9 is never asked, whoever calls: the Decode button, a key, a click on the waterfall
   if(m_mode=="MSK144") { m_manualDecode=false; return; }
+  // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): nor for JTTY, whose receiver reads the audio as it arrives (jttyreceiver.h)
+  if(m_mode=="JTTY") { m_manualDecode=false; return; }
   if(!m_dataAvailable or m_TRperiod==0.0) { m_manualDecode=false; return; }
   decodeBusy(true); // shall be second line
   m_bgPhase=false;   // CE3TSK: a new period's decode ends any background phase
@@ -10187,6 +10295,10 @@ void MainWindow::guiUpdate()
     m_bTxTime = tx_step::in_tx_window (t2p, txw);
   }
   if(m_tune) m_bTxTime=true;                 //"Tune" takes precedence
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): and so does a JTTY transmission, which is not the period's: its Tx
+     time is its own - on while it lasts, whatever the mode's 180 s raster says, and off with the Tx watchdog
+     expired, which ends it the way a period's end ends a transmission: by Tx time's end, below */
+  if(jttyTransmitting ()) m_bTxTime=!m_txwatchdog;
 
   if(m_transmitting or m_enableTx or m_tune) {
 // Check for "txboth" (testing purposes only)
@@ -10231,7 +10343,8 @@ void MainWindow::guiUpdate()
 
     float fTR=float((ms%int(1000.0*m_TRperiod)))/(1000.0*m_TRperiod);
 
-    if (tx_step::auto_at_tx_start (m_bTxTime, iptt0, fTR, m_autoseq, m_processAuto_done, m_callMode, m_callFirst73, m_status)) {
+    if (m_mode != "JTTY"   // CE3TSK 2026-12-07 (JTTY step 2a): the sequencer has nothing to say about a JTTY transmission
+        && tx_step::auto_at_tx_start (m_bTxTime, iptt0, fTR, m_autoseq, m_processAuto_done, m_callMode, m_callFirst73, m_status)) {
       m_processAuto_done = true;
       process_Auto();
     }
@@ -10262,7 +10375,11 @@ void MainWindow::guiUpdate()
 
   bool haltedEmpty=false;
   // Calculate Tx tones when needed
-  if((g_iptt==1 && iptt0==0) || m_restart) {
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): not in JTTY - its text is the Tx box's, made into tones as it is
+     committed (jttytransmit.h), and this block would halt the transmission for an empty message; Tune in the mode
+     comes through as ever */
+  if(m_mode=="JTTY" && !m_tune) m_restart=false;   // (and a Tx button pressed meanwhile restarts nothing, now or in the next mode)
+  if((m_mode!="JTTY" || m_tune) && ((g_iptt==1 && iptt0==0) || m_restart)) {
 //----------------------------------------------------------------------
 //    printf("%s(%0.1f) Timing transmission start %d %d\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),g_iptt,iptt0);
     QByteArray ba;
@@ -10500,7 +10617,10 @@ void MainWindow::guiUpdate()
     }
   }
 
-  if (g_iptt == 1 && iptt0 == 0) {
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): nor this in JTTY - the DX call cleared for a CQ under AutoSeq, and the
+     transmission filed at its start with the period's message: JTTY's over is filed when it has ended, with what
+     went out (jttyOver ()). Found by tools/ui-check/jttytx.sh: a line "Transmitting ... JTTY:" with no text. */
+  if ((m_mode!="JTTY" || m_tune) && g_iptt == 1 && iptt0 == 0) {
     if(tx_step::watchdog_reset_at_tx (m_config.watchdog (), m_mode.startsWith ("WSPR"), m_curMsgTx, m_msgSent0)) {
       txwatchdog (false);  // in case we are auto sequencing
       m_msgSent0 = m_curMsgTx;
@@ -10884,6 +11004,12 @@ void MainWindow::startTx2()
 void MainWindow::stopTx()
 {
   ptt1Timer.stop ();   // CE3TSK 2026-12-05 (TODO.md 3.-362): no audio starts behind a transmission's end (txstep.h, audio_start)
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): a JTTY transmission ends here as every transmission does - whoever
+     asked: Halt Tx, the Tx watchdog, the SWR halt, the transmit object itself. The object is told (what is queued
+     is cancelled, its life cycle ends) and JTTY's audio device is stopped. */
+  bool const jttyTx {jttyTransmitting ()};
+  if (m_jttyTx) m_jttyTx->stopped ();
+  if (jttyTx) Q_EMIT jttyEndStream ();
   if (m_tci) Q_EMIT m_config.transceiver_modulator_stop();
   else Q_EMIT endTransmitMessage ();
   m_btxok = false;
@@ -10906,6 +11032,7 @@ void MainWindow::stopTx()
 void MainWindow::stopTx2()
 {
   Q_EMIT m_config.transceiver_ptt (false);      //Lower PTT
+  if (m_jttyTx) m_jttyTx->released ();          // CE3TSK 2026-12-07 (JTTY step 2a): the next JTTY transmission may begin
   /* CE3TSK 2026-10-15 (TODO 3.-107, item 9 (c)): a QSY the PTT held back goes now, after the PTT command and once this
      has run (monitoring back for TCI too), as a band click outside a transmission - band_changed () tells the decoder
      and the rig (rigreport.h). 2026-10-16 (TODO 3.-113, the review 3.-111 G3): taken when that call runs, not here -
@@ -10929,6 +11056,11 @@ void MainWindow::stopTx2()
     m_ntr=0;
   }
   last_tx_label->setText(tr("LastTx: ") + txShown ().trimmed());
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): a JTTY over is as long as the operator made it - shown as far as a
+     quarter of the status bar, and whole in the tool tip (as WSJT-X shows it) */
+  last_tx_label->setToolTip (m_mode == "JTTY" ? last_tx_label->text () : QString {});
+  if (m_mode == "JTTY")
+    last_tx_label->setText (last_tx_label->fontMetrics ().elidedText (last_tx_label->text (), Qt::ElideRight, qMax (150, statusBar ()->width () / 4)));
   /* CE3TSK 2026-09-26, review: the controls come back as the PTT drops, not up to a second later
      at guiUpdate's next pass. That pass stays as the net for an end that never comes through here
      (Halt pressed before the PTT rose), and a transmission already begun again makes this a no-op. */
@@ -11082,6 +11214,15 @@ void MainWindow::doubleClickOnCall(bool alt, bool ctrl)
     cursor=ui->decodedTextBrowser2->textCursor();
     t= ui->decodedTextBrowser2->toPlainText();
   }
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, its review): a JTTY line is no decode line - read as one, a double click
+     on it set the Rx frequency to 0 and filled the DX call and the messages from its text, in the mode and after it
+     was left. Nothing is done with it here until step 2 gives the click its meaning in the mode. */
+  if (JttyLines::isLine (cursor.block ()))
+    {
+      // (step 2c) in the mode it has WSJT-X's meanings; the window clicked is the one whose cursor was taken above
+      jttyLineClicked (m_decodedText2 ? ui->decodedTextBrowser : ui->decodedTextBrowser2);
+      return;
+    }
   cursor.select(QTextCursor::LineUnderCursor);
   int position {cursor.position()};
 
@@ -12307,6 +12448,8 @@ void MainWindow::on_dxCallEntry_textChanged(const QString &t) //dxCall changed
   waitReplyRepaint ();
   waitCallCheck ();   // CE3TSK 2026-10-21: Wait and Call ends with another station in DX Call
   stationSyncCheck ();   // CE3TSK 2026-10-23: and a station sync (stationsync.h)
+  if (m_jttyMacros) m_jttyMacros->dxCallChanged ();   // CE3TSK 2026-12-08 (JTTY step 2b): and Enter's sequence begins anew
+  jttyQsoReset ();                                     //   (step 2c) with his report and what was received
   m_hisCallCompound=(!m_hisCall.isEmpty() && m_hisCall.contains("/")); // && !m_hisCall.endsWith("/P") && !m_hisCall.endsWith("/R"));
   if(m_myCallCompound && m_hisCallCompound) {
     if(m_skipTx1) { m_skipTx1=false; ui->skipTx1->setChecked(false); ui->skipGrid->setChecked(false); on_txb1_clicked(); }
@@ -12432,6 +12575,7 @@ void MainWindow::on_logQSOButton_clicked()
     else if(m_mode == "FT2") dateTimeQSOOff = currenttime.addSecs (3);   // CE3TSK
     else if(m_mode == "MSK144") dateTimeQSOOff = currenttime.addSecs (qMax (1, int (m_TRperiod) - 1));   // CE3TSK 2026-11-17: its period is the operator's
     else if(m_mode == "Q65") dateTimeQSOOff = currenttime.addSecs (qMax (1, int (m_TRperiod) - 1));      // CE3TSK 2026-12-01: and Q65's
+    else if(m_mode == "JTTY") dateTimeQSOOff = currenttime;   // CE3TSK 2026-12-08 (JTTY step 2c): no period to end - the QSO ends now
     else dateTimeQSOOff = currenttime.addSecs (50);
   }
   if (dateTimeQSOOff < m_dateTimeQSOOn) m_dateTimeQSOOn = dateTimeQSOOff;
@@ -12439,6 +12583,14 @@ void MainWindow::on_logQSOButton_clicked()
   if (qAbs(dateTimeQSOOff.toMSecsSinceEpoch() - m_dateTimeQSOOn.toMSecsSinceEpoch()) > int(m_TRperiod) * 10000) m_dateTimeQSOOn = dateTimeQSOOff;
   bool autolog = false;
   if(m_logqso73) autolog = m_config.autolog();
+  /* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2c, 8h): a JTTY QSO goes to the window by the second of the two calls
+     below, which is handed the mode's own in three places. The reports are the exchange a macro's "%L" hands in
+     (jttyLog ()), or none, for the operator to write (the Log QSO button) - never what another mode left in its
+     own, and (the step's review) nothing of the mode's is left there for another mode to find. The QSO begins
+     where it ends, as in WSJT-X: nothing in the mode marks its start. And the QSO history is not asked: it is
+     the period modes', and what it holds of this call are another QSO's reports and another QSO's start. (The
+     window is always shown: nothing in the mode asks for a log without it.) */
+  bool const jttyQso {m_mode == "JTTY"};
   distance=ui->labDist->text();
   /* CE3TSK: the grid the station actually sent is in the QSO history; m_hisGrid is only the DX
      box, which clearDX empties - so a QSO completed from a late re-selection logged without a
@@ -12474,7 +12626,7 @@ void MainWindow::on_logQSOButton_clicked()
                    + ", logged " + shown (hisGridLogged) + (filled.filled () ? " (filled from " + grid_fill::name (filled.source) + ")" : QString {})
                    + ", distance " + shown (distance));
   }
-  if (m_qsoHistory.log_data(m_hisCall,time,rrep,srep) > QsoHistory::SREPORT) {
+  if (!jttyQso && m_qsoHistory.log_data(m_hisCall,time,rrep,srep) > QsoHistory::SREPORT) {
       if (log_time_known (time)) {
           currenttime.setTime(QTime::fromMSecsSinceStartOfDay(time*1000));
           if (dateTimeQSOOff < currenttime) currenttime = currenttime.addSecs(-86400);
@@ -12490,9 +12642,9 @@ void MainWindow::on_logQSOButton_clicked()
                         currenttime, dateTimeQSOOff, m_freqNominal + ui->TxFreqSpinBox->value(),
                         m_freqNominal + ui->RxFreqSpinBox->value(),autolog,pointsLogged,filled);   // CE3TSK 2026-11-13: + the Rx (satlog.h)
   } else { 
-      m_logDlg->initLogQSO (m_hisCall, hisGridLogged, m_modeTx, m_rptSent,
-                        log_exchange (QString {}, m_rptRcvd, m_contest.running), distance, m_name,
-                        m_dateTimeQSOOn, dateTimeQSOOff, m_freqNominal + ui->TxFreqSpinBox->value(),
+      m_logDlg->initLogQSO (m_hisCall, hisGridLogged, m_modeTx, jttyQso ? m_jttyLogSent : m_rptSent,
+                        jttyQso ? m_jttyLogRcvd : log_exchange (QString {}, m_rptRcvd, m_contest.running), distance, m_name,
+                        jttyQso ? dateTimeQSOOff : m_dateTimeQSOOn, dateTimeQSOOff, m_freqNominal + ui->TxFreqSpinBox->value(),
                         m_freqNominal + ui->RxFreqSpinBox->value(),autolog,pointsLogged,filled);   // 2026-11-23 (3.-283): + the grid filled
   }
   m_logqso73=false;
@@ -12537,10 +12689,16 @@ void MainWindow::acceptQSO2(QDateTime const& QSO_date_off, QString const& call, 
   /* CE3TSK 2026-11-23 (TODO.md 3.-282, QSO_UPLOAD_PLAN.md): and to Club Log and QRZ.com, each when its box is ticked - the
      record the UDP clients get, in a contest too (U2) */
   m_config.upload_qso (myadif2);
-  setDxCallEntryColour ("#7fff7f");
+  /* CE3TSK 2026-12-08 (JTTY step 2c, its review): not the next station's box - "TU Now" has put it there (jttylog.h) */
+  if (!jtty_log::station_gone (mode, call, m_hisCall)) setDxCallEntryColour ("#7fff7f");
   m_lastloggedcall=call;
   m_lastloggedtime=m_jtdxtime->currentDateTimeUtc2();
-  if (m_config.clear_DX () && !logClearDXTimer.isActive() && !m_autoTx && !m_autoseq) logClearDXTimer.start ((qAbs(int(m_TRperiod)-m_nseq))*1000);
+  /* CE3TSK 2026-12-08 (JTTY step 2c and its review): a JTTY QSO - by the mode it was LOGGED in. The mode has no auto
+     sequence that would clear the DX call for it and no period to wait for: cleared at once where the operator has
+     that on, as in WSJT-X - and not at all when the station logged is no longer the one in DX Call: "TU Now" has
+     put the next station there before the window of the QSO logged was confirmed (jttylog.h). */
+  if (mode == "JTTY") { if (m_config.clear_DX () && !jtty_log::station_gone (mode, call, m_hisCall)) logClearDXTimer.start (0); }
+  else if (m_config.clear_DX () && !logClearDXTimer.isActive() && !m_autoTx && !m_autoseq) logClearDXTimer.start ((qAbs(int(m_TRperiod)-m_nseq))*1000);
   countQSOs ();
   writeToALLTXT("QSO logged: " + m_lastloggedcall);
   setLastLogdLabel();
@@ -12725,6 +12883,850 @@ void MainWindow::on_actionQ65_triggered()
   m_wideGraph->setRedFile (m_config.temp_dir ().absoluteFilePath ("red.dat"));
 }
 
+/* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): JTTY - WSJT-X's keyboard mode for RTTY-style contest exchanges and chat.
+   There are no periods: a transmission is one or more frames of 1.888 s, begun when its operator keys. The receiver
+   is WSJT-X 3.3.0-beta11's (lib/jtty), linked into this process and run in a thread of its own (jttyreceiver.h); it
+   reads every signal in the waterfall's range all the time, and each message is shown as it grows - one line,
+   rewritten in its place (jttylines.h): Band Activity shows them all, the Rx Frequency window those within F Tol
+   (Decode > JTTY decoding) of the Rx frequency. The audio comes in FT8's blocks of 3456 samples through the
+   Detector's continuous feed (Detector.hpp), beside the period's buffer the waterfall goes on reading; the period
+   the program's clockwork needs is WSJT-X's 180 s (jttymode.h).
+   Step 1: the mode receives. Enable Tx and Tune are refused in it with a line in the status bar. */
+void MainWindow::on_actionJTTY_triggered()
+{
+  /* not offered ([Common] JTTYEnabled, modetiming.h mode_offered ()): the entry is greyed, and Qt 5.15's
+     QAction::trigger () fires a greyed entry all the same (actiongate.h). Nothing changes; the mark goes back. */
+  if (!modeOffered ("JTTY")) { if (auto * const now = modeAction (m_mode)) now->setChecked (true); return; }
+  /* (decision 12) audio that comes through TCI does not pass the Detector: in this version the mode is refused
+     then, with a word, rather than left half working. Asked from another mode nothing changes and the mark goes
+     back; asked while the program is in the mode - at its start with the mode stored, or when Settings have just
+     made the audio TCI's - the mode is left for FT8. */
+  if (m_tci)
+    {
+      statusBar ()->showMessage (tr ("JTTY receives through the sound card only in this version, not through TCI audio"), 10000);
+      if (m_mode == "JTTY") on_actionFT8_triggered ();
+      else if (auto * const now = modeAction (m_mode)) now->setChecked (true);
+      return;
+    }
+  if (m_mode=="WSPR-2") killFile();
+  if (m_mode!="JTTY" && ui->enableTxButton->isChecked ()) ui->enableTxButton->click ();   // a transmission of the mode left ends here
+  m_mode="JTTY";
+  WSPR_config(false);
+  m_TRperiod=jtty::period_s;     // before switch_mode: a band change on the way reads the period
+  switch_mode (Modes::JTTY);
+  m_TRperiod=jtty::period_s;
+  m_modeTx="JTTY";
+  m_hsymStop=jtty::hsym_stop;
+  setModeLabelStyle ("JTTY");
+  ui->actionJTTY->setChecked(true);
+  ui->pbTxMode->setText("Tx JTTY");   // (step 2a) the mode transmits
+  ui->pbTxMode->setEnabled(false);
+  enableHoundAccess(false);
+  commonActions();
+  enableHoundAccess(false);
+  jttyMenuMark ();
+  m_wideGraph->setTol (m_jttyFTol);   // F Tol's bar either side of the Rx mark
+}
+
+/* JTTY's receiver in its thread, its lines in the two windows and the Detector's feed, set up once. The Detector
+   lives in the audio thread and the receiver in its own: what goes to them goes through queued connections, and
+   what the receiver says comes back the same way. Every call into lib/jtty is made in the receiver's thread. */
+void MainWindow::jttySetup ()
+{
+  qRegisterMetaType<JttyUpdates> ("JttyUpdates");
+  qRegisterMetaType<JttyReceiveMailboxPtr> ("JttyReceiveMailboxPtr");
+  qRegisterMetaType<QVector<qint16> > ("QVector<qint16>");
+  m_jttyReceiver = new JttyReceiver;
+  m_jttyReceiver->moveToThread (m_jttyThread.get ());
+  connect (m_jttyThread.get (), &QThread::finished, m_jttyReceiver, &QObject::deleteLater);
+  connect (this, &MainWindow::jttyContinuous, m_detector, &Detector::setContinuous);
+  connect (this, &MainWindow::jttyEnd, m_detector, &Detector::endContinuous);
+  connect (m_detector, &Detector::continuousAudio, m_jttyReceiver, &JttyReceiver::audio);
+  connect (this, &MainWindow::jttyFile, m_jttyReceiver, &JttyReceiver::file);
+  connect (m_jttyReceiver, &JttyReceiver::began, this, &MainWindow::jttyBegan);
+  connect (m_jttyReceiver, &JttyReceiver::said, this, &MainWindow::jttySaid);
+  connect (m_jttyReceiver, &JttyReceiver::ended, this, &MainWindow::jttyEnded);
+  connect (m_jttyReceiver, &JttyReceiver::lost, this, &MainWindow::jttyLost);
+  connect (m_jttyReceiver, &JttyReceiver::fileDone, this, &MainWindow::jttyFileDone);
+  m_jttyLines = new JttyLines {ui->decodedTextBrowser, ui->decodedTextBrowser2, this};
+  connect (m_jttyLines, &JttyLines::ended, this, &MainWindow::jttyLineEnded);
+  connect (m_jttyLines, &JttyLines::spot, this, &MainWindow::jttySpot);
+  // Decode > JTTY decoding: F Tol - WSJT-X's values (jttymode.h) - and Lower case
+  m_jttyFtolGroup = new QActionGroup {this};
+  for (int tol : jtty::ftols ())
+    {
+      auto a = ui->menuJTTY_FTol->addAction (QString {"%1 Hz"}.arg (tol));
+      a->setCheckable (true); a->setData (tol); a->setActionGroup (m_jttyFtolGroup);
+    }
+  connect (m_jttyFtolGroup, &QActionGroup::triggered, this, [this] (QAction * a) {
+      m_jttyFTol = a->data ().toInt ();
+      if (m_mode == "JTTY") m_wideGraph->setTol (m_jttyFTol);
+    });
+  connect (ui->actionJTTY_LowerCase, &QAction::triggered, this, [this] (bool on) {
+      m_jttyLowerCase = on;
+      if (m_jttyTx) m_jttyTx->setLowerCase (on);   // (step 2a) what is committed from now on
+      m_jttyLines->setLowerCase (on);
+      m_jttyLines->setFont (ui->decodedTextBrowser->contentFont ());
+      m_jttyLines->refresh ();
+    });
+  jttyMenuMark ();
+  m_jttyThread->start ();
+  jttyTxSetup ();   // (step 2a) and the transmit side
+}
+
+// the marks of Decode > JTTY decoding
+/* JTTY transmits (JTTY_PLAN.md step 2a; jttytransmit.h and jttytxstream.h have the story). Set up once: the page
+   of the message tabs with the Tx box - made here, as the band-hopping page is -, the audio device in the audio
+   thread, the transmit object, and what goes between them. */
+void MainWindow::jttyTxSetup ()
+{
+  qRegisterMetaType<TxAudioQueueEpoch> ("TxAudioQueueEpoch");
+  qRegisterMetaType<TxAudioQueueProgress> ("TxAudioQueueProgress");
+  qRegisterMetaType<TxAudioQueueDrainState> ("TxAudioQueueDrainState");
+  qRegisterMetaType<TxAudioQueueEnqueueFailure> ("TxAudioQueueEnqueueFailure");
+
+  m_jttyTab = new QWidget;
+  auto * const layout = new QVBoxLayout {m_jttyTab};
+  layout->setContentsMargins (4, 4, 4, 4);
+  layout->setSpacing (4);
+  m_jttyBox = new QPlainTextEdit {m_jttyTab};
+  m_jttyBox->setObjectName ("jttyTxBox");
+  m_jttyBox->setPlaceholderText (tr ("JTTY: type what is to be sent. F9 turns the transmitter on and off, Enter sends the box, Esc cancels."));
+  m_jttyBox->setMinimumHeight (24);   // (step 2b) the macros' rows stand above it: the page keeps its height, the box gives
+  m_jttyBox->installEventFilter (this);
+  auto * const row = new QHBoxLayout;
+  m_jttyPtt = new QPushButton {tr ("PTT (F9)"), m_jttyTab};
+  m_jttyPtt->setObjectName ("jttyPttButton");
+  m_jttyPtt->setCheckable (true);
+  m_jttyLamp = new QLabel {m_jttyTab};
+  m_jttyLamp->setObjectName ("jttyLamp");
+  m_jttyLamp->setAlignment (Qt::AlignCenter);
+  m_jttyCount = new QLabel {m_jttyTab};
+  m_jttyCount->setObjectName ("jttyFrameCount");
+  row->addWidget (m_jttyPtt);
+  row->addWidget (m_jttyLamp);
+  row->addWidget (m_jttyCount, 1);
+  layout->addWidget (m_jttyBox, 1);
+  layout->addLayout (row);
+  ui->tabWidget->addTab (m_jttyTab, "J");
+
+  m_jttyTxQueue = std::make_shared<TxAudioQueue> ();
+  m_jttyTxStream = new JttyTxStream {m_jttyTxQueue};
+  m_jttyTxStream->moveToThread (m_audioThread.get ());
+  connect (m_audioThread.get (), &QThread::finished, m_jttyTxStream, &QObject::deleteLater);
+  m_jttyTx = new JttyTransmit {m_jttyBox, ui->decodedTextBrowser2, m_jttyTxQueue.get (), this};
+  connect (this, &MainWindow::jttyStartStream, m_jttyTxStream, &JttyTxStream::start);
+  connect (this, &MainWindow::jttyEndStream, m_jttyTxStream, &JttyTxStream::stop);
+  connect (m_jttyTx, &JttyTransmit::clearStream, m_jttyTxStream, &JttyTxStream::clearQueue);
+  // direct: the device reserves room in this thread, then posts the samples to its own
+  connect (m_jttyTx, &JttyTransmit::enqueue, m_jttyTxStream, &JttyTxStream::queuePcm, Qt::DirectConnection);
+  // queued, as WSJT-X has them: a refusal for want of room is said inside the call that hands the samples over -
+  // in this thread - and may not come back into the object inside that call
+  connect (m_jttyTxStream, &JttyTxStream::enqueueAccepted, m_jttyTx, &JttyTransmit::enqueueAccepted, Qt::QueuedConnection);
+  connect (m_jttyTxStream, &JttyTxStream::enqueueFailed, m_jttyTx, &JttyTransmit::enqueueFailed, Qt::QueuedConnection);
+  connect (m_jttyTxStream, &JttyTxStream::progress, m_jttyTx, &JttyTransmit::progress);
+  connect (m_jttyTxStream, &JttyTxStream::drained, m_jttyTx, &JttyTransmit::drained);
+  connect (m_jttyTx, &JttyTransmit::transmitWanted, this, &MainWindow::jttyTransmitWanted);
+  connect (m_jttyTx, &JttyTransmit::stopWanted, this, &MainWindow::jttyStopWanted);
+  connect (m_jttyTx, &JttyTransmit::changed, this, &MainWindow::jttyTxChanged);
+  connect (m_jttyTx, &JttyTransmit::said, this, &MainWindow::jttyTxSaid);
+  connect (m_jttyTx, &JttyTransmit::over, this, &MainWindow::jttyOver);
+  connect (m_jttyTx, &JttyTransmit::status, this, [this] (QString const& word) { statusBar ()->showMessage (word, 10000); });
+  connect (m_jttyPtt, &QPushButton::clicked, this, [this] (bool on) { jttyKey (on); });
+  connect (m_jttyBox, &QPlainTextEdit::textChanged, this, &MainWindow::jttyBoxChanged);
+  jttyMacrosSetup (layout, row);   // (step 2b) the macros and the keys
+  jttyTxMode ();
+}
+
+/* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2b, jttymacros.h): the macros and the mode's keys. On the page, above the Tx
+   box: the three styles that are always there and the editor; the keys' buttons, F1 to F8 four to a row - a
+   button is the key's legend as much as a thing to click - and Shift+F1 to Shift+F8 under them only while the set
+   in use has one; and the two options, WSJT-X's, in WSJT-X's words. No button takes the keyboard: the caret stays
+   in the Tx box.
+   The sizes (the review of step 2b): every button of the panel takes what WIDTH there is (an Ignored policy,
+   for which the program's size pass - uilimits.h - writes no floor of the label's width): the page, and with it
+   the main window's minimum, is no wider for the panel, however long a label the operator writes; a label may be
+   drawn cut in a window made very narrow. In HEIGHT a button is what the size pass makes every button, and the
+   box gives: three lines of it are left on the page as it stands by default; with the two rows of Shift shown the
+   box is at its one line and the block under Rx Frequency is a little higher for as long as such a set is in
+   use (measured: tools/ui-check/jttytx.sh, case 16). The count of frames gives way first in its row. */
+void MainWindow::jttyMacrosSetup (QVBoxLayout * page, QHBoxLayout * row)
+{
+  m_jttyMacros = new JttyMacros {m_jttyTx, m_jttyBox, this};
+  auto * const styles = new QHBoxLayout;
+  styles->setSpacing (2);
+  QStringList const tips {
+    tr ("Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8)."),
+    tr ("Search and Pounce: macros for answering a station that is calling CQ."),
+    tr ("Chat: macros for an ordinary conversation. Optionally puts your call in front of a message that does not contain it.")};
+  int n {0};
+  for (auto const& name : JttyMacros::builtInSets ())
+    {
+      auto * const button = new QPushButton {QString {name}.replace ("&", "&&"), m_jttyTab};
+      button->setObjectName (QString {"jttyStyle%1"}.arg (n + 1));
+      button->setProperty ("macroSet", name);
+      button->setCheckable (true);
+      button->setFocusPolicy (Qt::NoFocus);
+      button->setToolTip (tips.value (n));
+      button->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
+      // (the click has turned the button's own mark over: the panel is drawn anew by the object's word - or here)
+      connect (button, &QPushButton::clicked, this, [this, name] { if (!m_jttyMacros->select (name)) jttyMacrosChanged (); });
+      styles->addWidget (button, 2);
+      m_jttyStyleButtons << button;
+      ++n;
+    }
+  m_jttyEdit = new QPushButton {tr ("Edit macros..."), m_jttyTab};
+  m_jttyEdit->setObjectName ("jttyEditMacros");
+  m_jttyEdit->setFocusPolicy (Qt::NoFocus);
+  m_jttyEdit->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
+  connect (m_jttyEdit, &QPushButton::clicked, this, &MainWindow::jttyMacrosEdit);
+  styles->addWidget (m_jttyEdit, 4);
+  m_jttyPrefixBox = new QCheckBox {tr ("MyCall: prefix"), m_jttyTab};
+  m_jttyPrefixBox->setObjectName ("jttyMyCallPrefix");
+  m_jttyPrefixBox->setFocusPolicy (Qt::NoFocus);
+  m_jttyPrefixBox->setToolTip (tr ("Chat style only: a message that does not contain your call gets \"YOURCALL: \" put in front of it, "
+                                   "so whoever reads it knows who is sending."));
+  connect (m_jttyPrefixBox, &QCheckBox::toggled, this, [this] (bool on) { m_jttyMacros->setMyCallPrefix (on); });
+  styles->addWidget (m_jttyPrefixBox);
+
+  auto * const grid = new QGridLayout;
+  grid->setSpacing (2);
+  for (int column = 0; column < 4; ++column) grid->setColumnStretch (column, 1);
+  for (int key = 1; key <= JttyMacros::keyCount (); ++key)
+    {
+      auto * const button = new QPushButton {m_jttyTab};
+      button->setObjectName (QString {"jttyMacro%1"}.arg (key));
+      button->setFocusPolicy (Qt::NoFocus);
+      button->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
+      connect (button, &QPushButton::clicked, this, [this, key] { m_jttyMacros->functionKey (key); });
+      grid->addWidget (button, (key - 1) / 4, (key - 1) % 4);
+      m_jttyMacroButtons << button;
+    }
+  page->insertLayout (0, styles);
+  page->insertLayout (1, grid);
+  jttyQsoSetup (page);   // (step 2c) the contest side's row, under the keys
+
+  m_jttyEnterBox = new QCheckBox {tr ("Enter sends message"), m_jttyTab};
+  m_jttyCount->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Preferred);   // its row has the box beside it now: the count is cut before the row asks for more
+  m_jttyEnterBox->setObjectName ("jttyEnterSends");
+  m_jttyEnterBox->setFocusPolicy (Qt::NoFocus);
+  m_jttyEnterBox->setToolTip (tr ("Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. "
+                                  "S&P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off "
+                                  "or ending the over with PTT on."));
+  connect (m_jttyEnterBox, &QCheckBox::toggled, this, [this] (bool on) { m_jttyMacros->setEnterSends (on); });
+  row->addWidget (m_jttyEnterBox);
+
+  m_jttyMacros->setWindows (this, m_wideGraph.data ());
+  m_jttyMacros->setQsoFields (QList<QWidget *> {} << ui->dxCallEntry << m_jttyRcvd);   // (2c) Enter there is the QSO's next key
+  m_jttyMacros->setContestSide (true);   // (step 2c) the exchange, the serial number, the call that is next, the log
+  m_jttyMacros->setContext ([this] { JttyMacros::Context context; jttyMacroContext (context); return context; });
+  // the transmitter and "send" the window's own way, with its holds - as F9 and the PTT button have them
+  m_jttyMacros->setKey ([this] (bool on, bool finalOver) { jttyKey (on, finalOver); });
+  m_jttyMacros->setSend ([this] { jttySend (); });
+  connect (m_jttyMacros, &JttyMacros::changed, this, &MainWindow::jttyMacrosChanged);
+  connect (m_jttyMacros, &JttyMacros::status, this, [this] (QString const& word) { statusBar ()->showMessage (word, 10000); });
+  connect (m_jttyMacros, &JttyMacros::focusDxCallWanted, this, &MainWindow::jttyFocusDxCall);
+  connect (m_jttyMacros, &JttyMacros::txFrequencyStep, this, &MainWindow::jttyTxFrequencyStep);
+  connect (m_jttyMacros, &JttyMacros::logWanted, this, &MainWindow::jttyLog);
+  m_jttyMacros->setLogHold ([this] { return jttyLogWaits () ? tr ("Answer the Log QSO window first: the QSO in it is not logged yet.") : QString {}; });
+  connect (m_jttyMacros, &JttyMacros::nextQsoWanted, this, &MainWindow::jttyNextQso);
+  jttyMacrosChanged ();
+}
+
+// the panel as the sets and the options stand (WSJT-X's refreshJttyMacroControls ())
+void MainWindow::jttyMacrosChanged ()
+{
+  if (!m_jttyMacros) return;
+  QString const set {m_jttyMacros->currentSet ()};
+  // a set of the operator's own has no button: none is marked, and the editor's button names it
+  bool const builtIn {m_jttyMacros->currentIsBuiltIn ()};
+  for (auto * const button : m_jttyStyleButtons)
+    button->setChecked (builtIn && button->property ("macroSet").toString () == set);
+  if (m_jttyEdit)
+    m_jttyEdit->setToolTip (tr ("Edit the macros, their button labels, and the macro sets.") + "\n" + tr ("The set in use: %1").arg (set));
+  bool shifted {false};
+  for (int key = 9; key <= m_jttyMacroButtons.size (); ++key) if (m_jttyMacros->hasMacro (key)) shifted = true;
+  for (int key = 1; key <= m_jttyMacroButtons.size (); ++key)
+    {
+      auto * const button = m_jttyMacroButtons.at (key - 1);
+      button->setText (m_jttyMacros->buttonText (key).replace ("&", "&&"));   // a label's "&" is a character, no shortcut's mark
+      button->setToolTip (m_jttyMacros->toolTip (key));
+      button->setEnabled (m_jttyMacros->hasMacro (key));
+      if (key > 8) button->setVisible (shifted);
+    }
+  if (m_jttyEnterBox && m_jttyEnterBox->isChecked () != m_jttyMacros->enterSends ()) m_jttyEnterBox->setChecked (m_jttyMacros->enterSends ());
+  if (m_jttyPrefixBox)
+    {
+      if (m_jttyPrefixBox->isChecked () != m_jttyMacros->myCallPrefix ()) m_jttyPrefixBox->setChecked (m_jttyMacros->myCallPrefix ());
+      m_jttyPrefixBox->setEnabled (m_jttyMacros->chatStyle ());
+    }
+  if (m_jttyQsoRow) m_jttyQsoRow->setVisible (m_jttyMacros->contestStyle ());   // (step 2c) the contest side's row, for a contest's set
+}
+
+/* "Edit macros...": WSJT-X's editor, on a copy of the sets. Its OK is kept in the settings at once - what the
+   operator has written is not left to the program's end */
+void MainWindow::jttyMacrosEdit ()
+{
+  if (!m_jttyMacros || !m_jttyMacros->edit (this)) return;
+  jttyMacrosStore ();
+}
+
+void MainWindow::jttyMacrosStore ()
+{
+  if (!m_jttyMacros) return;
+  m_settings->beginGroup ("Common");
+  m_jttyMacros->save (*m_settings);
+  m_settings->endGroup ();
+}
+
+/* what a macro's tokens stand for now, into a context as it is made. (step 2c) His report is the SNR of the line
+   his call was double-clicked on (-10 for a call that was typed); the call that is next and the serial number
+   are the row's. The exchange is the serial number: the context's profile stays "none" - the two ARRL activities
+   whose exchange WSJT-X sends instead cannot be chosen in this program (JTTY_PLAN.md 8h, 1). */
+void MainWindow::jttyMacroContext (JttyMacros::Context& context) const
+{
+  context.myCall = m_config.my_callsign ();
+  context.hisCall = m_hisCall;
+  context.grid = m_config.my_grid ();
+  context.snr = m_jttyHisSnr;
+  if (m_jttyNext) context.callNext = m_jttyNext->text ();
+  if (m_jttySerial) context.serial = m_jttySerial->value ();
+}
+
+/* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2c, section 8h): the contest side's row on the page, between the keys'
+   buttons and the Tx box - what was received, the call that is next, the serial number: WSJT-X's fields, with
+   WSJT-X's words in their tool tips. (WSJT-X's "Call:" is this program's DX Call box, which stands beside the
+   page; its "Sent:" would repeat the serial number, the one exchange this program sends - 8h.) Shown while the
+   set in use is a contest's (jttyMacrosChanged ()). The fields take what width there is. */
+void MainWindow::jttyQsoSetup (QVBoxLayout * page)
+{
+  m_jttyQsoRow = new QWidget {m_jttyTab};
+  m_jttyQsoRow->setObjectName ("jttyQsoRow");
+  auto * const row = new QHBoxLayout {m_jttyQsoRow};
+  row->setContentsMargins (0, 0, 0, 0);
+  row->setSpacing (3);
+  auto * const rcvd = new QLabel {tr ("Rcvd:"), m_jttyQsoRow};
+  m_jttyRcvd = new QLineEdit {m_jttyQsoRow};
+  m_jttyRcvd->setObjectName ("jttyRcvd");
+  m_jttyRcvd->setToolTip (tr ("Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it."));
+  m_jttyRcvd->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
+  rcvd->setBuddy (m_jttyRcvd);
+  auto * const next = new QLabel {tr ("Call next"), m_jttyQsoRow};
+  m_jttyNext = new QLineEdit {m_jttyQsoRow};
+  m_jttyNext->setObjectName ("jttyCallNext");
+  m_jttyNext->setToolTip (tr ("Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. "
+                              "A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call."));
+  m_jttyNext->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
+  next->setBuddy (m_jttyNext);
+  auto * const serial = new QLabel {tr ("Nr"), m_jttyQsoRow};
+  m_jttySerial = new QSpinBox {m_jttyQsoRow};
+  m_jttySerial->setObjectName ("jttySerial");
+  m_jttySerial->setRange (1, 5000);
+  m_jttySerial->setAlignment (Qt::AlignCenter);
+  m_jttySerial->setToolTip (tr ("Serial number of QSO for contest exchange."));
+  serial->setToolTip (m_jttySerial->toolTip ());
+  serial->setBuddy (m_jttySerial);
+  row->addWidget (rcvd);
+  row->addWidget (m_jttyRcvd, 3);
+  row->addWidget (next);
+  row->addWidget (m_jttyNext, 2);
+  row->addWidget (serial);
+  row->addWidget (m_jttySerial);
+  page->insertWidget (2, m_jttyQsoRow);
+}
+
+/* another station in DX Call (on_dxCallEntry_textChanged ()): his report is no longer the one read off a line, and
+   what was received was the exchange of the station before (WSJT-X's on_dxCallEntry_textChanged ()). In EVERY
+   mode (the step's review; WSJT-X does it in the mode alone): a call changed while another mode was on left the
+   station before's exchange and report to be sent and logged for the new one when the mode came back. */
+void MainWindow::jttyQsoReset ()
+{
+  if (!m_jttyRcvd) return;
+  m_jttyHisSnr = -10;
+  m_jttyRcvd->clear ();
+}
+
+/* a macro's "%L" (WSJT-X's logJttyQso ()): the QSO goes to the log as the Log QSO button sends it there, with the
+   exchange as it was sent and as it was received - each with the contest's report in front, as the log reads
+   them (jttylog.h) - and the serial number counts on, whether the Log QSO window is confirmed or not. */
+void MainWindow::jttyLog ()
+{
+  if (m_mode != "JTTY" || !m_jttyMacros || !m_jttySerial || m_hisCall.isEmpty ()) return;
+  m_jttyLogSent = jtty_log::logged (m_jttyMacros->expanded ("%E"));
+  m_jttyLogRcvd = jtty_log::logged (m_jttyRcvd->text ());
+  on_logQSOButton_clicked ();
+  m_jttyLogSent.clear ();
+  m_jttyLogRcvd.clear ();
+  m_jttySerial->setValue (m_jttySerial->value () + 1);
+}
+
+/* (the review of step 2c) the Log QSO window is open with a QSO that has not been answered - confirmed or cancelled.
+   It holds one QSO: a macro that logs is refused until it is answered (jttymacros.h, setLogHold ()). */
+bool MainWindow::jttyLogWaits () const
+{
+  return !m_logDlg.isNull () && m_logDlg->isVisible ();
+}
+
+/* a macro with "%Q" and "%L" - Run's "TU Now" - has sent the next station its number and logged the QSO: the call
+   that is next is the DX call now (WSJT-X's sendJttyFunctionKey ()). The DX call's change clears what was received. */
+void MainWindow::jttyNextQso (QString const& call)
+{
+  if (m_mode != "JTTY" || !m_jttyNext) return;
+  ui->dxCallEntry->setText (call);
+  m_jttyNext->clear ();
+}
+
+/* a double click on one of JTTY's lines (doubleClickOnCall ()), in the mode - WSJT-X's three meanings
+   (handleDecodeSelection ()): the word under the mouse is the DX call, and his report the SNR of the line it
+   stands in; with Shift it is added to what was received; with Ctrl it is the call that is next. With the mode
+   left such a line stays what it was since step 1: nothing to click. */
+void MainWindow::jttyLineClicked (DisplayText * window)
+{
+  if (m_mode != "JTTY" || !window || !m_jttyRcvd) return;
+  auto const block = window->document ()->findBlock (window->clickPosition ());
+  QString const word {JttyLines::wordAt (block, window->clickPosition () - block.position ()).toUpper ()};
+  if (word.isEmpty ()) return;
+  /* (the step's review) with the contest side's row not shown - the Chat style - its fields take nothing: a click
+     with Shift or Ctrl would fill them out of sight */
+  bool const row {m_jttyQsoRow && !m_jttyQsoRow->isHidden ()};
+  if (!row && (window->clickModifiers () & (Qt::ShiftModifier | Qt::ControlModifier))) return;
+  if (window->clickModifiers () & Qt::ShiftModifier)
+    {
+      QString const text {m_jttyRcvd->text ().simplified ()};
+      m_jttyRcvd->setText (text.isEmpty () ? word : text + " " + word);
+      return;
+    }
+  if (window->clickModifiers () & Qt::ControlModifier)
+    {
+      m_jttyNext->setText (word);
+      return;
+    }
+  ui->dxCallEntry->setText (word);              // (his report goes back to -10 with the call's change: jttyQsoReset ())
+  m_jttyHisSnr = JttyLines::snrOf (block);
+}
+
+// F10: the DX call's field, its text marked - the next key typed is the new call (WSJT-X's focusJttyDxCall ())
+void MainWindow::jttyFocusDxCall ()
+{
+  activateWindow ();
+  raise ();
+  ui->dxCallEntry->setFocus (Qt::ShortcutFocusReason);
+  ui->dxCallEntry->selectAll ();
+}
+
+/* Shift+F11, Shift+F12: the Tx frequency 150 Hz down or up. Not while the box is locked - a transmission under
+   way with "Allow Tx frequency changes while transmitting" off: a key does not go where the mouse may not. */
+void MainWindow::jttyTxFrequencyStep (int hz)
+{
+  if (m_mode != "JTTY" || !ui->TxFreqSpinBox->isEnabled ()) return;
+  ui->TxFreqSpinBox->setValue (ui->TxFreqSpinBox->value () + hz);
+}
+
+/* the Tx box's text has changed. Typing is the operator at the station: the Tx watchdog's minutes begin anew. And
+   (the review of step 2b) text that has come into the box while another page of the message tabs is in front -
+   typed with no field focused, a macro's, a key of the Wide Graph - brings the mode's page to the front: nothing
+   is typed, and nothing goes out, where the operator does not see it. */
+void MainWindow::jttyBoxChanged ()
+{
+  if (m_mode != "JTTY") return;
+  txwatchdog (false);
+  if (m_jttyBox->toPlainText ().isEmpty () || ui->tabWidget->currentWidget () == m_jttyTab) return;
+  if (ui->tabWidget->isTabEnabled (ui->tabWidget->indexOf (m_jttyTab))) ui->tabWidget->setCurrentWidget (m_jttyTab);
+}
+
+/* into JTTY or out of it (jttyModeState ()): the transmit object takes nothing in another mode, nor with audio
+   through TCI; the mode shows its page of the message tabs, and leaving it shows the page that stood before */
+void MainWindow::jttyTxMode ()
+{
+  if (!m_jttyTx) return;
+  bool const on {m_mode == "JTTY" && !m_tci};
+  if (!on && m_jttyTx->active ()) jttyStopWanted (JttyTransmit::Cancelled);   // the mode left under a transmission
+  m_jttyTx->setEnabled (on);
+  if (m_jttyMacros) m_jttyMacros->setEnabled (on);   // (step 2b) and the mode's keys with it
+  int const page {ui->tabWidget->indexOf (m_jttyTab)};
+  /* asked before the page is greyed: Qt shows the page beside a page that is greyed while shown, and what was
+     asked behind that was never true - the page before the mode was not brought back (found by the mutation run:
+     the row that held it had that very neighbour for the page before) */
+  bool const shown {ui->tabWidget->currentWidget () == m_jttyTab};
+  ui->tabWidget->setTabEnabled (page, on);
+  // the pages by themselves, never by a number: the band-hopping page has made the numbers unsteady (messageTab ())
+  if (on)
+    {
+      if (!shown)
+        {
+          m_jttyPageBefore = ui->tabWidget->currentWidget ();
+          ui->tabWidget->setCurrentWidget (m_jttyTab);
+        }
+    }
+  else if (shown)
+    {
+      if (m_jttyPageBefore) ui->tabWidget->setCurrentWidget (m_jttyPageBefore);
+      else ui->tabWidget->setCurrentIndex (messageTab ());
+    }
+  jttyTxChanged ();
+}
+
+// a JTTY transmission is being started, is under way, or is stopping
+bool MainWindow::jttyTransmitting () const
+{
+  return m_jttyTx && m_jttyTx->active ();
+}
+
+/* what the transmit object is told before a transmission begins. The Tx frequency's split is set first, as at
+   every transmission's start: the tones are made when the text is committed, before the PTT is up, and have to be
+   made for the audio frequency the rig is then on. Then the rig's TX delay, the alphabet (Decode > JTTY > lower
+   case), and how our own text looks - in the Rx Frequency window and in the sent part of the Tx box: the window's
+   font and the colours of a transmitted message in every mode. */
+void MainWindow::jttyTxTell ()
+{
+  setXIT (ui->TxFreqSpinBox->value ());
+  m_jttyTx->setTxFrequency (ui->TxFreqSpinBox->value () - m_XIT);
+  m_jttyTx->setShownFrequency (ui->TxFreqSpinBox->value ());
+  m_jttyTx->setTxDelayMs (int (1000.0 * m_config.txDelay ()));
+  m_jttyTx->setLowerCase (m_jttyLowerCase);
+  m_jttyTx->setEchoStyle (ui->decodedTextBrowser2->contentFont (), m_config.color_TxMsg (),
+                          QColor {Radio::convert_dark ("#000000", m_useDarkStyle)});
+}
+
+/* what keeps the transmitter off, whichever key asks for it, with a word: Tune (the sound output plays one
+   source), and the radio's antenna tuner at work - the 6 s after a right click on Tune that hold Enable Tx in the
+   other modes (atutune.h, TODO.md 3.-195): F9 and Enter are the operator's ways to transmit here */
+bool MainWindow::jttyTxHeld ()
+{
+  if (m_tune)
+    {
+      statusBar ()->showMessage (tr ("JTTY: not while Tune is on"), 10000);
+      return true;
+    }
+  if (atu_tune::holdsEnableTx (m_atuTuneClock.isValid (), m_atuTuneClock.isValid () ? m_atuTuneClock.elapsed () : -1))
+    {
+      statusBar ()->showMessage (tr ("JTTY: the transmitter stays off for %1 s after a right click on Tune, while the radio's antenna tuner works")
+                                 .arg (atu_tune::enableTxHoldMs / 1000), 10000);
+      return true;
+    }
+  /* (step 2c; the review of step 2b, 7) and the guard that keeps other modes out of the WSPR sub-band, asked here
+     as it is asked when the transmission begins (jttyTransmitWanted ()): there the answer comes behind the key - a
+     macro that logs, "%L", had moved Enter's sequence and logged a QSO whose last over never went out. Held here,
+     the macro's text stands in the box, the sequence does not move and nothing is logged. */
+  Frequency const air {m_freqNominal + ui->TxFreqSpinBox->value ()};
+  if (tx_step::tx_guard (air, tx_step::wspr_sub_band (air, m_mode), m_mode, m_houndTXfreqJumps,
+                         ui->TxFreqSpinBox->value (), ui->txrb1->isChecked ()).block)
+    {
+      statusBar ()->showMessage (tr ("JTTY: nothing is transmitted on this frequency"), 10000);
+      return true;
+    }
+  return false;
+}
+
+/* F9, the PTT button, a macro's "%[" and "%]" (step 2b): the transmitter on or off. (The Tx watchdog is the
+   operator's here: a key of the transmitter's is the operator at the station, and the watchdog's minutes begin
+   anew.) finalOver: turned on for an over that is ended at once - a macro that keys and closes it - so that what is
+   committed with the keying carries the end mark. */
+void MainWindow::jttyKey (bool on, bool finalOver)
+{
+  if (!m_jttyTx || m_mode != "JTTY") return;
+  txwatchdog (false);
+  if (on && jttyTxHeld ()) { jttyTxChanged (); return; }
+  if (on) jttyTxTell ();
+  m_jttyTx->setPtt (on, finalOver);
+  jttyTxChanged ();
+}
+
+// Enter in the Tx box: the box is sent once - or, with the transmitter on, the over is ended
+void MainWindow::jttySend ()
+{
+  if (!m_jttyTx || m_mode != "JTTY") return;
+  txwatchdog (false);
+  if (!m_jttyTx->armed ())
+    {
+      if (jttyTxHeld ()) return;   // (with the transmitter on Enter ends the over, which nothing holds)
+      jttyTxTell ();
+    }
+  m_jttyTx->send ();
+}
+
+/* the transmit object has the first audio of a transmission queued: the transmission begins. This program's
+   transmissions are the period's - guiUpdate () raises the PTT when it is Tx time and makes the period's message;
+   JTTY's is not, and is begun here as Tune's is begun there: the window marks itself transmitting (Monitor off for
+   the transmission, the controls), and the PTT is raised with the same four statements guiUpdate () uses. The
+   rig's answer starts the sequencer's delay and startTx2 (), and transmit () starts JTTY's audio device where it
+   starts the Modulator in the other modes. In front of it the program's refusals: the Tx watchdog expired, the
+   guard that keeps other modes out of the WSPR sub-band, a PTT that is up already, Tune switched on meanwhile. */
+void MainWindow::jttyTransmitWanted ()
+{
+  Frequency const air {m_freqNominal + ui->TxFreqSpinBox->value ()};
+  auto const guard = tx_step::tx_guard (air, tx_step::wspr_sub_band (air, m_mode), m_mode, m_houndTXfreqJumps,
+                                        ui->TxFreqSpinBox->value (), ui->txrb1->isChecked ());
+  /* and not while the PTT is up for something else (Tune): the audio's start is the sequencer's delay alone
+     (txstep.h, audio_start; test/tx_audio_start_wiring.sh), which runs from the rig's answer to THIS PTT */
+  if (m_txwatchdog || guard.block || m_mode != "JTTY" || 0 != g_iptt || m_tune)
+    {
+      statusBar ()->showMessage (m_txwatchdog ? tr ("JTTY: nothing is transmitted while the Tx watchdog has expired")
+                                 : guard.block ? tr ("JTTY: nothing is transmitted on this frequency")
+                                 : tr ("JTTY: nothing is transmitted now"), 10000);
+      /* refused: nothing of the program's transmission is touched - no stopTx (), which would drop a PTT that is
+         another's. The object alone is told, as stopTx () and stopTx2 () tell it: what it queued is cancelled, the
+         transmitter is off, and it may begin again. */
+      if (m_config.write_decoded_debug ()) writeToALLTXT ("JTTY: a transmission is refused");
+      m_jttyTx->stopped ();
+      m_jttyTx->released ();
+      return;
+    }
+  m_curMsgTx = "JTTY"; m_currentMessage = m_curMsgTx; m_txShown.clear ();
+  /* (the review of step 2a) What the window knows of the rig's PTT: we lowered it (stopTx2 (); g_iptt is 0 here).
+     The rig's report of that may never be passed on - the rig thread waits 100 ms behind a PTT-off, and by then
+     this PTT-on is the newest command, whose report alone is passed on (Configuration) - and the PTT's rise in
+     handle_transceiver_update () would find no edge: no sequencer's delay, no audio, a keyed rig and silence until
+     the object's watchdog. The period modes never key again that fast; F9 and Enter do. (tools/ui-check/jttytx.sh,
+     case 8: F9 a tenth of a second behind an over's end, Enter a quarter of a second behind one.) */
+  m_rigState.ptt (false);
+  /* the PTT, with guiUpdate ()'s four statements and in guiUpdate ()'s order: BEFORE the window is marked
+     transmitting - setRig () sends nothing once it is, where Tx frequency changes are not allowed meanwhile */
+  g_iptt = 1;
+  setRig ();
+  setXIT (ui->TxFreqSpinBox->value ());
+  Q_EMIT m_config.transceiver_ptt (true);       //Assert the PTT
+  m_tx_when_ready = true;
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("JTTY: the PTT is raised for a transmission");
+  if (!m_transmitting)
+    {
+      // as guiUpdate () marks every transmission's start: the Tx frequency held where the settings hold it, the
+      // controls, and the status told (the UDP clients' "transmitting")
+      m_transmitting = true;
+      if (!m_config.tx_QSY_allowed ()) ui->TxFreqSpinBox->setDisabled (true);
+      transmitDisplay (true);
+      statusUpdate ();
+    }
+}
+
+/* the transmit object wants stopTx (): its transmission has ended (the queue ran dry behind the last text), was
+   cancelled (Esc; only diddle was left; the diddle's limit), or failed (a watchdog of its own). stopTx () tells the
+   object in turn (stopped ()), whoever called it. */
+void MainWindow::jttyStopWanted (int why)
+{
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT (QString {"JTTY: the transmission ends (%1)"}.arg (JttyTransmit::Finished == why ? "finished"
+                   : JttyTransmit::Cancelled == why ? "cancelled" : JttyTransmit::TimedOut == why ? "timed out" : "failed"));
+  stopTx ();
+}
+
+// the lamp, the count of frames and the PTT button follow the transmit object
+void MainWindow::jttyTxChanged ()
+{
+  if (!m_jttyTx || !m_jttyLamp) return;
+  static char const * const colours[] = {"", "#99dd99", "#ff6666", "#ffb266", "#ff9999"};
+  QString const texts[] = {QString {}, tr ("Rx"), tr ("Tx"), tr ("Diddle"), tr ("Tx -> Rx")};
+  int const lamp {qBound (0, int (m_jttyTx->lamp ()), 4)};
+  if (m_jttyLamp->text () != texts[lamp])
+    {
+      m_jttyLamp->setText (texts[lamp]);
+      m_jttyLamp->setStyleSheet (lamp ? QString {"QLabel{background-color: %1; color: black; font-weight: bold; border-radius: 4px; padding: 2px 8px}"}
+                                          .arg (QLatin1String {colours[lamp]}) : QString {});
+    }
+  QString const count {m_jttyTx->framesTotal () > 0
+      ? tr ("Frames: %1/%2").arg (m_jttyTx->framesSent ()).arg (m_jttyTx->framesTotal ()) : QString {}};
+  if (m_jttyCount->text () != count) m_jttyCount->setText (count);
+  if (m_jttyPtt->isChecked () != m_jttyTx->armed ()) m_jttyPtt->setChecked (m_jttyTx->armed ());
+  QString tip {tr ("F9 turns the transmitter on and off: on, what is typed is sent as it is typed and diddle fills the gaps; "
+                   "off, what is queued is sent and the transmitter drops. Esc cancels at once.")};
+  if (!m_jttyTx->pendingText ().isEmpty ()) tip += "\n\n" + tr ("Still to be sent:") + "\n" + m_jttyTx->pendingText ();
+  if (!m_jttyTx->notice ().isEmpty ()) tip += "\n\n" + m_jttyTx->notice ();
+  if (m_jttyPtt->toolTip () != tip) m_jttyPtt->setToolTip (tip);
+}
+
+// a piece of our text has gone out whole: it is the message being sent, for the status bar's "Tx:" - as far as
+// forty characters of it (a piece is up to a message's eighty)
+void MainWindow::jttyTxSaid (QString const& text)
+{
+  m_curMsgTx = text.size () > 40 ? text.left (39) + QChar {0x2026} : text;
+  m_currentMessage = text; m_txShown.clear ();
+}
+
+/* an over has ended - the transmitter dropped, or the transmission was cancelled: what of it went out is filed in
+   ALL.TXT as one line, in the form of every mode's transmission, and is the "LastTx" of the status bar */
+void MainWindow::jttyOver (QString const& text)
+{
+  m_curMsgTx = text; m_currentMessage = text; m_txShown.clear ();   // (txShown (): what stopTx2 () shows as LastTx)
+  if (!(m_config.write_decoded () || m_config.write_decoded_debug ())) return;
+  QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
+  if (!f.open (QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) return;
+  QTextStream out (&f);
+  out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset() << ")"
+      << "  Transmitting " << qSetRealNumberPrecision (12)
+      << (m_freqNominal / 1.e6) << " MHz + " << ui->TxFreqSpinBox->value () <<"Hz  JTTY:  " << text << "\n";
+}
+
+void MainWindow::jttyMenuMark ()
+{
+  if (!m_jttyFtolGroup) return;
+  for (auto a : m_jttyFtolGroup->actions ()) a->setChecked (a->data ().toInt () == m_jttyFTol);
+  ui->actionJTTY_LowerCase->setChecked (m_jttyLowerCase);
+  if (m_jttyLines) m_jttyLines->setLowerCase (m_jttyLowerCase);
+}
+
+/* into JTTY or out of it (commonActions (), and the slot that does not come through it): the Detector's continuous
+   feed is on while the mode is, and off in every other - the audio then goes to the period's buffer alone, as it
+   always did. (Audio that comes through TCI does not pass the Detector; the mode's slot refuses the mode then.) */
+void MainWindow::jttyModeState ()
+{
+  bool const on {m_mode == "JTTY" && !m_tci};
+  jttyTxMode ();   // (step 2a) the transmit side follows the mode too
+  if (on == m_jttyOn) return;
+  m_jttyOn = on;
+  if (on) jttyNewContext ();
+  else Q_EMIT jttyContinuous (false, 0);
+}
+
+/* what is being received is another thing from here on - the mode entered, the dial moved: a new number, and the
+   dial it stands for. The Detector ends the reception under way and the next audio begins one under the new number. */
+void MainWindow::jttyNewContext ()
+{
+  m_jttyDial = static_cast<qint64> (m_freqNominal);
+  m_jttyDials.insert (++m_jttyContext, m_jttyDial);
+  m_jttyDials.remove (m_jttyContext - 16);   // the receptions of sixteen changes ago have ended long since
+  Q_EMIT jttyContinuous (true, m_jttyContext);
+}
+
+/* every block of audio while the mode is on (dataSink ()): the dial has moved - what follows is another reception's,
+   so that no message is put together from two frequencies and each line is filed under its own dial; and where the
+   receiver looks: the waterfall's range, the Rx frequency and F Tol, as they stand. */
+void MainWindow::jttyTick ()
+{
+  if (m_jttyOn && !m_diskData && static_cast<qint64> (m_freqNominal) != m_jttyDial) jttyNewContext ();
+  if (m_diskData) return;   // a recording's walk keeps what stood when it was opened (jttyPlayRecording ())
+  // the waterfall's range by its geometry as it stands (FmaxNow ()): Fmax () is what the last draw found
+  if (m_jttyReceiver)
+    m_jttyReceiver->setSearch (m_wideGraph->nStartFreq (), m_wideGraph->FmaxNow (), float (ui->RxFreqSpinBox->value ()), float (m_jttyFTol));
+  if (m_jttyLines) m_jttyLines->setSelection (float (ui->RxFreqSpinBox->value ()), float (m_jttyFTol));
+}
+
+// a reception has begun: what its lines are told with - their group, its moment, the dial, where the Rx frequency stood
+void MainWindow::jttyBegan (quint64 session, quint64 context, qint64 anchorUtcMs)
+{
+  JttyReception r;
+  r.group = ++m_jttyGroup;
+  r.anchor = QDateTime::fromMSecsSinceEpoch (anchorUtcMs, Qt::UTC);
+  r.dialHz = m_jttyDials.value (context, m_jttyDial);
+  r.myCall = m_config.my_callsign ();
+  r.file = false;
+  r.current = false;
+  r.center = float (ui->RxFreqSpinBox->value ());
+  r.tolerance = float (m_jttyFTol);
+  m_jttyReceptions.insert (session, r);
+}
+
+/* what the receiver said after a step: into the two windows. A reception that is still the one under way, with
+   the mode on, is shown by the Rx frequency and F Tol as they stand now; one that has been left - the dial moved,
+   the mode changed - by what stood when it began. */
+void MainWindow::jttySaid (JttyUpdates const& said)
+{
+  if (!m_jttyLines) return;
+  if (said.file && said.session != m_jttyFileRun) return;   // a recording overtaken by the next one opened
+  auto const it = m_jttyReceptions.constFind (said.file ? (said.session | (quint64 (1) << 63)) : said.session);
+  if (it == m_jttyReceptions.constEnd ()) return;
+  JttyReception r {it.value ()};
+  r.current = !said.file && m_mode == "JTTY" && said.context == m_jttyContext;
+  m_jttyLines->setFont (ui->decodedTextBrowser->contentFont ());
+  m_jttyLines->setSpotting (m_config.spot_to_psk_reporter ());
+  m_jttyLines->apply (said, r);
+}
+
+void MainWindow::jttyEnded (quint64 session)
+{
+  m_jttyReceptions.remove (session);
+}
+
+/* the audio a step needed was no longer there, or the mailbox ran over (the receiver's thread was kept from its work
+   for three minutes): the receiver has ended the reception. Where the Detector still holds it as under way
+   (restart) it is told to end it too, so that the next audio begins another; not when the mailbox ran over - its
+   publisher has begun another already, and that one would be cut (the review of step 1). The words are WSJT-X's. */
+void MainWindow::jttyLost (bool restart)
+{
+  statusBar ()->showMessage (tr ("JTTY receive audio was lost; decoding restarted."), 10000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("JTTY receive audio was lost; decoding restarted");
+  if (restart) Q_EMIT jttyEnd (jtty::reason_input_error);
+}
+
+/* a recording opened in the mode (diskDat ()): a copy of its samples goes to the receiver's thread, which walks it as
+   WSJT-X's window walks a file and as lib/jtty/jttyrx.f90 does (JttyReceiver::file ()). As far as 180 s of it are
+   read - the mode's period, WSJT-X's limit too. Its lines carry the moments its name gives (jttymode.h), or none. */
+void MainWindow::jttyPlayRecording ()
+{
+  if (!m_jttyReceiver) return;
+  int const n {qBound (0, int (dec_data.params.kin), jtty::period_s * 12000)};
+  QVector<qint16> samples (n);
+  std::copy (dec_data.d2, dec_data.d2 + n, samples.begin ());
+  QDateTime const start {jtty::recording_start (m_path)};
+  /* the waterfall's range by its geometry as it stands (FmaxNow ()), not as the last draw found it: a recording
+     opened right after the program's start was read as far as a range nothing had drawn yet (found by
+     tools/ui-check/jttyrx.sh), and the Wide Graph draws only every N Avg-th row (the review of step 1) */
+  m_jttyReceiver->setSearch (m_wideGraph->nStartFreq (), m_wideGraph->FmaxNow (), float (ui->RxFreqSpinBox->value ()), float (m_jttyFTol));
+  m_jttyReceptions.remove (m_jttyFileRun | (quint64 (1) << 63));
+  m_jttyReceiver->setFileRun (++m_jttyFileRun);
+  JttyReception r;
+  r.group = ++m_jttyGroup;
+  r.anchor = start;
+  r.dialHz = static_cast<qint64> (m_freqNominal);
+  r.myCall = m_config.my_callsign ();
+  r.file = true;
+  r.current = false;
+  r.center = float (ui->RxFreqSpinBox->value ());
+  r.tolerance = float (m_jttyFTol);
+  m_jttyReceptions.insert (m_jttyFileRun | (quint64 (1) << 63), r);
+  if (m_jttyLines) m_jttyLines->forgetFile ();
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT (QString {"JTTY recording: %1 samples, %2 to %3 Hz, Rx %4 Hz, F Tol %5"}.arg (n).arg (m_wideGraph->nStartFreq ())
+                   .arg (m_wideGraph->FmaxNow ()).arg (ui->RxFreqSpinBox->value ()).arg (m_jttyFTol));
+  Q_EMIT jttyFile (samples, m_jttyFileRun, 0, start.isValid () ? start.toMSecsSinceEpoch () : 0);
+}
+
+// a recording has been walked: the next one of "Decode remaining files in directory" may be opened
+void MainWindow::jttyFileDone (quint64 run, int lines)
+{
+  if (run != m_jttyFileRun) return;
+  if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"JTTY recording walked: %1 line(s)"}.arg (lines));
+  // the next recording when the waterfall's rows of this one are done too (diskDat ())
+  if (m_jttyDrawing) m_jttyFileEnded = true;
+  else if (m_diskData) m_startAnother = m_loopall;
+}
+
+/* a message has ended - complete, expired, or reception ended: its line in ALL.TXT, under the header of its own dial
+   and mode as every decode's is (decodeorigin.h), when decodes are written or the line names our call - the other
+   modes' rule. The line is jttymode.h's: the moment the message began, then WSJT-X's "freq dB  text". */
+void MainWindow::jttyLineEnded (QString const& line, QDateTime const& began, qint64 dialHz, bool /* file */, int /* terminal */)
+{
+  if (!(line.contains (m_baseCall, Qt::CaseInsensitive) || m_config.write_decoded () || m_config.write_decoded_debug ())) return;
+  QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
+  if (!f.open (QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append))
+    {
+      JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
+                                       , tr ("Cannot open \"%1\" for append: %2").arg (f.fileName ()).arg (f.errorString ()));
+      return;
+    }
+  QTextStream out (&f);
+  decode_origin::Origin const origin {dialHz, QStringLiteral ("JTTY")};
+  if (m_RxLog==1 || decode_origin::needs_header (origin, m_allTxtHeader.dial, m_allTxtHeader.mode))
+    {
+      out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss")
+          << "  " << qSetRealNumberPrecision (12) << (origin.dial / 1.e6) << " MHz  " << origin.mode << "\n";
+      m_RxLog=0;
+      m_allTxtHeader = origin;
+    }
+  out << jtty::all_txt_line (began.isValid () ? began : m_jtdxtime->currentDateTimeUtc2 (), line) << "\n";
+}
+
+/* a completed "CQ call", "DE call" or "call call" line of a standard call that is not ours (jttylines.h, WSJT-X's
+   rule): to PSK Reporter as WSJT-X sends it - the mode JTTY, the moment the message began, the grid when one
+   follows the call and none otherwise. This program's own, as for every mode here: not a call whose country
+   cty.dat does not know. */
+void MainWindow::jttySpot (QString const& call, QString const& grid, qint64 frequencyHz, int snr, QDateTime const& began)
+{
+  if (!m_config.spot_to_psk_reporter () || countryUnknown (call)) return;
+  pskSetLocal (m_config.bands ()->find (static_cast<Frequency> (frequencyHz)));
+  psk_Reporter->addRemoteStation (call, grid, QString::number (frequencyHz), "JTTY", QString::number (snr),
+                                  QString::number (began.toSecsSinceEpoch ()));
+}
+
 void MainWindow::on_actionFT8_triggered()
 {
   if (m_mode=="WSPR-2") killFile();
@@ -12750,7 +13752,7 @@ void MainWindow::on_actionFT8_triggered()
 void MainWindow::on_actionJT65_triggered()
 {
   if (m_mode=="WSPR-2") killFile();
-  if(messages_77bit (m_mode) or m_mode=="T10" or m_mode.left(4)=="WSPR") {   // CE3TSK 2026-11-17: MSK144 (modetiming.h)
+  if(messages_77bit (m_mode) or m_mode=="T10" or m_mode.left(4)=="WSPR" or m_mode=="JTTY") {   // CE3TSK 2026-11-17: MSK144 (modetiming.h); 2026-12-07: JTTY
 // If coming from FT,T10 or WSPR mode, pretend temporarily that we're coming
 // from JT9 and click the pbTxMode button
     m_modeTx="JT9";
@@ -12808,6 +13810,7 @@ void MainWindow::on_actionWSPR_2_triggered()
   m_wideGraph->setMode(m_mode);
   m_wideGraph->setModeTx(m_modeTx);
   mskModeState ();   // CE3TSK 2026-11-17: out of MSK144 - this slot does not come through commonActions ()
+  jttyModeState ();  // CE3TSK 2026-12-07: and out of JTTY
   ui->TxFreqSpinBox->setValue(ui->WSPRfreqSpinBox->value());
   ui->pbTxMode->setText(tr("Tx WSPR"));
   ui->pbTxMode->setEnabled(false);
@@ -12872,6 +13875,7 @@ void MainWindow::commonActions ()
   if (m_mode=="FT2") m_nsps=3456;   // CE3TSK: half the block, so the waterfall keeps its rate in a half-length period
   if (m_mode=="MSK144") m_nsps=msk144::window;   // CE3TSK 2026-11-17: the Detector's block is half of it, 3584 - a window ends at each
   mskModeState ();                               // the Fast Graph is MSK144's alone, and so are the frequency boxes at 1500 Hz
+  jttyModeState ();                              // CE3TSK 2026-12-07 (JTTY step 1a): the Detector's continuous feed is JTTY's alone
   m_FFTSize = m_nsps / 2;
   if (m_tci) Q_EMIT m_config.transceiver_blocksize(m_FFTSize);
   else Q_EMIT FFTSize (m_FFTSize);
@@ -12883,6 +13887,7 @@ void MainWindow::commonActions ()
   QString t;
   if (m_mode=="MSK144") t = "UTC     dB    T "+tr("Freq   Message");   // CE3TSK 2026-11-17: T, the moment in the period
   else if (m_mode.startsWith("FT") || m_mode=="Q65") t = "UTC     dB   DT "+tr("Freq   Message");   // CE3TSK 2026-12-01: Q65's lines carry seconds too
+  else if (m_mode=="JTTY") t = "UTC    "+tr("Freq  dB  Message");   // CE3TSK 2026-12-07: a JTTY line is "hhmmss freq dB  text" (jttylines.h)
   else t = "UTC   dB   DT "+tr("Freq   Message");
   ui->decodedTextLabel->setTextFormat(Qt::PlainText); ui->decodedTextLabel->setText(t);
   setBandLabelColour ("#fdedc5");
@@ -12992,6 +13997,12 @@ void MainWindow::on_TxFreqSpinBox_valueChanged(int n)
   if(txLockInEffect ()) ui->RxFreqSpinBox->setValue(n);   // CE3TSK
   if (m_tci) Q_EMIT m_config.transceiver_trfrequency(n - m_XIT);
   else Q_EMIT transmitFrequency (n - m_XIT);
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): and JTTY's transmit object, whose tones are made when text is
+     committed: what is made from now on goes out on the new frequency, as the Modulator's tone follows it in the
+     other modes. What is queued already stays where it was made - a frame or two of text typed as it goes, but all
+     of a box that was sent at once; and with a rig in split whose Tx dial moves with the Tx frequency that part
+     goes out beside both frequencies (WSJT-X the same; JTTY_PLAN.md 8f, open for the operator) */
+  if (m_jttyTx) { m_jttyTx->setTxFrequency (n - m_XIT); m_jttyTx->setShownFrequency (n); }
   statusUpdate ();
 }
 
@@ -13663,6 +14674,8 @@ void MainWindow::on_rptSpinBox_valueChanged(int n)
 
 void MainWindow::on_tuneButton_clicked (bool checked)
 {
+  // CE3TSK 2026-12-07 (JTTY step 2a): not beside JTTY's own audio - the output plays one source (jttytxstream.h)
+  if (checked && jttyTransmitting ()) { ui->tuneButton->setChecked (false); statusBar ()->showMessage (tr ("JTTY is transmitting"), 10000); return; }
   static bool lastChecked = false;
   if (lastChecked == checked) return;
   lastChecked = checked;
@@ -13741,6 +14754,11 @@ void MainWindow::on_stopTxButton_clicked()                    //Stop Tx
 //  if(m_autofilter && m_autoseq && m_filter) autoFilter (false);
   if(m_filter && (m_FilterState==1 || m_FilterState==2)) autoFilter (false);
   if(!m_transmitting && g_iptt==1) m_haltTrans=true;
+  /* CE3TSK 2026-12-07 (JTTY step 2a, its review): a JTTY transmission is halted whatever guiUpdate () has seen of
+     it - one begun since its last tick has no "Tx ok" of the tick before to fall from, and went on, keyed -, and
+     what waits for the PTT to come down (F9 or Enter pressed right behind an over's end) is dropped */
+  if (jttyTransmitting ()) m_haltTrans=true;
+  else if (m_jttyTx) m_jttyTx->cancelWaiting ();
   if (m_haltTxWritten) m_haltTxWritten=false;
   else writeHaltTxEvent("Halt Tx button clicked ");
   if(m_transmitting && m_skipTx1 && !m_hisCall.isEmpty() && (m_ntx==2 || m_QSOProgress==REPORT)) m_qsoHistory.remove(m_hisCall);
@@ -14102,7 +15120,21 @@ void MainWindow::rigFailure (QString const& reason, QString const& detail)
 void MainWindow::transmit (double snr)
 {
   double toneSpacing=0.0;
-  if (m_modeTx == "FT8") {
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): JTTY's audio is its own device's, which plays the queue the
+     transmit object fills (jttytxstream.h) - started here, where the Modulator is started in the other modes */
+  if (m_modeTx == "JTTY" && !m_tune) {
+    if (m_jttyTx) Q_EMIT jttyStartStream (m_jttyTx->epoch (), m_soundOutput, m_config.audio_output_channel ());
+    return;
+  }
+  /* and Tune in the mode is the Modulator's carrier on the Tx frequency, as in every mode: started with FT8's
+     symbol, which is only the measure of how long a carrier may last (txstart.h, tune_end_frame), and no tone
+     spacing - the carrier is the one tone. (Found by tools/ui-check/jttytx.sh, case 7: a keyed rig and no audio.) */
+  if (m_modeTx == "JTTY") {
+    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_FT8_SYMBOLS,1920.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
+    else Q_EMIT sendMessage (NUM_FT8_SYMBOLS,1920.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
+                        m_config.audio_output_channel(),true,snr,m_TRperiod);
+  }
+  else if (m_modeTx == "FT8") {
 //    toneSpacing=12000.0/1920.0;
     toneSpacing=-3.0; //GFSK wave
     if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_FT8_SYMBOLS,1920.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
@@ -14528,7 +15560,10 @@ void MainWindow::replayDecodes ()
   // is not checked
 
   // attempt to parse the decoded text
-  Q_FOREACH (auto const& message, ui->decodedTextBrowser->toPlainText ().split ('\n', SkipEmptyParts))
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, its review): JTTY's lines stand in this window too and are no decode
+     lines - read as one, a line went out with its frequency for the report and half its text for the mode. The
+     window's text without them (jttylines.h; decision 14: JTTY's decodes are not sent). */
+  Q_FOREACH (auto const& message, JttyLines::plainTextWithout (*ui->decodedTextBrowser->document ()).split ('\n', SkipEmptyParts))
     {
       if (message.size() >= 4 && message.left (4) != "----") {
           QStringList parts = message.split (' ', SkipEmptyParts);

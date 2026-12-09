@@ -5245,6 +5245,19 @@ list. The list can be maintained in Settings (F2).</string>
      <addaction name="separator"/>
      <addaction name="menuQ65_Threads"/>
     </widget>
+    <widget class="QMenu" name="menuJTTY_decoding">
+     <property name="title">
+      <string>JTTY decoding</string>
+     </property>
+     <widget class="QMenu" name="menuJTTY_FTol">
+      <property name="title">
+       <string>F Tol</string>
+      </property>
+     </widget>
+     <addaction name="menuJTTY_FTol"/>
+     <addaction name="separator"/>
+     <addaction name="actionJTTY_LowerCase"/>
+    </widget>
     <widget class="QMenu" name="menuFT8_bandwidth">
      <property name="title">
         <string>FT* decode bandwidth</string>
@@ -5274,6 +5287,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="menuFT2_decoding"/>
     <addaction name="menuMSK144_decoding"/>
     <addaction name="menuQ65_decoding"/>
+    <addaction name="menuJTTY_decoding"/>
     <addaction name="menuJT9_decoding"/>
    </widget>
    <widget class="QMenu" name="menuSave">
@@ -5340,6 +5354,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="actionT10"/>
     <addaction name="actionMSK144"/>
     <addaction name="actionQ65"/>
+    <addaction name="actionJTTY"/>
     <addaction name="actionWSPR_2"/>
    </widget>
    <widget class="QMenu" name="menuMisc">
@@ -7702,6 +7717,28 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="toolTip">
     <string>Q65: WSJT-X's mode for weak and spread signals on 6 m and above - scatter, EME. Its T/R period, sub-mode, F Tol and the decoder's settings are in the Decode menu, under Q65 decoding.</string>
+   </property>
+  </action>
+  <action name="actionJTTY">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>JTTY</string>
+   </property>
+   <property name="toolTip">
+    <string>JTTY: WSJT-X's keyboard mode for RTTY-style contest exchanges and chat. It has no periods: every signal in the passband is read all the time, and each message is shown as it grows. F Tol is in the Decode menu, under JTTY decoding. This version receives only.</string>
+   </property>
+  </action>
+  <action name="actionJTTY_LowerCase">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Lower case</string>
+   </property>
+   <property name="toolTip">
+    <string>JTTY: received text is shown in lower case.</string>
    </property>
   </action>
   <action name="actionQ65_Fast">

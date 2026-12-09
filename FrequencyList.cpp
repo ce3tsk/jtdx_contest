@@ -210,6 +210,23 @@ namespace
       {5760200000, Modes::Q65, IARURegions::ALL,true},
       {10368200000, Modes::Q65, IARURegions::ALL,true},
       {24048200000, Modes::Q65, IARURegions::ALL,true},
+
+      /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a, decision 9): JTTY's rows are WSJT-X 3.3.0-beta11's eleven
+         (models/FrequencyList.cpp), one a band from 160 m to 2 m and each its band's default in the mode: JT9's
+         dial frequency on 160, 80, 40 and 17 m, the conventional RTTY frequency on 30 and 12 m and 10 kHz above
+         it on 20, 15 and 10 m. They are added once to a profile that already has a table (Configuration.cpp,
+         "JTTYFrequenciesSeeded"). */
+      {1839000, Modes::JTTY, IARURegions::ALL,true},
+      {3572000, Modes::JTTY, IARURegions::ALL,true},
+      {7078000, Modes::JTTY, IARURegions::ALL,true},
+      {10140000, Modes::JTTY, IARURegions::ALL,true},
+      {14090000, Modes::JTTY, IARURegions::ALL,true},
+      {18104000, Modes::JTTY, IARURegions::ALL,true},
+      {21090000, Modes::JTTY, IARURegions::ALL,true},
+      {24920000, Modes::JTTY, IARURegions::ALL,true},
+      {28090000, Modes::JTTY, IARURegions::ALL,true},
+      {50160000, Modes::JTTY, IARURegions::ALL,true},
+      {144160000, Modes::JTTY, IARURegions::ALL,true},
 	  
     };
 }

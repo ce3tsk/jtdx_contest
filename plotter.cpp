@@ -498,7 +498,7 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
   if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="T10" or m_mode=="Q65") {   // CE3TSK 2026-12-01: Q65 too
     x1=XfromFreq(m_rxFreq); x2=XfromFreq(m_rxFreq+bw);
     painter0.drawLine(x1,24,x1,30); painter0.drawLine(x1,28,x2,28); painter0.drawLine(x2,24,x2,30);
-    if(m_mode=="Q65") {
+    if(m_mode=="Q65" || m_mode=="JTTY") {   // CE3TSK 2026-12-07 (JTTY step 1b): JTTY's F Tol the same way
       // F Tol: the decoder looks for the signal this far either side of the Rx frequency - a thin bar above the mark
       QPen penTol(Qt::green, 1);
       painter0.setPen(penTol);
@@ -592,6 +592,9 @@ float CPlotter::signalBandwidth() const
   else if(m_modeTx=="JT65") bw=66.0*11025.0/4096.0;
   else if(m_modeTx=="JT9") bw=9.0*12000.0/m_nsps;
   else if(m_modeTx=="T10") bw=9.0*4.0*12000.0/6912.0;
+  // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1b): JTTY - four tones a symbol rate apart, 31.25 baud (384 samples a symbol):
+  // from the lowest tone, which is the frequency a message is told with, to the highest - WSJT-X's mark
+  else if(m_mode=="JTTY") bw=3*12000.0/384.0;
   /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): Q65 - 65 tones, the sub-mode's 1 to 32 times the symbol rate apart;
      the symbol is 1800, 3600, 7200, 16000 or 41472 samples by the period (WSJT-X's DrawOverlay ()) */
   else if(m_mode=="Q65") {
@@ -997,6 +1000,16 @@ void CPlotter::setCqOrigin(qint64 dial, QString const& mode, bool replay)
 void CPlotter::setTopJT65(int n) { m_topJT65=n; }
 void CPlotter::setModeTx(QString modeTx) { m_modeTx=modeTx; }
 int CPlotter::Fmax() { return m_fMax; }
+/* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, its review): Fmax () is what the last draw found - nothing before the
+   first, and the Wide Graph draws only every N Avg-th block. JTTY's receiver is told the waterfall's range when a
+   recording is handed over and at every block of audio, drawn or not: the same figure by the same rule, from the
+   width, the start frequency and the bins a pixel as they stand. Before the plot has had a size nothing is
+   on the screen to follow: 5000, the whole of what is received. */
+int CPlotter::fmaxNow()
+{
+  if (!m_Size.isValid () || m_Size.width () <= 0 || m_fSpan <= 0.0) return 5000;
+  return int (FreqfromX (XfromFreq (5000.0)));
+}
 void CPlotter::setDialFreq(double d)
 {
   // the CQ calls stand over audio frequencies: shown only while the dial is within 50 Hz of the one each was heard on

@@ -360,7 +360,7 @@ int ADIF::getCount(const QString mode)
 bool ADIF::addQSOToFile(const QString hisCall, const QString hisGrid, const QString mode, const QString rptSent, const QString rptRcvd, QDateTime const& dateTimeOn, QDateTime const& dateTimeOff, const QString band,
                         const QString comments, const QString name, const QString strDialFreq, const QString m_myCall, const QString m_myGrid, const QString m_txPower,const bool send_to_eqsl,
                         QString const& propMode, QString const& satName, QString const& satMode, QString const& freqRx,
-                        QString const& bandRx)
+                        QString const& bandRx, QString const& more)
 {
     QFile f2(_filename);
     if (!f2.open(QIODevice::Text | QIODevice::Append))
@@ -381,7 +381,8 @@ bool ADIF::addQSOToFile(const QString hisCall, const QString hisGrid, const QStr
         t="<call:" + QString::number(hisCall.length()) + ">" + hisCall;
         QString const gridsquare {adif_gridsquare (hisGrid)};   /* CE3TSK 2026-10-14: 8 at most (logfields.h) */
         t+=" <gridsquare:" + QString::number(gridsquare.length()) + ">" + gridsquare;
-        if (mode == "FT4" || mode == "FT2" || mode == "Q65") t+=" <mode:4>MFSK <submode:" + QString::number(mode.length()) + ">" + mode;   // CE3TSK: FT2 too; 2026-12-01: and Q65
+        if (mode == "JTTY") t+=" <mode:4>MFSK <submode:4>JTTY";   // CE3TSK 2026-12-08 (JTTY step 2c): as WSJT-X logs the mode
+        else if (mode == "FT4" || mode == "FT2" || mode == "Q65") t+=" <mode:4>MFSK <submode:" + QString::number(mode.length()) + ">" + mode;   // CE3TSK: FT2 too; 2026-12-01: and Q65
         else t+=" <mode:" + QString::number(mode.length()) + ">" + mode;
         t+=" <rst_sent:" + QString::number(rptSent.length()) + ">" + rptSent;
         t+=" <rst_rcvd:" + QString::number(rptRcvd.length()) + ">" + rptRcvd;
@@ -404,6 +405,7 @@ bool ADIF::addQSOToFile(const QString hisCall, const QString hisGrid, const QStr
         /* CE3TSK 2026-11-13 (TODO.md 3.-247): a satellite QSO - WSJT-X's four fields (logbook.cpp) and BAND_RX, written by
            satlog.h's one writer, as the loggers' record is */
         t+=sat_log::adif ({propMode, satName, satMode, bandRx, freqRx}, false);
+        t+=more;   /* CE3TSK 2026-12-08 (JTTY step 2c): a JTTY QSO's exchange */
         if (send_to_eqsl) t+=" <eqsl_qsl_sent:1>Y";
         t+=" <eor>";
         out << t <<

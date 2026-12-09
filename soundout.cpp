@@ -3,6 +3,7 @@
 #include <QAudioDeviceInfo>
 #include <QAudioOutput>
 #include <QSysInfo>
+#include <QElapsedTimer>
 #include <qmath.h>
 #include <QDebug>
 
@@ -73,7 +74,10 @@ void SoundOutput::restart (QIODevice * source)
   //  qDebug() << "B" << m_stream->bufferSize() <<
   //  m_stream->periodSize() << m_stream->notifyInterval();
   m_stream->setCategory ("production");
+  QElapsedTimer clock;   // CE3TSK 2026-12-08: the device's own start, timed (soundout.h, started ())
+  clock.start ();
   m_stream->start (source);
+  Q_EMIT started (clock.elapsed ());
 }
 
 void SoundOutput::suspend ()
@@ -87,6 +91,11 @@ void SoundOutput::reset ()
 
 void SoundOutput::stop ()
 { if(m_stream) { m_stream->stop (); audioError (); } }
+
+int SoundOutput::unplayedBufferBytes () const   // CE3TSK 2026-12-07 (JTTY step 2a): soundout.h
+{
+  return m_stream ? m_stream->bufferSize () : 0;
+}
 
 qreal SoundOutput::attenuation () const
 { return -(20. * qLn (m_volume) / qLn (10.)); }

@@ -79,6 +79,7 @@ public:
   void setModeTx(QString modeTx);
   void SetPercent2DScreen(int percent);
   int  Fmax();
+  int  fmaxNow();   // CE3TSK 2026-12-07 (JTTY step 1): the top frequency by the geometry as it stands, with nothing drawn
   void setDialFreq(double d);
   void setCurrent(bool b) {m_bCurrent = b;}
   bool current() const {return m_bCurrent;}

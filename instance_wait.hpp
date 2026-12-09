@@ -5,7 +5,8 @@
 //
 // main ()'s instance lock is held until the program's end, and the end may rightly take seconds after the window
 // is gone: thread_shutdown.hpp waits for the rig's shutdown - PTT off, the split restored, the rig closed - up to
-// rig_msecs, and for the audio and the MSK144 thread up to audio_msecs each. A start in that time found the lock
+// rig_msecs, and for the audio thread, the MSK144 thread and (2026-12-07) JTTY's up to audio_msecs each. A start in
+// that time found the lock
 // held and asked at once "Another instance may be running, try to remove stale lock file?" - of a lock that is not
 // stale, and that no answer removes while its owner lives (reported by JQ3GAP on rc13 for Windows 11: the window
 // gone, jtdx.exe still in Task Manager, the question at the next start). So the start now tries for as long as a
@@ -29,13 +30,14 @@
 namespace instance_wait
 {
   // How long a start waits before it asks: as long as a close waits for its worker threads with each of them at
-  // its limit - the rig thread, the audio thread and the MSK144 thread (thread_shutdown.hpp) - and a margin for
+  // its limit - the rig thread, the audio thread, the MSK144 thread and the JTTY thread (thread_shutdown.hpp) - and
+  // a margin for
   // what is done around them. Not counted, because each needs something still running at the close and comes on
   // top of a rig at its limit: a web fetch in flight on Windows whose handle does not let go (WinHttpFetch.cpp,
   // 10 s each), a TQSL test (Configuration.cpp) and a LoTW upload (qsoupload.cpp) still running (3 s each). A
   // close that long meets the old question, as every close did before.
   constexpr int margin_msecs {5000};
-  constexpr int limit_msecs {static_cast<int> (thread_shutdown::rig_msecs + 2 * thread_shutdown::audio_msecs) + margin_msecs};
+  constexpr int limit_msecs {static_cast<int> (thread_shutdown::rig_msecs + 3 * thread_shutdown::audio_msecs) + margin_msecs};
   // One try's length. QLockFile sleeps inside it, and the note's button is read after it.
   constexpr int step_msecs {100};
   // Nothing is shown for a wait shorter than this: a close's last moment, a restart by a script.

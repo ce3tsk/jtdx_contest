@@ -639,8 +639,15 @@ namespace JTDX
          last state is what the operator saw as "at the end it unsqueezes", with the button drawn
          over its neighbour. Traced with a resize watcher that logged which pass was running.
          One write, final value, no transient. */
-      int floor_w {button ? qMax (from_ui.x (), qMin (hint.width (), label_width (button)))
-                          : from_ui.x ()};
+      /* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2b, its review): ...but not a button that has said it takes what
+         width there is - an Ignored horizontal policy, which narrowable () above already reads as "the layout is
+         free to shrink it, and a minimum pinned there RAISES the floor". JTTY's macro keys are such: sixteen
+         legends in a grid, their labels the operator's to write. With the label's floor each of them, the page
+         of the message tabs they stand on - and so the main window's minimum - was as wide as the longest label
+         of four keys in a row. Such a button may be drawn narrower than its label; nothing widens for it. */
+      bool const takes_what_there_is {button && QSizePolicy::Ignored == child->sizePolicy ().horizontalPolicy ()};
+      int floor_w {button && !takes_what_there_is ? qMax (from_ui.x (), qMin (hint.width (), label_width (button)))
+                                                  : from_ui.x ()};
       if (narrow_allowance () > 0 && narrowable (child))
         {
           /* the floor Qt will actually use: an explicit minimumWidth overrides minimumSizeHint,

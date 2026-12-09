@@ -416,6 +416,13 @@ int WideGraph::Fmax()                                              //Fmax
   return n;
 }
 
+int WideGraph::FmaxNow()   // CE3TSK 2026-12-07 (JTTY step 1): plotter.cpp fmaxNow ()
+{
+  int n=ui->widePlot->fmaxNow();
+  if(n>5000) n=5000;
+  return n;
+}
+
 int WideGraph::fSpan()
 {
   return ui->widePlot->fSpan ();

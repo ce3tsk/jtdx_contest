@@ -27,6 +27,9 @@ inline double tr_period_of (QString const& mode)
   if (mode == "FT8") return 15.0;
   if (mode == "FT4") return 7.5;
   if (mode == "FT2") return 3.75;
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): JTTY has no periods; the program's clockwork needs one and has
+     WSJT-X's, 180 s (jttymode.h period_s) */
+  if (mode == "JTTY") return 180.0;
   return 60.0;
 }
 
@@ -185,8 +188,10 @@ inline bool messages_77bit (QString const& mode)
  * (MainWindow::modeOffered ()); with the key on the program is the one it was before the key. */
 /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): Q65 the same way, behind [Common] Q65Enabled - the mode is
  * being built and has not been on the air. */
-inline bool mode_offered (QString const& mode, bool msk144Enabled, bool q65Enabled)
+/* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): JTTY the same way, behind [Common] JTTYEnabled - WSJT-X has
+ * not released the mode, and it is being built here. Asked without the key, the mode is not offered. */
+inline bool mode_offered (QString const& mode, bool msk144Enabled, bool q65Enabled, bool jttyEnabled = false)
 {
-  return (mode != "MSK144" || msk144Enabled) && (mode != "Q65" || q65Enabled);
+  return (mode != "MSK144" || msk144Enabled) && (mode != "Q65" || q65Enabled) && (mode != "JTTY" || jttyEnabled);
 }
 #endif

@@ -359,6 +359,7 @@ void DisplayText::setContentFont(QFont const& font)
 {
 //  setFont (font);
   m_charFormat.setFont (font);
+  contentFont_ = font;   // CE3TSK 2026-12-07 (JTTY step 1): as it was set, for the lines jttylines.h writes
   bold_ = font.bold();
   m_charFormat.setFontItalic(false);
 //  selectAll ();
@@ -381,6 +382,8 @@ void DisplayText::mouseDoubleClickEvent(QMouseEvent *e)
 {
   bool ctrl = (e->modifiers() & Qt::ControlModifier);
   bool alt = (e->modifiers() & Qt::AltModifier);
+  clickPosition_ = cursorForPosition (e->pos ()).position ();   // CE3TSK 2026-12-08 (JTTY step 2c): kept for the asking
+  clickModifiers_ = e->modifiers ();
   QTextEdit::mouseDoubleClickEvent(e);
   emit(selectCallsign(alt,ctrl));
 }
@@ -402,7 +405,18 @@ void DisplayText::appendText(QString const& text, QString const& bg, QString con
     if (toolTip.isEmpty ()) m_charFormat.clearProperty (QTextFormat::TextToolTip);
     else m_charFormat.setToolTip (toolTip);
     auto cursor = textCursor ();
-    if (scroll_) {
+    /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, its review): with Scroll on the new line is written into the window's
+       first block and a line break behind it - and Qt leaves a block's user data with the block that stays at the
+       place, the FIRST of the two, whichever way the break is put in (WSJT-X's JttyReceiveLine says so too where it
+       writes above its own first line). A JTTY line carries such data: WSJT-X's line object marks the blocks it
+       writes, finds its lines again by the mark, and jttylines.h tells a JTTY line from a decode line by it.
+       Written above the window's first line when that is JTTY's, the new line took the mark: it counted as a JTTY
+       line - no double click on it, left out of the UDP Replay - and the JTTY line under it as a decode line, never
+       rewritten again. While the window's first line is JTTY's the new line goes to the window's END instead, as
+       with Scroll off: out of its order until the window is erased, and nothing breaks. (JTTY's own lines are
+       written downwards whatever Scroll says - JTTY_PLAN.md, open.) */
+    bool const top {scroll_ && document ()->firstBlock ().userData () == nullptr};
+    if (top) {
         if (document ()->blockCount() == 10000) {
             cursor.movePosition(QTextCursor::Down, QTextCursor::MoveAnchor, 9998);
             cursor.select(QTextCursor::LineUnderCursor);
@@ -523,7 +537,7 @@ void DisplayText::appendText(QString const& text, QString const& bg, QString con
     } else {
         cursor.insertText (text.trimmed(),m_charFormat);
     }
-    if (scroll_ && !overwrite) cursor.insertText ("\n");
+    if (top && !overwrite) cursor.insertText ("\n");
     else cursor.movePosition (QTextCursor::StartOfLine);
     setTextCursor (cursor);
     ensureCursorVisible ();

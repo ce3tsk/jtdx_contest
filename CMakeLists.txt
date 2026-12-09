@@ -261,6 +261,7 @@ set (wsjtx_CXXSRCS
   qsohistory.cpp
   psk_reporter.cpp
   Modulator.cpp
+  jttytxstream.cpp
   Detector.cpp
   logqso.cpp
   exportcabrillo.cpp
@@ -456,6 +457,39 @@ set (wsjt_FSRCS
   lib/q65/decode_q65.f90
   lib/q65/q65_program.f90
   lib/q65/q65_files.f90
+  # CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): JTTY - WSJT-X 3.3.0-beta11's receiver, its packer of a frame's text and
+  # its waveform, as they are: test/jtty_verbatim.sh holds every line of them that is not WSJT-X's. In the library for
+  # the four tools below; neither the program nor jtdxjt9 calls any of it before step 1. This program's own:
+  # jtty_pack28.f90 (what stands between them and this program's packjt77). packjt77_grammar.f90 is WSJT-X's module
+  # of that name - JTTY takes the table of the ARRL sections from it, which is part of what is on the air;
+  # waveform_kernels.f90 and ft8_waveform_generator.f90 are the pulse and the wave WSJT-X's JTTY is made with (this
+  # program's FT8 keeps its own, lib/gen_ft8wave.f90)
+  lib/jtty/jtty_pack28.f90
+  lib/jtty/packjt77_grammar.f90
+  lib/jtty/waveform_kernels.f90
+  lib/jtty/ft8_waveform_generator.f90
+  lib/jtty/jtty_tbcc_code_profile.f90
+  lib/jtty/tbcc.f90
+  lib/jtty/jtty_fec_mod.f90
+  lib/jtty/jtty_source_codec.f90
+  lib/jtty/jtty_mod.f90
+  lib/jtty/jtty_tbcc_list_decoder.f90
+  lib/jtty/jtty_tbcc_decoder.f90
+  lib/jtty/jtty_frequency_mixer.f90
+  lib/jtty/jtty_payload_correlators.f90
+  lib/jtty/jttycom.f90
+  lib/jtty/jtty_filler.f90
+  lib/jtty/jtty_mdecode.f90
+  lib/jtty/jtty_receive_context.f90
+  lib/jtty/jtty_decode.f90
+  lib/jtty/rjtty_sub.f90
+  lib/jtty/jtty_peakup.f90
+  lib/jtty/jtty_block_pow.f90
+  lib/jtty/ana64a.f90
+  lib/jtty/genjtty.f90
+  lib/jtty/gen_jttywave.f90
+  lib/jtty/gen_syncwave.f90
+  lib/jtty/subtract_jtty.f90
   # CE3TSK 2026-11-17 (MSK144_PLAN.md step 0): the MSK144 decoder - WSJT-X 3.0.2's routines, in file mode only
   # (jtdxjt9 --msk144). msk144sim and msk144code are programs of their own, below
   lib/msk144/analytic.f90
@@ -692,6 +726,13 @@ if (CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
     lib/msk144/msk40_freq_search.f90
     lib/msk144/tweak1.f90
     PROPERTIES COMPILE_FLAGS -ffp-contract=off)
+endif ()
+
+# CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): WSJT-X's own flag for this file of its - the table of 65536 sines is one
+# array constructor, and GNU Fortran's limit when none is given is one entry below that (WSJT-X 3.3.0-beta11,
+# CMake/Sources.cmake: "-fmax-array-constructor=65536"). test/jtty_wiring.sh
+if (CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
+  set_source_files_properties (lib/jtty/waveform_kernels.f90 PROPERTIES COMPILE_FLAGS -fmax-array-constructor=65536)
 endif ()
 
 set (ka9q_CSRCS
@@ -1326,6 +1367,8 @@ if (UPDATE_TRANSLATIONS)
   message (STATUS "UPDATE_TRANSLATIONS option is set.")
   qt5_create_translation (
     QM_FILES ${wsjt_qt_UISRCS} ${wsjtx_UISRCS} ${wsjt_qt_CXXSRCS} ${wsjtx_CXXSRCS}
+    jttytransmit.cpp      # CE3TSK 2026-12-07 (JTTY step 2a, its review): the one file of wsjt_jtty with strings of its own
+    jttymacros.cpp widgets/JttyMacroEditor.cpp      # (step 2b) and these two: the macros' words, WSJT-X's editor
     ${TS_FILES}
     OPTIONS -source-language en_US
     )
@@ -1456,6 +1499,35 @@ endif (WIN32)
 add_library (wsjt_qtmm STATIC ${wsjt_qtmm_CXXSRCS} ${wsjt_qtmm_GENUISRCS})
 target_link_libraries (wsjt_qtmm Qt5::Multimedia)
 
+# CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a, the plan's decision 4 d): JTTY's C++ in a library of its own, built as
+# C++17. WSJT-X 3.3.0-beta11's JTTY files are C++17 and are taken as they are (JttyDecoder.hpp, JttyReceiveHistory.hpp,
+# JttyReceiveLine.hpp, widgets/JttyMessages.hpp, lib/jtty/JttyTransmit.*, lib/jtty/JttyUnicode.cpp - at WSJT-X's own
+# paths, held by test/jtty_verbatim.sh); this program's two files around them (jttyreceiver.cpp, the receiver's
+# thread; jttylines.cpp, its lines in the two windows) read them and are built the same way. Everything else of the
+# program stays gnu++11 and sees JTTY through jttyreceiver.h, jttylines.h and WSJT-X's JttyReceiveAudio.hpp alone,
+# which are valid in both (test/jtty_wiring.sh compiles each as gnu++11). The option stands behind the standard
+# the whole build is given, and the last one named is the one the compiler takes.
+set (wsjt_jtty_CXXSRCS
+  jttyreceiver.cpp
+  jttylines.cpp
+  lib/jtty/JttyTransmit.cpp
+  lib/jtty/JttyUnicode.cpp
+  jttytransmit.cpp
+  Audio/TxAudioQueue.cpp
+  Modulator/JttyPcmFifo.cpp
+  widgets/JttyMacroSets.cpp
+  widgets/JttyKeyRouter.cpp
+  widgets/JttyMacroEditor.cpp
+  jttymacros.cpp
+  )
+add_library (wsjt_jtty STATIC ${wsjt_jtty_CXXSRCS})
+if (APPLE)
+  target_compile_options (wsjt_jtty PRIVATE -std=c++17)
+else (APPLE)
+  target_compile_options (wsjt_jtty PRIVATE -std=gnu++17)
+endif (APPLE)
+target_link_libraries (wsjt_jtty Qt5::Widgets)
+
 add_executable (ft4sim lib/ft4/ft4sim.f90 jtdx.rc)
 target_link_libraries (ft4sim wsjt_fort wsjt_cxx)
 target_include_directories (ft4sim PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)   # CE3TSK
@@ -1484,6 +1556,28 @@ target_include_directories (q65sim PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
 add_executable (q65code lib/q65/q65code.f90 jtdx.rc)
 target_link_libraries (q65code wsjt_fort wsjt_cxx)
 target_include_directories (q65code PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
+
+# CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): JTTY's four tools, none installed. WSJT-X 3.3.0-beta11's three, as they
+# are: sjtty writes recordings of a simulated transmission (message, frequency, DT, Doppler spread or an ITU
+# channel, delay, samples a symbol, number of files, SNR) or, given a message alone, says how it is packed;
+# sjtty_qrm writes a band full of signals; rjtty reads recordings through the receiver's inner entry, frame by frame.
+# And jttyrx, this program's: recordings through the receiver as WSJT-X's window feeds it from a file, and as the
+# running program's receiver will be fed (step 1) - the instrument of test/decode/jttyequal.sh
+add_executable (sjtty lib/jtty/sjtty.f90 jtdx.rc)
+target_link_libraries (sjtty wsjt_fort wsjt_cxx)
+target_include_directories (sjtty PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
+
+add_executable (sjtty_qrm lib/jtty/sjtty_qrm.f90 jtdx.rc)
+target_link_libraries (sjtty_qrm wsjt_fort wsjt_cxx)
+target_include_directories (sjtty_qrm PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
+
+add_executable (rjtty lib/jtty/rjtty.f90 jtdx.rc)
+target_link_libraries (rjtty wsjt_fort wsjt_cxx)
+target_include_directories (rjtty PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
+
+add_executable (jttyrx lib/jtty/jttyrx.f90 jtdx.rc)
+target_link_libraries (jttyrx wsjt_fort wsjt_cxx)
+target_include_directories (jttyrx PRIVATE ${CMAKE_BINARY_DIR}/fortran_modules)
 
 # CE3TSK: SuperFox test tools (SUPERFOX_PLAN.md). sfoxsim writes SuperFox audio, sfrx decodes
 # wav files through sfrx_sub, which hands them to the same sfrx_core the decoder process calls
@@ -1703,9 +1797,9 @@ if (WIN32)
 endif ()
 target_link_libraries (jtdx jtdx_zlib)   # CE3TSK 2026-11-24 (TODO.md 3.-283, stage 4): the users file's ZIP - every system
 if (APPLE)
-  target_link_libraries (jtdx Qt5::SerialPort wsjt_fort wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
+  target_link_libraries (jtdx Qt5::SerialPort wsjt_jtty wsjt_fort wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
 else (APPLE)
-  target_link_libraries (jtdx Qt5::SerialPort wsjt_fort_omp wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
+  target_link_libraries (jtdx Qt5::SerialPort wsjt_jtty wsjt_fort_omp wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
   if (OpenMP_C_FLAGS)
     set_target_properties (jtdx PROPERTIES
       COMPILE_FLAGS "${OpenMP_C_FLAGS}"

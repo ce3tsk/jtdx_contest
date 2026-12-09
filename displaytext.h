@@ -58,6 +58,15 @@ public:
     static QStringList markSentences (QString const& mark, bool lotw, bool windowCopy = false, bool jt = false);
     void setMyContinent (QString const&);
     void setContentFont (QFont const&);
+    /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): the font the lines are written in - JTTY's lines are written by
+       jttylines.h. The font as it was SET: m_charFormat serves every line and is bold behind a line written bold
+       (the review of step 1: a JTTY line behind a separator came out bold). */
+    QFont contentFont () const { return contentFont_; }
+    /* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2c): the last double click - where in the text it fell, and the keys that
+       were held. selectCallsign () tells Alt and Ctrl; JTTY's click has a meaning with Shift too, and takes the word
+       between spaces at the place clicked - which the selection Qt makes of a double click does not give. */
+    int clickPosition () const { return clickPosition_; }
+    Qt::KeyboardModifiers clickModifiers () const { return clickModifiers_; }
     void insertLineSpacer(QString const&);
     int displayDecodedText(DecodedText* decodedText, QString myCall, QString hisCall, QString hisGrid,
                            bool once_notified, LogBook logBook, QsoHistory& qsoHistory,
@@ -89,6 +98,9 @@ private:
 
     bool scroll_;
     bool bold_ = false;   /* CE3TSK 2026-10-18: until setContentFont () - appendText () reads it (TODO.md 3.-133) */
+    QFont contentFont_;   /* CE3TSK 2026-12-07: what setContentFont () was given (contentFont ()) */
+    int clickPosition_ = -1;                                  /* CE3TSK 2026-12-08: the last double click (clickPosition ()) */
+    Qt::KeyboardModifiers clickModifiers_ = Qt::NoModifier;
     contest_rules::Rules contest_; /* CE3TSK: what the contest being run asks (contestrules.h) */
     /* CE3TSK: copied in setConfiguration() like every other setting, rather than keeping a
        Configuration pointer - this class deliberately holds no such pointer. my_grid can

@@ -20,6 +20,7 @@
 #include "Bands.hpp"
 
 #include "satlog.h"   /* CE3TSK 2026-11-13 (TODO.md 3.-247): the satellite rows */
+#include "jttylog.h"  /* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2c): a JTTY QSO's exchange */
 #include "tooltip_wrap.hpp"   /* ... and their tooltips, folded */
 
 #include "ui_logqso.h"
@@ -372,6 +373,18 @@ void LogQSO::accept()
   mode=ui->mode->text();
   rptSent=ui->sent->text();
   rptRcvd=ui->rcvd->text();
+  /* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2c, 8h): a JTTY QSO's two fields carry the report and the exchange - "599
+     001" - for want of fields of their own: the first word is the report, as everything below takes it, and what
+     follows it is written to ADIF as the exchange (jttylog.h) */
+  QString jttyExchangeSent, jttyExchangeRcvd;
+  if (mode.trimmed ().toUpper () == "JTTY")
+    {
+      auto const sent = jtty_log::field (rptSent);
+      auto const rcvd = jtty_log::field (rptRcvd);
+      rptSent = sent.report; jttyExchangeSent = sent.exchange;
+      rptRcvd = rcvd.report; jttyExchangeRcvd = rcvd.exchange;
+      mode = "JTTY";   // (the step's review) as the program writes it: both records' MFSK line asks for it so
+    }
   m_dateTimeOn = ui->start_date_time->dateTime ();
   m_dateTimeOff = ui->end_date_time->dateTime ();
   band=ui->band->text();
@@ -403,7 +416,8 @@ void LogQSO::accept()
   auto adifilePath = QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath ("wsjtx_log.adi");
   adifile.init(adifilePath);
   if (!adifile.addQSOToFile(hisCall,hisGrid,mode,rptSent,rptRcvd,m_dateTimeOn,m_dateTimeOff,band,comments,name,strDialFreq,m_myCall,m_myGrid,m_txPower,m_send_to_eqsl,
-                            propMode,satName,satMode,freqRx,bandRx))
+                            propMode,satName,satMode,freqRx,bandRx,
+                            jtty_log::adif (jttyExchangeSent, jttyExchangeRcvd, false)))   // (JTTY step 2c) the exchange
   {
       JTDXMessageBox::information_message(0,"","Cannot open file \"" + adifilePath + "\".");
    }
@@ -471,7 +485,8 @@ void LogQSO::accept()
     }
     myadif+=" <CALL:" + QString::number(hisCall.length()) + ">" + hisCall;
     myadif+=" <FREQ:" + QString::number(strDialFreq.length()) + ">" + strDialFreq;
-    if (mode == "FT4" || mode == "FT2" || mode == "Q65") myadif+=" <MODE:4>MFSK <SUBMODE:"  + QString::number(mode.length()) + ">" + mode;   // CE3TSK: FT2 too; 2026-12-01: and Q65, ADIF's MFSK sub-mode as WSJT-X logs it
+    if (mode == "JTTY") myadif+=" <MODE:4>MFSK <SUBMODE:4>JTTY";   // CE3TSK 2026-12-08 (JTTY step 2c): as WSJT-X logs the mode
+    else if (mode == "FT4" || mode == "FT2" || mode == "Q65") myadif+=" <MODE:4>MFSK <SUBMODE:"  + QString::number(mode.length()) + ">" + mode;   // CE3TSK: FT2 too; 2026-12-01: and Q65, ADIF's MFSK sub-mode as WSJT-X logs it
     else myadif+=" <MODE:"  + QString::number(mode.length()) + ">" + mode;
     myadif+=" <QSO_DATE:8>" + m_dateTimeOn.date().toString("yyyyMMdd");
     myadif+=" <TIME_ON:6>" + m_dateTimeOn.time().toString("hhmmss");
@@ -494,6 +509,7 @@ void LogQSO::accept()
     }
     /* CE3TSK 2026-11-13 (TODO.md 3.-247): the satellite fields, as in the log file (satlog.h, one writer) */
     myadif+=sat_log::adif ({propMode, satName, satMode, bandRx, freqRx}, true);
+    myadif+=jtty_log::adif (jttyExchangeSent, jttyExchangeRcvd, true);   /* CE3TSK 2026-12-08 (JTTY step 2c): STX / SRX, or their _STRING */
     if (m_send_to_eqsl) {
       myadif+=" <EQSL_QSL_SENT:1>Y <EQSL_QSLSDATE:8>" + m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd");
     }

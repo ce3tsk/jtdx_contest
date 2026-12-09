@@ -3816,7 +3816,8 @@ void Configuration::impl::read_settings ()
           // CE3TSK 2026-12-01 (Q65_PLAN.md step 1a): and Q65's
           for (auto const& added : {std::make_pair (Modes::FT2, "FT2FrequenciesSeeded"),
                                     std::make_pair (Modes::MSK144, "MSK144FrequenciesSeeded"),
-                                    std::make_pair (Modes::Q65, "Q65FrequenciesSeeded")})
+                                    std::make_pair (Modes::Q65, "Q65FrequenciesSeeded"),
+                                    std::make_pair (Modes::JTTY, "JTTYFrequenciesSeeded")})   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): and JTTY's
             {
               if (settings_->value (added.second, false).toBool ()) continue;
               auto list = frequencies_.frequency_list ();
@@ -3835,7 +3836,7 @@ void Configuration::impl::read_settings ()
             // duplicate of it (review 2026-09-22). 2026-11-17: MSK144's rows the same - stock JTDX knows neither mode
             auto list = frequencies_.frequency_list ();
             bool changed {false};
-            for (auto mode : {Modes::FT2, Modes::MSK144, Modes::Q65}) changed = FrequencyList_v2::restore_rows (list, mode) || changed;
+            for (auto mode : {Modes::FT2, Modes::MSK144, Modes::Q65, Modes::JTTY}) changed = FrequencyList_v2::restore_rows (list, mode) || changed;
             if (changed) frequencies_.frequency_list (list);
           }
         }

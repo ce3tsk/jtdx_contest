@@ -55,6 +55,11 @@
 #include "thread_shutdown.hpp"   // CE3TSK: m_audioThread's deleter
 #include "msk144decoder.h"       // CE3TSK 2026-11-17: MSK144's decoder, in its own thread (MSK144_PLAN.md step 1a)
 #include "q65mode.h"             // CE3TSK 2026-12-01: Q65's numbers and rules (Q65_PLAN.md step 1a)
+#include "jttyreceiver.h"        // CE3TSK 2026-12-07: JTTY's receiver, in its own thread (JTTY_PLAN.md step 1a)
+#include "jttylines.h"           //   its lines in the two windows
+#include "jttymode.h"            //   and the mode's numbers and rules
+#include "jttytransmit.h"        // CE3TSK 2026-12-07 (step 2a): what JTTY transmits, the main window's side of it
+#include "jttymacros.h"          // CE3TSK 2026-12-08 (step 2b): its macros and keys
 #include "rigreport.h"   // CE3TSK 2026-10-15 (3.-107): the rig's band reports and a QSY the PTT held back
 #include "receptionspots.h"   // CE3TSK 2026-11-16 (3.-260): what we hear, kept from the program's start for the Reception map
 #include "call3file.h"        // (3.-261) CALL3.TXT by call, for where a station we hear is
@@ -91,6 +96,13 @@ class EQSL;
 class WSPRNet;
 class SoundOutput;
 class Modulator;
+class JttyTxStream;
+class QPlainTextEdit;
+class QCheckBox;
+class QSpinBox;
+class DisplayText;
+class QHBoxLayout;
+class QVBoxLayout;
 class SoundInput;
 class Detector;
 class DecodedText;
@@ -114,6 +126,7 @@ public:
 public slots:
   void showSoundInError(const QString& errorMsg);
   void showSoundOutError(const QString& errorMsg);
+  void audioOutputStarted (qint64 ms);   // CE3TSK 2026-12-08: the sound output's own start, for ALL.TXT's debug lines
   void showStatusMessage(const QString& statusMsg);
   void dataSink(qint64 frames);
   void tci_mod_active(bool on) {m_tci_mod_active = on;}
@@ -448,6 +461,7 @@ private slots:
   void on_actionFT2_triggered();   // CE3TSK
   void on_actionMSK144_triggered();   // CE3TSK 2026-11-17
   void on_actionQ65_triggered();      // CE3TSK 2026-12-01
+  void on_actionJTTY_triggered();     // CE3TSK 2026-12-07
   void on_actionFT8_triggered();
   void on_actionJT65_triggered();
   void on_actionJT9_JT65_triggered();
@@ -575,6 +589,13 @@ private:
   Q_SIGNAL void startDetector (AudioDevice::Channel) const;
   Q_SIGNAL void FFTSize (unsigned) const;
   Q_SIGNAL void mskWindow (Msk144Window const&) const;   // CE3TSK 2026-11-17: a window for the MSK144 decoder's thread
+  // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): to the Detector, in the audio thread, and to JTTY's receiver, in its own
+  Q_SIGNAL void jttyContinuous (bool on, quint64 context) const;
+  Q_SIGNAL void jttyEnd (int reason) const;
+  Q_SIGNAL void jttyFile (QVector<qint16> const& samples, quint64 run, quint64 context, qint64 anchorUtcMs) const;
+  // (step 2a) to JTTY's audio device, in the audio thread: play the queue of this transmission; stop
+  Q_SIGNAL void jttyStartStream (TxAudioQueueEpoch epoch, SoundOutput * stream, AudioDevice::Channel channel) const;
+  Q_SIGNAL void jttyEndStream () const;
   Q_SIGNAL void detectorClose () const;
   Q_SIGNAL void finished () const;
   Q_SIGNAL void transmitFrequency (double) const;
@@ -823,6 +844,98 @@ private:
      entered at each period's end as FT8's. The period and the sub-mode are the operator's (Decode > Q65 decoding);
      q65mode.h holds the mode's numbers. [Common] Q65Enabled, no control in the GUI: off, the mode is not offered. */
   bool m_q65Enabled = false;
+  /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): JTTY - WSJT-X's keyboard mode, with no periods. Its receiver is WSJT-X
+     3.3.0-beta11's (lib/jtty), linked into this process and run in a thread of its own (jttyreceiver.h), which is
+     owned as the audio thread and MSK144's are; the Detector hands it the audio without a break (Detector.hpp, the
+     continuous feed); each message has one line in a window, rewritten as it grows (jttylines.h); jttymode.h holds
+     the mode's numbers. [Common] JTTYEnabled, no control in the GUI: off, the mode is not offered. Step 1: the
+     mode receives - Enable Tx and Tune are refused in it. */
+  std::unique_ptr<QThread, thread_shutdown::stop_and_delete> m_jttyThread {
+    new QThread, thread_shutdown::stop_and_delete {thread_shutdown::audio_msecs, "JTTY receiver"}};
+  JttyReceiver * m_jttyReceiver = nullptr;   // lives in m_jttyThread and is deleted when the thread finishes
+  JttyLines * m_jttyLines = nullptr;
+  bool m_jttyEnabled = false;
+  bool m_jttyOn = false;           // the Detector's continuous feed is on: the mode is on and the audio is the sound card's
+  int m_jttyFTol = jtty::default_ftol;   // Decode > JTTY decoding
+  bool m_jttyLowerCase = false;
+  quint64 m_jttyContext = 0;       // what is being received: raised when the mode is entered and when the dial moves
+  qint64 m_jttyDial = 0;           //   and the dial it stands for, Hz
+  quint64 m_jttyGroup = 0;         // a reception's lines stand together in Band Activity: its number
+  quint64 m_jttyFileRun = 0;       // the recording being walked: raised with each one opened
+  bool m_jttyDrawing = false;      // diskDat () is drawing a recording's rows
+  bool m_jttyFileEnded = false;    //   and the recording's walk ended meanwhile: the next one waits for the rows
+  QHash<quint64, qint64> m_jttyDials;               // a context's dial
+  QHash<quint64, JttyReception> m_jttyReceptions;   // a reception under way by its session; a recording by its run, the top bit set
+  QActionGroup * m_jttyFtolGroup = nullptr;
+  /* (step 2a, jttytransmit.h) JTTY transmits: the queue of 48 kHz samples between the two threads (WSJT-X's, as it
+     is), the audio device that plays it in the place of the Modulator (in the audio thread), the transmit object
+     (this thread), and the page of the message tabs with the Tx box */
+  std::shared_ptr<TxAudioQueue> m_jttyTxQueue;   // shared with the device: an audio thread that would not end keeps it
+  JttyTxStream * m_jttyTxStream = nullptr;
+  JttyTransmit * m_jttyTx = nullptr;
+  QWidget * m_jttyTab = nullptr;
+  QPlainTextEdit * m_jttyBox = nullptr;
+  QPushButton * m_jttyPtt = nullptr;
+  QLabel * m_jttyLamp = nullptr;
+  QLabel * m_jttyCount = nullptr;
+  QWidget * m_jttyPageBefore = nullptr;   // the page that was shown when the mode was entered
+  /* (step 2b, jttymacros.h) the macros and the keys: the object, and its panel on the page - the three styles'
+     buttons, the editor's, the sixteen keys' (the eight of Shift only while the set in use has one), two options */
+  JttyMacros * m_jttyMacros = nullptr;
+  QVector<QPushButton *> m_jttyStyleButtons;
+  QVector<QPushButton *> m_jttyMacroButtons;
+  QPushButton * m_jttyEdit = nullptr;
+  QCheckBox * m_jttyEnterBox = nullptr;
+  QCheckBox * m_jttyPrefixBox = nullptr;
+  /* (step 2c, JTTY_PLAN.md 8h) the contest side: the row on the page - what was received, the call that is next,
+     the serial number -, his report as it was read off the line his call was taken from, and the exchange a
+     macro's "%L" hands to the log */
+  QWidget * m_jttyQsoRow = nullptr;
+  QLineEdit * m_jttyRcvd = nullptr;
+  QLineEdit * m_jttyNext = nullptr;
+  QSpinBox * m_jttySerial = nullptr;
+  int m_jttyHisSnr = -10;
+  QString m_jttyLogSent;
+  QString m_jttyLogRcvd;
+  void jttySetup ();
+  void jttyMenuMark ();
+  void jttyModeState ();
+  void jttyNewContext ();
+  void jttyTick ();
+  void jttyPlayRecording ();
+  void jttyBegan (quint64 session, quint64 context, qint64 anchorUtcMs);
+  void jttySaid (JttyUpdates const&);
+  void jttyEnded (quint64 session);
+  void jttyLost (bool restart);
+  void jttyFileDone (quint64 run, int lines);
+  void jttyLineEnded (QString const& line, QDateTime const& began, qint64 dialHz, bool file, int terminal);
+  void jttySpot (QString const& call, QString const& grid, qint64 frequencyHz, int snr, QDateTime const& began);
+  void jttyTxSetup ();
+  void jttyTxMode ();
+  void jttyBoxChanged ();          // the Tx box's text: the Tx watchdog, and the page shown when text comes in out of sight
+  bool jttyTransmitting () const;
+  void jttyTxTell ();              // what the transmit object is told before a transmission
+  bool jttyTxHeld ();              // Tune, the radio's antenna tuner at work: the transmitter stays off, with a word
+  void jttyKey (bool on, bool finalOver = false);
+  void jttySend ();
+  void jttyMacrosSetup (QVBoxLayout * page, QHBoxLayout * row);
+  void jttyMacrosChanged ();       // the panel, as the sets and the options stand
+  void jttyMacrosEdit ();
+  void jttyMacrosStore ();
+  void jttyMacroContext (JttyMacros::Context& context) const;   // what the tokens stand for now
+  void jttyFocusDxCall ();         // F10
+  void jttyQsoSetup (QVBoxLayout * page);
+  void jttyQsoReset ();            // another station in DX Call: his report and what was received are not his
+  void jttyLog ();                 // a macro's "%L"
+  bool jttyLogWaits () const;      // the Log QSO window is open, unanswered: a macro that logs waits for it
+  void jttyNextQso (QString const& call);   // "TU Now": the call that is next is the DX call
+  void jttyLineClicked (DisplayText * window);   // a double click on one of JTTY's lines
+  void jttyTxFrequencyStep (int hz);   // Shift+F11, Shift+F12
+  void jttyTransmitWanted ();
+  void jttyStopWanted (int why);
+  void jttyTxChanged ();
+  void jttyTxSaid (QString const& text);
+  void jttyOver (QString const& text);
   int m_q65TR = 30;              // the T/R period, s: 15, 30, 60, 120 or 300 (WSJT-X begins with 30)
   int m_q65Submode = 0;          // 0 A ... 5 F: the tone spacing, 1 to 32 times the symbol rate
   int m_q65FTol = 50;            // F Tol, Hz

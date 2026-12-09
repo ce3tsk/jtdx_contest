@@ -62,7 +62,10 @@ class ADIF
                           /* CE3TSK 2026-11-13 (TODO.md 3.-247): ADIF PROP_MODE, SAT_NAME, SAT_MODE, FREQ_RX, BAND_RX -
                              each written only when it is not empty (satlog.h) */
                           QString const& propMode = QString {}, QString const& satName = QString {},
-                          QString const& satMode = QString {}, QString const& freqRx = QString {}, QString const& bandRx = QString {});
+                          QString const& satMode = QString {}, QString const& freqRx = QString {}, QString const& bandRx = QString {},
+                          /* CE3TSK 2026-12-08 (JTTY_PLAN.md step 2c): further fields as they are to stand in the record, each
+                             with its space in front - a JTTY QSO's exchange (jttylog.h) */
+                          QString const& more = QString {});
 
         static QString bandFromFrequency(double dialFreq);
 
