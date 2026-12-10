@@ -4053,18 +4053,13 @@ Formátum:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Ez a makró a versenymezőket használja (%E, %N, %Q vagy %L), amelyek ebben a verzióban még nincsenek meg.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>A makró küldése előtt adjon meg egy DX hívójelet.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a Call next before sending this macro.</source>
-        <translation>A makró küldése előtt adjon meg egy hívójelet a Következő mezőben.</translation>
+        <translation>A makró küldése előtt adjon meg egy hívójelet a „Köv.” mezőben.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
@@ -4075,6 +4070,11 @@ Formátum:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Előbb adjon meg egy DX hívójelet.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Ha az Enter üzenetet küld be van jelölve: mit tesz az Enter, amíg ez a készlet van használatban - lépésenként végigvisz egy verseny-QSO-n, vagy az Üzenet küldése választásával elküldi a Tx mezőt.</translation>
     </message>
 </context>
 <context>
@@ -8086,7 +8086,7 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
-        <translation>Az Enter azt küldi, amit a „Makrók...“ ablakban a makrókészlethez választott. Run: CQ, majd hívójel + csere, majd TU és naplózás. S&amp;P: saját hívójel, majd csere, majd TU és naplózás. Chat: mint az Üzenet küldése - kikapcsolt PTT-nél elküldi a Tx mezőt, bekapcsolt PTT-nél lezárja az adást.</translation>
+        <translation>Az Enter azt küldi, amit a „Makrók...” alatt a makrókészlethez választott. Run: CQ, majd hívójel + csere, majd TU és naplózás. S&amp;P: saját hívójel, majd csere, majd TU és naplózás. Chat: mint az Üzenet küldése - kikapcsolt PTT-nél elküldi a Tx mezőt, bekapcsolt PTT-nél lezárja az adást.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8116,7 +8116,7 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Call next</source>
-        <translation>Következő</translation>
+        <translation>Köv.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

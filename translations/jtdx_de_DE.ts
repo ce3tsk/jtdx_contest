@@ -4053,11 +4053,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Dieses Makro verwendet die Contest-Felder (%E, %N, %Q oder %L), die diese Version noch nicht hat.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Geben Sie ein DX-Rufzeichen ein, bevor Sie dieses Makro senden.</translation>
     </message>
@@ -4075,6 +4070,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Geben Sie zuerst ein DX-Rufzeichen ein.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Wenn Enter sendet angekreuzt ist: was Enter tut, solange dieser Satz verwendet wird - Schritt für Schritt durch ein Contest-QSO gehen oder, mit Nachricht senden, das TX-Feld senden.</translation>
     </message>
 </context>
 <context>
@@ -8051,7 +8051,7 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
-        <translation>Run: Makros zum CQ-Rufen und zum Arbeiten der Stationen, die antworten (F1-F8, Umschalt+F1-F8).</translation>
+        <translation>Run: Makros zum CQ-Rufen und zum Arbeiten der Stationen, die antworten (F1-F8, Shift+F1-F8).</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8091,7 +8091,7 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Beantworten Sie zuerst das Fenster QSO loggen: Das QSO darin ist noch nicht geloggt.</translation>
+        <translation>Beantworten Sie zuerst das Fenster Log QSO: Das QSO darin ist noch nicht geloggt.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8111,7 +8111,7 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
-        <translation>Von dieser Station erhaltener Austausch, im Log gespeichert. Umschalt+Doppelklick auf ein Wort in einem Dekodierfenster fügt es hinzu.</translation>
+        <translation>Von dieser Station erhaltener Austausch, im Log gespeichert. Shift+Doppelklick auf ein Wort in einem Dekodierfenster fügt es hinzu.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8121,7 +8121,7 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call.</source>
-        <translation>Rufzeichen, das als Nächstes gearbeitet wird, gesendet mit %Q. Strg+Doppelklick auf ein Rufzeichen in einem Dekodierfenster trägt es ein. Ein Makro mit %Q und %L (Run F6, TU NOW) loggt das laufende QSO und macht dieses zum neuen Rufzeichen.</translation>
+        <translation>Rufzeichen, das als Nächstes gearbeitet wird, gesendet mit %Q. Ctrl+Doppelklick auf ein Rufzeichen in einem Dekodierfenster trägt es ein. Ein Makro mit %Q und %L (Run F6, TU NOW) loggt das laufende QSO und macht dieses zum neuen Rufzeichen.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

@@ -4057,11 +4057,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Cette macro utilise les champs de concours (%E, %N, %Q ou %L), que cette version n'a pas encore.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Saisissez un Indicatif DX avant d'envoyer cette macro.</translation>
     </message>
@@ -4079,6 +4074,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Saisissez d'abord un Indicatif DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Quand Entrée envoie est coché, ce que fait Entrée tant que ce jeu est utilisé : avancer pas à pas dans un QSO de concours ou, avec Envoyer le message, envoyer la zone Tx.</translation>
     </message>
 </context>
 <context>
@@ -8045,7 +8045,7 @@ Continuer ce log ou en commencer un nouveau ?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>JTTY: type what is to be sent. F9 turns the transmitter on and off, Enter sends the box, Esc cancels.</source>
-        <translation>JTTY : tapez ce qui doit être envoyé. F9 met l'émetteur en marche et l'arrête, Entrée envoie la zone, Échap annule.</translation>
+        <translation>JTTY : tapez ce qui doit être envoyé. F9 met l'émetteur en marche et l'arrête, Entrée envoie la zone, Esc annule.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8055,7 +8055,7 @@ Continuer ce log ou en commencer un nouveau ?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
-        <translation>Run : macros pour appeler CQ et contacter les stations qui répondent (F1-F8, Maj+F1-F8).</translation>
+        <translation>Run : macros pour appeler CQ et contacter les stations qui répondent (F1-F8, Shift+F1-F8).</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8095,7 +8095,7 @@ Continuer ce log ou en commencer un nouveau ?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Répondez d'abord à la fenêtre Enreg. Qso : le QSO qu'elle contient n'est pas encore enregistré.</translation>
+        <translation>Répondez d'abord à la fenêtre Log QSO : le QSO qu'elle contient n'est pas encore enregistré.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8115,7 +8115,7 @@ Continuer ce log ou en commencer un nouveau ?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
-        <translation>Échange reçu de cette station, enregistré dans le log. Maj+double-clic sur un mot dans un panneau de décodage l'ajoute.</translation>
+        <translation>Échange reçu de cette station, enregistré dans le log. Shift+double-clic sur un mot dans un panneau de décodage l'ajoute.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8190,7 +8190,7 @@ Continuer ce log ou en commencer un nouveau ?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>F9 turns the transmitter on and off: on, what is typed is sent as it is typed and diddle fills the gaps; off, what is queued is sent and the transmitter drops. Esc cancels at once.</source>
-        <translation>F9 met l'émetteur en marche et l'arrête : en marche, ce qui est tapé est envoyé à mesure qu'il est tapé et le diddle comble les vides ; arrêté, ce qui est en file est envoyé et l'émetteur retombe. Échap annule aussitôt.</translation>
+        <translation>F9 met l'émetteur en marche et l'arrête : en marche, ce qui est tapé est envoyé à mesure qu'il est tapé et le diddle comble les vides ; arrêté, ce qui est en file est envoyé et l'émetteur retombe. Esc annule aussitôt.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

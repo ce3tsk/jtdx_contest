@@ -4055,11 +4055,6 @@ Formato:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Esta macro usa los campos de concurso (%E, %N, %Q o %L), que esta versión aún no tiene.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Introduzca un indicativo en Llamada DX antes de enviar esta macro.</translation>
     </message>
@@ -4077,6 +4072,11 @@ Formato:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Introduzca primero un indicativo en Llamada DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Con Enter envía mensaje marcado, lo que hace Enter mientras este conjunto está en uso: avanzar paso a paso por un QSO de concurso o, con Enviar mensaje, enviar el cuadro Tx.</translation>
     </message>
 </context>
 <context>
@@ -8059,7 +8059,7 @@ QSO que contiene: %3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
-        <translation>Run: macros para llamar CQ y trabajar las estaciones que contestan (F1-F8, Mayús+F1-F8).</translation>
+        <translation>Run: macros para llamar CQ y trabajar las estaciones que contestan (F1-F8, Shift+F1-F8).</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8119,7 +8119,7 @@ QSO que contiene: %3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
-        <translation>Intercambio recibido de esta estación, guardado en el log. Mayús+doble clic sobre una palabra en un panel de decodificación la añade.</translation>
+        <translation>Intercambio recibido de esta estación, guardado en el log. Shift+doble clic sobre una palabra en un panel de decodificación la añade.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

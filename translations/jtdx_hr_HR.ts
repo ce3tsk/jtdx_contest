@@ -4053,11 +4053,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Ovaj makro koristi polja za natjecanje (%E, %N, %Q ili %L), koja ova verzija još nema.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Upišite DX Znak prije slanja ovog makroa.</translation>
     </message>
@@ -4075,6 +4070,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Najprije upišite DX Znak.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Kad je Enter šalje poruku označeno, što Enter radi dok je ovaj skup u uporabi: vodi korak po korak kroz QSO u natjecanju ili, uz Pošalji poruku, šalje Tx polje.</translation>
     </message>
 </context>
 <context>

@@ -4053,18 +4053,13 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>このマクロはコンテスト用フィールド (%E、%N、%Q または %L) を使いますが、このバージョンにはまだありません。</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>このマクロを送信する前に DX コールを入力してください。</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a Call next before sending this macro.</source>
-        <translation>このマクロを送信する前に［次のコール］を入力してください。</translation>
+        <translation>このマクロを送信する前に［次の局］にコールサインを入力してください。</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
@@ -4075,6 +4070,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>先に DX コールを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>［Enter で送信］にチェックがあるとき、このセットの使用中に Enter が行うこと: コンテスト QSO を一歩ずつ進めるか、［メッセージを送信］を選ぶと Tx ボックスを送信します。</translation>
     </message>
 </context>
 <context>
@@ -8090,7 +8090,7 @@ QSO 数：%3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>先に［ログに記録］ウィンドウに答えてください。その中の QSO はまだログに記録されていません。</translation>
+        <translation>先に［Log QSO］ウィンドウに答えてください。その中の QSO はまだログに記録されていません。</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8115,7 +8115,7 @@ QSO 数：%3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Call next</source>
-        <translation>次のコール</translation>
+        <translation>次の局</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

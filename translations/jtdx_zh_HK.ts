@@ -4053,18 +4053,13 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>此宏使用競賽字段（%E、%N、%Q 或 %L），此版本尚不具備。</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>發送此宏之前請輸入 DX 呼號。</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a Call next before sending this macro.</source>
-        <translation>發送此宏之前請輸入下一呼號。</translation>
+        <translation>發送此宏之前，請在「下一個」中輸入呼號。</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
@@ -4075,6 +4070,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>請先輸入 DX 呼號。</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>勾選 Enter 發送訊息時，使用此宏組期間 Enter 的作用：逐步完成一次競賽 QSO，或在選擇發送訊息時發送 Tx 輸入框。</translation>
     </message>
 </context>
 <context>
@@ -8090,7 +8090,7 @@ Continue this log, or start a new one?</source>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>請先回答記錄通聯視窗：其中的 QSO 尚未記錄。</translation>
+        <translation>請先回答 Log QSO 視窗：其中的 QSO 尚未記錄。</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8105,7 +8105,7 @@ Continue this log, or start a new one?</source>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Rcvd:</source>
-        <translation>收到：</translation>
+        <translation>收到:</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8115,7 +8115,7 @@ Continue this log, or start a new one?</source>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Call next</source>
-        <translation>下一呼號</translation>
+        <translation>下一個</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

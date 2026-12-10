@@ -4053,11 +4053,6 @@ Formato:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Questa macro usa i campi da contest (%E, %N, %Q o %L), che questa versione non ha ancora.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Inserisci un nominativo in Nom DX prima di mandare questa macro.</translation>
     </message>
@@ -4075,6 +4070,11 @@ Formato:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Inserisci prima un nominativo in Nom DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Con Invio manda spuntato, ciò che fa Invio mentre questo set è in uso: avanzare passo passo in un QSO da contest oppure, con Manda messaggio, mandare la casella Tx.</translation>
     </message>
 </context>
 <context>
@@ -8052,7 +8052,7 @@ Continuare questo log o iniziarne uno nuovo?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
-        <translation>Run: macro per chiamare CQ e lavorare le stazioni che rispondono (F1-F8, Maiusc+F1-F8).</translation>
+        <translation>Run: macro per chiamare CQ e lavorare le stazioni che rispondono (F1-F8, Shift+F1-F8).</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8092,7 +8092,7 @@ Continuare questo log o iniziarne uno nuovo?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Rispondi prima alla finestra QSO a Log: il QSO che contiene non è ancora registrato.</translation>
+        <translation>Rispondi prima alla finestra Log QSO: il QSO che contiene non è ancora registrato.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8112,7 +8112,7 @@ Continuare questo log o iniziarne uno nuovo?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
-        <translation>Scambio ricevuto da questa stazione, salvato nel log. Maiusc+doppio clic su una parola in un riquadro di decodifica la aggiunge.</translation>
+        <translation>Scambio ricevuto da questa stazione, salvato nel log. Shift+doppio clic su una parola in un riquadro di decodifica la aggiunge.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8122,7 +8122,7 @@ Continuare questo log o iniziarne uno nuovo?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call.</source>
-        <translation>Nominativo da lavorare per prossimo, inviato da %Q. Ctrl+doppio clic su un nominativo in un riquadro di decodifica lo inserisce. Una macro con %Q e %L (Run F6, TU NOW) registra il QSO in corso e fa di questo il nuovo nominativo.</translation>
+        <translation>Prossimo nominativo da lavorare, inviato da %Q. Ctrl+doppio clic su un nominativo in un riquadro di decodifica lo inserisce. Una macro con %Q e %L (Run F6, TU NOW) registra il QSO in corso e fa di questo il nuovo nominativo.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

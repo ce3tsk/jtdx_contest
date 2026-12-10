@@ -4031,11 +4031,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4052,6 +4047,11 @@ Format:
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

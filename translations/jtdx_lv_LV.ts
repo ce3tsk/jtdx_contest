@@ -4052,11 +4052,6 @@ Formāts:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Šis makro izmanto sacensību laukus (%E, %N, %Q vai %L), kuru šajā versijā vēl nav.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Pirms šī makro nosūtīšanas ievadiet izsaukuma signālu laukā DX izsauk.</translation>
     </message>
@@ -4074,6 +4069,11 @@ Formāts:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Vispirms ievadiet izsaukuma signālu laukā DX izsauk.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Kad atzīmēts Enter nosūta ziņojumu: ko Enter dara, kamēr šī kopa tiek izmantota - soli pa solim ved cauri sacensību QSO vai, ar Nosūtīt ziņojumu, nosūta Tx lauku.</translation>
     </message>
 </context>
 <context>
@@ -8085,12 +8085,12 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
-        <translation>Enter nosūta to, kas makro kopai izvēlēts logā “Makro...”. Run: CQ, tad izsaukuma signāls + apmaiņa, tad TU un ieraksts žurnālā. S&amp;P: mans izsaukuma signāls, tad apmaiņa, tad TU un ieraksts žurnālā. Chat: kā Nosūtīt ziņojumu - nosūta Tx lauku, kad PTT izslēgts, vai beidz raidījumu, kad PTT ieslēgts.</translation>
+        <translation>Enter nosūta to, kas makro kopai izvēlēts ar pogu “Makro...”. Run: CQ, tad izsaukuma signāls + apmaiņa, tad TU un ieraksts žurnālā. S&amp;P: mans izsaukuma signāls, tad apmaiņa, tad TU un ieraksts žurnālā. Chat: kā Nosūtīt ziņojumu - nosūta Tx lauku, kad PTT izslēgts, vai beidz raidījumu, kad PTT ieslēgts.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Vispirms atbildiet uz logu Ierakstīt QSO: tajā esošais QSO vēl nav ierakstīts žurnālā.</translation>
+        <translation>Vispirms atbildiet uz logu Log QSO: tajā esošais QSO vēl nav ierakstīts žurnālā.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

@@ -4053,11 +4053,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>이 매크로는 콘테스트 필드(%E, %N, %Q 또는 %L)를 쓰는데, 이 버전에는 아직 없습니다.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>이 매크로를 보내기 전에 DX 호출부호를 입력하십시오.</translation>
     </message>
@@ -4075,6 +4070,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>먼저 DX 호출부호를 입력하십시오.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Enter로 메시지 송신이 선택되어 있을 때, 이 세트를 쓰는 동안 Enter가 하는 일: 콘테스트 QSO를 한 단계씩 진행하거나, 메시지 송신을 고르면 Tx 상자를 송신합니다.</translation>
     </message>
 </context>
 <context>
@@ -8091,7 +8091,7 @@ QSO 수: %3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>먼저 QSO 기록 창에 답하십시오. 그 안의 QSO는 아직 기록되지 않았습니다.</translation>
+        <translation>먼저 Log QSO 창에 답하십시오. 그 안의 QSO는 아직 기록되지 않았습니다.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

@@ -13067,7 +13067,7 @@ void MainWindow::jttyMacrosSetup (QVBoxLayout * page, QHBoxLayout * row)
       button->setProperty ("macroSet", name);
       button->setCheckable (true);
       button->setFocusPolicy (Qt::NoFocus);
-      button->setToolTip (tips.value (n));
+      button->setToolTip (wrap_tooltip (tips.value (n)));   // (the review of 2026-12-10) the page's tips are folded: Qt draws a plain tip in one line (tooltip_wrap.hpp)
       button->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
       // (the click has turned the button's own mark over: the panel is drawn anew by the object's word - or here)
       connect (button, &QPushButton::clicked, this, [this, name] { if (!m_jttyMacros->select (name)) jttyMacrosChanged (); });
@@ -13084,8 +13084,8 @@ void MainWindow::jttyMacrosSetup (QVBoxLayout * page, QHBoxLayout * row)
   m_jttyPrefixBox = new QCheckBox {tr ("MyCall: prefix"), m_jttyTab};
   m_jttyPrefixBox->setObjectName ("jttyMyCallPrefix");
   m_jttyPrefixBox->setFocusPolicy (Qt::NoFocus);
-  m_jttyPrefixBox->setToolTip (tr ("Chat style only: a message that does not contain your call gets \"YOURCALL: \" put in front of it, "
-                                   "so whoever reads it knows who is sending."));
+  m_jttyPrefixBox->setToolTip (wrap_tooltip (tr ("Chat style only: a message that does not contain your call gets \"YOURCALL: \" put in front of it, "
+                                                 "so whoever reads it knows who is sending.")));
   connect (m_jttyPrefixBox, &QCheckBox::toggled, this, [this] (bool on) { m_jttyMacros->setMyCallPrefix (on); });
   styles->addWidget (m_jttyPrefixBox);
 
@@ -13110,9 +13110,9 @@ void MainWindow::jttyMacrosSetup (QVBoxLayout * page, QHBoxLayout * row)
   m_jttyCount->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Preferred);   // its row has the box beside it now: the count is cut before the row asks for more
   m_jttyEnterBox->setObjectName ("jttyEnterSends");
   m_jttyEnterBox->setFocusPolicy (Qt::NoFocus);
-  m_jttyEnterBox->setToolTip (tr ("Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. "
-                                  "S&P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off "
-                                  "or ending the over with PTT on."));
+  m_jttyEnterBox->setToolTip (wrap_tooltip (tr ("Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. "
+                                                "S&P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off "
+                                                "or ending the over with PTT on.")));
   connect (m_jttyEnterBox, &QCheckBox::toggled, this, [this] (bool on) { m_jttyMacros->setEnterSends (on); });
   row->addWidget (m_jttyEnterBox);
 
@@ -13143,14 +13143,14 @@ void MainWindow::jttyMacrosChanged ()
   for (auto * const button : m_jttyStyleButtons)
     button->setChecked (builtIn && button->property ("macroSet").toString () == set);
   if (m_jttyEdit)
-    m_jttyEdit->setToolTip (tr ("Edit the macros, their button labels, and the macro sets.") + "\n" + tr ("The set in use: %1").arg (set));
+    m_jttyEdit->setToolTip (wrap_tooltip (tr ("Edit the macros, their button labels, and the macro sets.") + "\n" + tr ("The set in use: %1").arg (set)));
   bool shifted {false};
   for (int key = 9; key <= m_jttyMacroButtons.size (); ++key) if (m_jttyMacros->hasMacro (key)) shifted = true;
   for (int key = 1; key <= m_jttyMacroButtons.size (); ++key)
     {
       auto * const button = m_jttyMacroButtons.at (key - 1);
       button->setText (m_jttyMacros->buttonText (key).replace ("&", "&&"));   // a label's "&" is a character, no shortcut's mark
-      button->setToolTip (m_jttyMacros->toolTip (key));
+      button->setToolTip (wrap_tooltip (m_jttyMacros->toolTip (key)));   // a macro is as long as the operator made it
       button->setEnabled (m_jttyMacros->hasMacro (key));
       if (key > 8) button->setVisible (shifted);
     }
@@ -13208,14 +13208,14 @@ void MainWindow::jttyQsoSetup (QVBoxLayout * page)
   auto * const rcvd = new QLabel {tr ("Rcvd:"), m_jttyQsoRow};
   m_jttyRcvd = new QLineEdit {m_jttyQsoRow};
   m_jttyRcvd->setObjectName ("jttyRcvd");
-  m_jttyRcvd->setToolTip (tr ("Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it."));
+  m_jttyRcvd->setToolTip (wrap_tooltip (tr ("Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.")));
   m_jttyRcvd->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
   rcvd->setBuddy (m_jttyRcvd);
   auto * const next = new QLabel {tr ("Call next"), m_jttyQsoRow};
   m_jttyNext = new QLineEdit {m_jttyQsoRow};
   m_jttyNext->setObjectName ("jttyCallNext");
-  m_jttyNext->setToolTip (tr ("Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. "
-                              "A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call."));
+  m_jttyNext->setToolTip (wrap_tooltip (tr ("Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. "
+                                            "A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call.")));
   m_jttyNext->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
   next->setBuddy (m_jttyNext);
   auto * const serial = new QLabel {tr ("Nr"), m_jttyQsoRow};
@@ -13223,7 +13223,7 @@ void MainWindow::jttyQsoSetup (QVBoxLayout * page)
   m_jttySerial->setObjectName ("jttySerial");
   m_jttySerial->setRange (1, 5000);
   m_jttySerial->setAlignment (Qt::AlignCenter);
-  m_jttySerial->setToolTip (tr ("Serial number of QSO for contest exchange."));
+  m_jttySerial->setToolTip (wrap_tooltip (tr ("Serial number of QSO for contest exchange.")));
   serial->setToolTip (m_jttySerial->toolTip ());
   serial->setBuddy (m_jttySerial);
   row->addWidget (rcvd);
@@ -13531,6 +13531,7 @@ void MainWindow::jttyTxChanged ()
                    "off, what is queued is sent and the transmitter drops. Esc cancels at once.")};
   if (!m_jttyTx->pendingText ().isEmpty ()) tip += "\n\n" + tr ("Still to be sent:") + "\n" + m_jttyTx->pendingText ();
   if (!m_jttyTx->notice ().isEmpty ()) tip += "\n\n" + m_jttyTx->notice ();
+  tip = wrap_tooltip (tip);   // (the review of 2026-12-10) folded - what is still to be sent with it - before it is held against the tip that stands
   if (m_jttyPtt->toolTip () != tip) m_jttyPtt->setToolTip (tip);
 }
 

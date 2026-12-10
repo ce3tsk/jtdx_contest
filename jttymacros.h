@@ -102,6 +102,7 @@ public:
   bool contestStyle () const;                                   // (step 2c) it walks a QSO, or a macro of it names a contest token
   bool select (QString const& name);
   bool edit (QWidget * parent);                                 // WSJT-X's editor; true when its OK was pressed
+  static void editorTips (QWidget * editor);                    // ours on that editor: its tips folded, its Enter list's in this program's words
   QString keyName (int key) const;                              // 1..16: "F1" .. "Shift+F8"
   QString buttonText (int key) const;                           // "F1: CQ", "S-F1"
   QString toolTip (int key) const;

@@ -4,6 +4,7 @@
 #include "jttymacros.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QKeyEvent>
 #include <QMenuBar>
 #include <QPlainTextEdit>
@@ -12,6 +13,7 @@
 #include <QWidget>
 
 #include "jttytransmit.h"
+#include "tooltip_wrap.hpp"
 #include "widgets/JttyKeyRouter.hpp"
 #include "widgets/JttyMacroEditor.hpp"
 #include "widgets/JttyMacroSets.hpp"
@@ -175,10 +177,25 @@ bool JttyMacros::select (QString const& name)
 bool JttyMacros::edit (QWidget * parent)
 {
   JttyMacroEditor editor {m_->library, parent};
+  editorTips (&editor);
   if (QDialog::Accepted != editor.exec ()) return false;
   m_->library = editor.library ();
   Q_EMIT changed ();
   return true;
+}
+
+/* (the review of 2026-12-10) WSJT-X's editor is kept byte for byte (test/jtty_verbatim.sh), so what is ours about its
+   window is done here, before it is shown. Its list "Enter sends:" - the one list of the window with a tip - says
+   Enter can "act like the Send message button": a button of WSJT-X's panel, which this program does not have. The
+   tip says what the list's third entry does instead. And the window's tips are folded, as every other tip of the
+   program is: Qt draws a plain tip in one line however long it is (tooltip_wrap.hpp). */
+void JttyMacros::editorTips (QWidget * editor)
+{
+  for (auto * const list : editor->findChildren<QComboBox *> ())
+    if (!list->toolTip ().isEmpty ())
+      list->setToolTip (tr ("With Enter sends message checked, what Enter does while this set is in use: "
+                            "step through a contest QSO or, with Send message, send the Tx box."));
+  wrap_tooltips (editor);
 }
 
 QString JttyMacros::keyName (int key) const { return Jtty::macroKeyName (key); }
@@ -253,13 +270,15 @@ bool JttyMacros::functionKey (int index)
   if (index < 1 || index > Jtty::macroKeyCount) return false;
   auto const control = Jtty::parseMacroControl (m_->library.macro (index).text);
   if (control.text.isEmpty () && !control.pttOn && !control.pttOff) return false;
-  /* (ours, until step 2c) the contest side's tokens read fields this version does not have yet - the exchange and
-     the serial number, the call that is next, the log: a macro that has one is refused with a word, and nothing
-     of it is put in the box */
+  /* (ours, until step 2c) the contest side's tokens read fields that an object without its contest side has not -
+     the exchange and the serial number, the call that is next, the log: a macro that has one is refused with a
+     word, and nothing of it is put in the box. (The review of 2026-12-10) The word is no tr () any more: the window
+     switches the contest side on once and for all, so no operator reads it - it is the unit test's - and it had
+     gone into twenty languages saying of a version that has these fields that it has them not. */
   if (!m_->contestSide
       && (control.logQso || control.text.contains (QStringLiteral ("%E")) || control.text.contains (QStringLiteral ("%N"))
           || control.text.contains (QStringLiteral ("%Q")))) {
-    Q_EMIT status (tr ("This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet."));
+    Q_EMIT status (QStringLiteral ("This macro uses the contest fields (%E, %N, %Q or %L), and the contest side is off."));
     return true;
   }
   auto const c = m_->now ();

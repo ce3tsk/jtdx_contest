@@ -4053,18 +4053,13 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>To makro używa pól zawodów (%E, %N, %Q lub %L), których ta wersja jeszcze nie ma.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Wpisz Znak DX przed wysłaniem tego makra.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a Call next before sending this macro.</source>
-        <translation>Wpisz znak w polu Następny przed wysłaniem tego makra.</translation>
+        <translation>Wpisz znak w polu „Nast.” przed wysłaniem tego makra.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
@@ -4075,6 +4070,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Najpierw wpisz Znak DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Gdy zaznaczono Enter wysyła: co robi Enter, gdy ten zestaw jest używany - prowadzi krok po kroku przez QSO w zawodach albo, przy Wyślij wiadomość, wysyła pole Tx.</translation>
     </message>
 </context>
 <context>
@@ -8091,7 +8091,7 @@ Kontynuować ten log czy zacząć nowy?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Najpierw odpowiedz na okno Zapisz QSO: QSO w nim nie jest jeszcze zapisane w logu.</translation>
+        <translation>Najpierw odpowiedz na okno Log QSO: QSO w nim nie jest jeszcze zapisane w logu.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8106,7 +8106,7 @@ Kontynuować ten log czy zacząć nowy?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Rcvd:</source>
-        <translation>Odebr.:</translation>
+        <translation>Odb.:</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8116,7 +8116,7 @@ Kontynuować ten log czy zacząć nowy?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Call next</source>
-        <translation>Następny</translation>
+        <translation>Nast.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

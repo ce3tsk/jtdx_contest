@@ -4054,18 +4054,13 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Этот макрос использует контест-поля (%E, %N, %Q или %L), которых в этой версии ещё нет.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Введите Позывной DX, прежде чем передавать этот макрос.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a Call next before sending this macro.</source>
-        <translation>Введите позывной в поле Следующий, прежде чем передавать этот макрос.</translation>
+        <translation>Введите позывной в поле «След.», прежде чем передавать этот макрос.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
@@ -4076,6 +4071,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Сначала введите Позывной DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Когда отмечено Enter передаёт: что делает Enter, пока используется этот набор, - ведёт по шагам контест-QSO или, при выборе Передать сообщение, передаёт поле Tx.</translation>
     </message>
 </context>
 <context>
@@ -8100,12 +8100,12 @@ QSO в нём: %3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
-        <translation>Enter передаёт то, что выбрано для набора макросов в окне «Макросы...». Run: CQ, затем позывной + обмен, затем TU и запись в лог. S&amp;P: мой позывной, затем обмен, затем TU и запись в лог. Chat: как Передать сообщение - передаёт поле Tx при выключенном PTT или заканчивает передачу при включённом PTT.</translation>
+        <translation>Enter передаёт то, что выбрано для набора макросов по кнопке «Макросы...». Run: CQ, затем позывной + обмен, затем TU и запись в лог. S&amp;P: мой позывной, затем обмен, затем TU и запись в лог. Chat: как Передать сообщение - передаёт поле Tx при выключенном PTT или заканчивает передачу при включённом PTT.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Сначала ответьте на окно QSO в лог: QSO в нём ещё не записано в журнал.</translation>
+        <translation>Сначала ответьте на окно Log QSO: QSO в нём ещё не записано в журнал.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8130,7 +8130,7 @@ QSO в нём: %3
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Call next</source>
-        <translation>Следующий</translation>
+        <translation>След.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

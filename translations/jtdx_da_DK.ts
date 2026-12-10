@@ -4056,11 +4056,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Denne makro bruger contestfelterne (%E, %N, %Q eller %L), som denne version endnu ikke har.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Indtast et kaldesignal i Dx Call, før du sender denne makro.</translation>
     </message>
@@ -4078,6 +4073,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Indtast først et kaldesignal i Dx Call.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Når Enter sender er afkrydset: hvad Enter gør, mens dette sæt bruges - gå trin for trin gennem en contest-QSO eller, med Send meddelelse, sende Tx-feltet.</translation>
     </message>
 </context>
 <context>
@@ -6103,7 +6103,7 @@ liste. Listen kan oprettes og vedligeholdes under Indstillinger (F2).</translati
         <location filename="../mainwindow.cpp" line="6342"/>
         <location filename="../mainwindow.cpp" line="6343"/>
         <source>Freq   Message</source>
-        <translation>Frek   Meddelse</translation>
+        <translation>Frek   Meddelelse</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="970"/>

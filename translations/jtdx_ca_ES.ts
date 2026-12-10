@@ -4058,11 +4058,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Aquesta macro fa servir els camps de concurs (%E, %N, %Q o %L), que aquesta versió encara no té.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Introdueix un Indicatiu DX abans d'enviar aquesta macro.</translation>
     </message>
@@ -4080,6 +4075,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Introdueix primer un Indicatiu DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Amb Enter envia missatge marcat, el que fa Enter mentre aquest conjunt està en ús: avançar pas a pas per un QSO de concurs o, amb Enviar missatge, enviar el quadre Tx.</translation>
     </message>
 </context>
 <context>
@@ -8060,7 +8060,7 @@ Continuar aquest log o començar-ne un de nou?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
-        <translation>Run: macros per cridar CQ i treballar les estacions que contesten (F1-F8, Maj+F1-F8).</translation>
+        <translation>Run: macros per cridar CQ i treballar les estacions que contesten (F1-F8, Shift+F1-F8).</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8120,7 +8120,7 @@ Continuar aquest log o començar-ne un de nou?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
-        <translation>Intercanvi rebut d'aquesta estació, desat al log. Maj+doble clic sobre una paraula en un tauler de descodificació l'afegeix.</translation>
+        <translation>Intercanvi rebut d'aquesta estació, desat al log. Shift+doble clic sobre una paraula en un tauler de descodificació l'afegeix.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8135,7 +8135,7 @@ Continuar aquest log o començar-ne un de nou?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Nr</source>
-        <translation>Núm.</translation>
+        <translation>N.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

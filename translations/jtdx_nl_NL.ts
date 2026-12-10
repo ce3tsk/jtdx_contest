@@ -4053,11 +4053,6 @@ Indeling:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Deze macro gebruikt de contestvelden (%E, %N, %Q of %L), die deze versie nog niet heeft.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Vul een DX-roepnaam in voordat u deze macro verzendt.</translation>
     </message>
@@ -4075,6 +4070,11 @@ Indeling:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Vul eerst een DX-roepnaam in.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Als Enter verzendt is aangevinkt: wat Enter doet zolang deze set in gebruik is - stap voor stap door een contest-QSO gaan of, met Bericht verzenden, het Tx-vak verzenden.</translation>
     </message>
 </context>
 <context>
@@ -8091,7 +8091,7 @@ Dit log voortzetten of een nieuw beginnen?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Beantwoord eerst het venster QSO loggen: het QSO daarin is nog niet gelogd.</translation>
+        <translation>Beantwoord eerst het venster Log QSO: het QSO daarin is nog niet gelogd.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

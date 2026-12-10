@@ -4059,18 +4059,13 @@ Vorming:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>See makro kasutab võistlusvälju (%E, %N, %Q või %L), mida selles versioonis veel pole.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Enne selle makro saatmist sisestage DX Kutsung.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
         <source>Enter a Call next before sending this macro.</source>
-        <translation>Enne selle makro saatmist sisestage kutsung väljale Järgmine.</translation>
+        <translation>Enne selle makro saatmist sisestage kutsung väljale „Järgm.“.</translation>
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
@@ -4081,6 +4076,11 @@ Vorming:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Sisestage kõigepealt DX Kutsung.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Kui Enter saadab sõnumi on märgitud: mida Enter teeb, kuni see komplekt on kasutusel - viib samm-sammult läbi võistlus-QSO või, valikuga Saada sõnum, saadab Tx-kasti.</translation>
     </message>
 </context>
 <context>
@@ -8099,12 +8099,12 @@ Kas jätkata seda logi või alustada uut?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
-        <translation>Enter saadab nii, nagu makrokomplekti jaoks aknas „Makrod...“ valitud. Run: CQ, siis kutsung + vahetus, siis TU ja logimine. S&amp;P: minu kutsung, siis vahetus, siis TU ja logimine. Chat: nagu Saada sõnum - saadab Tx-kasti, kui PTT on väljas, või lõpetab saatekorra, kui PTT on sees.</translation>
+        <translation>Enter saadab nii, nagu makrokomplekti jaoks nupu „Makrod...“ all valitud. Run: CQ, siis kutsung + vahetus, siis TU ja logimine. S&amp;P: minu kutsung, siis vahetus, siis TU ja logimine. Chat: nagu Saada sõnum - saadab Tx-kasti, kui PTT on väljas, või lõpetab saatekorra, kui PTT on sees.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Vastake kõigepealt aknale Logi QSO: selles olev QSO pole veel logitud.</translation>
+        <translation>Vastake kõigepealt aknale Log QSO: selles olev QSO pole veel logitud.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8119,7 +8119,7 @@ Kas jätkata seda logi või alustada uut?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Rcvd:</source>
-        <translation>Saadud:</translation>
+        <translation>Saad.:</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8129,7 +8129,7 @@ Kas jätkata seda logi või alustada uut?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Call next</source>
-        <translation>Järgmine</translation>
+        <translation>Järgm.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

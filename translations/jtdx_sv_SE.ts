@@ -3977,12 +3977,12 @@ Formatera:
     <message>
         <location filename="../widgets/JttyMacroEditor.cpp"/>
         <source>Run: F1 CQ, F2 exchange, F3 TU</source>
-        <translation>Run: F1 CQ, F2 utbyte, F3 TU</translation>
+        <translation>Run: F1 CQ, F2 utväxling, F3 TU</translation>
     </message>
     <message>
         <location filename="../widgets/JttyMacroEditor.cpp"/>
         <source>S&amp;P: F4 my call, F2 exchange, F3 TU</source>
-        <translation>S&amp;P: F4 min anropssignal, F2 utbyte, F3 TU</translation>
+        <translation>S&amp;P: F4 min anropssignal, F2 utväxling, F3 TU</translation>
     </message>
     <message>
         <location filename="../widgets/JttyMacroEditor.cpp"/>
@@ -4002,7 +4002,7 @@ Formatera:
     <message>
         <location filename="../widgets/JttyMacroEditor.cpp"/>
         <source>%M my call · %H DX call · %Q call next · %N serial number · %E exchange · %G grid · %R report · %[ PTT on · %] PTT off · %L log QSO</source>
-        <translation>%M min anropssignal · %H DX-anropssignal · %Q nästa anropssignal · %N löpnummer · %E utbyte · %G grid · %R rapport · %[ PTT på · %] PTT av · %L logga QSO</translation>
+        <translation>%M min anropssignal · %H DX-anropssignal · %Q nästa anropssignal · %N löpnummer · %E utväxling · %G grid · %R rapport · %[ PTT på · %] PTT av · %L logga QSO</translation>
     </message>
     <message>
         <location filename="../widgets/JttyMacroEditor.cpp"/>
@@ -4054,11 +4054,6 @@ Formatera:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Det här makrot använder contestfälten (%E, %N, %Q eller %L), som den här versionen inte har ännu.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Ange en anropssignal i DX Anrop innan du sänder det här makrot.</translation>
     </message>
@@ -4076,6 +4071,11 @@ Formatera:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Ange först en anropssignal i DX Anrop.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>När Enter sänder är förkryssat: vad Enter gör medan den här uppsättningen används - gå steg för steg genom en contest-QSO eller, med Sänd meddelande, sända Tx-rutan.</translation>
     </message>
 </context>
 <context>
@@ -8018,7 +8018,7 @@ Fortsätta denna logg eller börja en ny?</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>JTTY: WSJT-X's keyboard mode for RTTY-style contest exchanges and chat. It has no periods: every signal in the passband is read all the time, and each message is shown as it grows. F Tol is in the Decode menu, under JTTY decoding.</source>
-        <translation>JTTY: WSJT-X:s tangentbordsmod för contestutbyten i RTTY-stil och för chatt. Den har inga perioder: varje signal i passbandet läses hela tiden, och varje meddelande visas medan det växer. F Tol finns i menyn Avkoda, under JTTY avkodning.</translation>
+        <translation>JTTY: WSJT-X:s tangentbordsmod för contestutväxlingar i RTTY-stil och för chatt. Den har inga perioder: varje signal i passbandet läses hela tiden, och varje meddelande visas medan det växer. F Tol finns i menyn Avkoda, under JTTY avkodning.</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -8053,7 +8053,7 @@ Fortsätta denna logg eller börja en ny?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
-        <translation>Run: makron för att ropa CQ och köra stationerna som svarar (F1-F8, Skift+F1-F8).</translation>
+        <translation>Run: makron för att ropa CQ och köra stationerna som svarar (F1-F8, Shift+F1-F8).</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8088,12 +8088,12 @@ Fortsätta denna logg eller börja en ny?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
-        <translation>Enter sänder, som valt för makrouppsättningen i ”Makron...”. Run: CQ, sedan anropssignal + utbyte, sedan TU och logg. S&amp;P: min anropssignal, sedan utbyte, sedan TU och logg. Chat: som Sänd meddelande - sänder Tx-rutan med PTT av eller avslutar passet med PTT på.</translation>
+        <translation>Enter sänder, som valt för makrouppsättningen i ”Makron...”. Run: CQ, sedan anropssignal + utväxling, sedan TU och logg. S&amp;P: min anropssignal, sedan utväxling, sedan TU och logg. Chat: som Sänd meddelande - sänder Tx-rutan med PTT av eller avslutar passet med PTT på.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Svara först på fönstret Logga QSO: QSO:n i det är inte loggad ännu.</translation>
+        <translation>Svara först på fönstret Log QSO: QSO:n i det är inte loggad ännu.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8113,7 +8113,7 @@ Fortsätta denna logg eller börja en ny?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
-        <translation>Utbyte mottaget från den här stationen, sparas i loggen. Skift+dubbelklick på ett ord i ett avkodningsfönster lägger till det.</translation>
+        <translation>Utväxling mottagen från den här stationen, sparas i loggen. Shift+dubbelklick på ett ord i ett avkodningsfönster lägger till det.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
@@ -8133,7 +8133,7 @@ Fortsätta denna logg eller börja en ny?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Serial number of QSO for contest exchange.</source>
-        <translation>Löpnummer för QSO:n till contestutbytet.</translation>
+        <translation>Löpnummer för QSO:n till contestutväxlingen.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>

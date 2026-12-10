@@ -4043,11 +4043,6 @@ Format:
     </message>
     <message>
         <location filename="../jttymacros.cpp"/>
-        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
-        <translation>Esta macro usa os campos de concurso (%E, %N, %Q ou %L), que esta versão ainda não tem.</translation>
-    </message>
-    <message>
-        <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call before sending this macro.</source>
         <translation>Introduza um indicativo em Estação DX antes de enviar esta macro.</translation>
     </message>
@@ -4065,6 +4060,11 @@ Format:
         <location filename="../jttymacros.cpp"/>
         <source>Enter a DX Call first.</source>
         <translation>Introduza primeiro um indicativo em Estação DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO or, with Send message, send the Tx box.</source>
+        <translation>Com Enter envia assinalado, o que Enter faz enquanto este conjunto está em uso: avançar passo a passo por um QSO de concurso ou, com Enviar mensagem, enviar a caixa Tx.</translation>
     </message>
 </context>
 <context>
@@ -5608,7 +5608,7 @@ Clicar com o botão direito do rato define a hora interna do JTDX de volta à ho
     <message>
         <location filename="../mainwindow.ui" line="5232"/>
         <source>Runaway Tx watchdog</source>
-        <translation>Esgotado por exesso de tempo de TX</translation>
+        <translation>Esgotado por excesso de tempo de TX</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5240"/>
@@ -8081,7 +8081,7 @@ Continuar este log ou começar um novo?</translation>
     <message>
         <location filename="../mainwindow.cpp"/>
         <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
-        <translation>Responda primeiro à janela Registar QSO: o QSO que lá está ainda não foi registado.</translation>
+        <translation>Responda primeiro à janela Log QSO: o QSO que lá está ainda não foi registado.</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp"/>
