@@ -7727,7 +7727,7 @@ list. The list can be maintained in Settings (F2).</string>
     <string>JTTY</string>
    </property>
    <property name="toolTip">
-    <string>JTTY: WSJT-X's keyboard mode for RTTY-style contest exchanges and chat. It has no periods: every signal in the passband is read all the time, and each message is shown as it grows. F Tol is in the Decode menu, under JTTY decoding. This version receives only.</string>
+    <string>JTTY: WSJT-X's keyboard mode for RTTY-style contest exchanges and chat. It has no periods: every signal in the passband is read all the time, and each message is shown as it grows. F Tol is in the Decode menu, under JTTY decoding.</string>
    </property>
   </action>
   <action name="actionJTTY_LowerCase">

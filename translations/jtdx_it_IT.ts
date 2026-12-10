@@ -3917,6 +3917,210 @@ Formato:
     </message>
 </context>
 <context>
+    <name>JttyMacroEditor</name>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Rename...</source>
+        <translation>Rinomina...</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Delete</source>
+        <translation>Elimina</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Restore defaults</source>
+        <translation>Ripristina predefiniti</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>JTTY Macros</source>
+        <translation>Macro JTTY</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>New...</source>
+        <translation>Nuovo...</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Make a new set, starting from a copy of the one shown.</source>
+        <translation>Crea un nuovo set partendo da una copia di quello mostrato.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Put back this built-in set's original macros.</source>
+        <translation>Ripristina le macro originali di questo set incorporato.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Macro set:</source>
+        <translation>Set di macro:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Key</source>
+        <translation>Tasto</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Label</source>
+        <translation>Etichetta</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Macro</source>
+        <translation>Macro</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Run: F1 CQ, F2 exchange, F3 TU</source>
+        <translation>Run: F1 CQ, F2 scambio, F3 TU</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>S&amp;P: F4 my call, F2 exchange, F3 TU</source>
+        <translation>S&amp;P: F4 mio nominativo, F2 scambio, F3 TU</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Send message (the Tx box)</source>
+        <translation>Manda messaggio (la casella Tx)</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO, or act like the Send message button.</source>
+        <translation>Con Invio manda spuntato, ciò che fa Invio mentre questo set è in uso: avanzare passo passo in un QSO da contest, oppure agire come il pulsante Manda messaggio.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Enter sends:</source>
+        <translation>Invio manda:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>%M my call · %H DX call · %Q call next · %N serial number · %E exchange · %G grid · %R report · %[ PTT on · %] PTT off · %L log QSO</source>
+        <translation>%M mio nominativo · %H nominativo DX · %Q prossimo nominativo · %N numero progressivo · %E scambio · %G griglia · %R rapporto · %[ PTT acceso · %] PTT spento · %L QSO a log</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>New macro set</source>
+        <translation>Nuovo set di macro</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Name:</source>
+        <translation>Nome:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>My set</source>
+        <translation>Il mio set</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Rename macro set</source>
+        <translation>Rinomina set di macro</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>That name is empty or already in use.</source>
+        <translation>Quel nome è vuoto o già in uso.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Delete macro set</source>
+        <translation>Elimina set di macro</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Delete the macro set "%1"?</source>
+        <translation>Eliminare il set di macro "%1"?</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Replace all macros in "%1" with the original ones?</source>
+        <translation>Sostituire tutte le macro di "%1" con quelle originali?</translation>
+    </message>
+</context>
+<context>
+    <name>JttyMacros</name>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>%1: empty</source>
+        <translation>%1: vuota</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
+        <translation>Questa macro usa i campi da contest (%E, %N, %Q o %L), che questa versione non ha ancora.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>Enter a DX Call before sending this macro.</source>
+        <translation>Inserisci un nominativo in Nom DX prima di mandare questa macro.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>Enter a Call next before sending this macro.</source>
+        <translation>Inserisci un nominativo in Prossimo prima di mandare questa macro.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>QSO already logged. Enter a new DX Call.</source>
+        <translation>QSO già registrato. Inserisci un nuovo nominativo in Nom DX.</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>Enter a DX Call first.</source>
+        <translation>Inserisci prima un nominativo in Nom DX.</translation>
+    </message>
+</context>
+<context>
+    <name>JttyTransmit</name>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: JTTY was sending diddle with nothing to transmit. Press F9 to go back on the air.</source>
+        <translation>PTT rilasciato: JTTY mandava diddle senza nulla da trasmettere. Premi F9 per tornare in aria.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>JTTY text not sent: a line does not fit in one message once encoded; shorten it and send again</source>
+        <translation>Testo JTTY non inviato: una riga, una volta codificata, non sta in un messaggio; accorciala e invia di nuovo</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>Unsupported characters were replaced.</source>
+        <translation>I caratteri non supportati sono stati sostituiti.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>A JTTY segment exceeds the audio queue capacity.</source>
+        <translation>Un segmento JTTY supera la capacità della coda audio.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>JTTY transmission cancelled; some text may already have transmitted.</source>
+        <translation>Trasmissione JTTY annullata; parte del testo può essere già stata trasmessa.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>JTTY transmission complete.</source>
+        <translation>Trasmissione JTTY completata.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>The audio backend rejected a JTTY segment.</source>
+        <translation>Il sistema audio ha rifiutato un segmento JTTY.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>The JTTY audio backend timed out.</source>
+        <translation>Il sistema audio di JTTY è andato fuori tempo.</translation>
+    </message>
+</context>
+<context>
     <name>LogQSO</name>
     <message>
         <location filename="../logqso.ui" line="28"/>
@@ -7799,6 +8003,211 @@ Continuare questo log o iniziarne uno nuovo?</translation>
         <location filename="../mainwindow.ui"/>
         <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
         <translation>Q65: per i segnali che tornano dalla Luna con circa 2,5 s di ritardo - vengono cercati altrettanto più tardi, e un periodo di 30 s viene decodificato un secondo più tardi.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY decoding</source>
+        <translation>decodifica JTTY</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY</source>
+        <translation>JTTY</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY: WSJT-X's keyboard mode for RTTY-style contest exchanges and chat. It has no periods: every signal in the passband is read all the time, and each message is shown as it grows. F Tol is in the Decode menu, under JTTY decoding.</source>
+        <translation>JTTY: il modo da tastiera di WSJT-X per scambi da contest in stile RTTY e per la chat. Non ha periodi: ogni segnale nella banda passante viene letto continuamente, e ogni messaggio viene mostrato man mano che cresce. F Tol è nel menu Decodifica, sotto decodifica JTTY.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Lower case</source>
+        <translation>Minuscole</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY: received text is shown in lower case.</source>
+        <translation>JTTY: il testo ricevuto viene mostrato in minuscolo.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>In JTTY the transmitter is turned on and off with F9</source>
+        <translation>In JTTY il trasmettitore si accende e si spegne con F9</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY receives through the sound card only in this version, not through TCI audio</source>
+        <translation>In questa versione JTTY riceve solo dalla scheda audio, non dall'audio TCI</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: type what is to be sent. F9 turns the transmitter on and off, Enter sends the box, Esc cancels.</source>
+        <translation>JTTY: scrivi ciò che va inviato. F9 accende e spegne il trasmettitore, Invio manda la casella, Esc annulla.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>PTT (F9)</source>
+        <translation>PTT (F9)</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
+        <translation>Run: macro per chiamare CQ e lavorare le stazioni che rispondono (F1-F8, Maiusc+F1-F8).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Search and Pounce: macros for answering a station that is calling CQ.</source>
+        <translation>Search and Pounce: macro per rispondere a una stazione che chiama CQ.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Chat: macros for an ordinary conversation. Optionally puts your call in front of a message that does not contain it.</source>
+        <translation>Chat: macro per una normale conversazione. Se vuoi, mette il tuo nominativo davanti a un messaggio che non lo contiene.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Edit macros...</source>
+        <translation>Macro...</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>MyCall: prefix</source>
+        <translation>Nominativo davanti</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Chat style only: a message that does not contain your call gets "YOURCALL: " put in front of it, so whoever reads it knows who is sending.</source>
+        <translation>Solo nello stile Chat: a un messaggio che non contiene il tuo nominativo viene messo davanti "TUONOMINATIVO: ", così chi lo legge sa chi trasmette.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Enter sends message</source>
+        <translation>Invio manda</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
+        <translation>Invio manda, come scelto per il set di macro in "Macro...". Run: CQ, poi nominativo + scambio, poi TU e log. S&amp;P: il mio nominativo, poi scambio, poi TU e log. Chat: come Manda messaggio, manda la casella Tx con il PTT spento o chiude il passaggio con il PTT acceso.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
+        <translation>Rispondi prima alla finestra QSO a Log: il QSO che contiene non è ancora registrato.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Edit the macros, their button labels, and the macro sets.</source>
+        <translation>Modifica le macro, le etichette dei loro pulsanti e i set di macro.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>The set in use: %1</source>
+        <translation>Il set in uso: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Rcvd:</source>
+        <translation>Ric.:</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
+        <translation>Scambio ricevuto da questa stazione, salvato nel log. Maiusc+doppio clic su una parola in un riquadro di decodifica la aggiunge.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Call next</source>
+        <translation>Prossimo</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call.</source>
+        <translation>Nominativo da lavorare per prossimo, inviato da %Q. Ctrl+doppio clic su un nominativo in un riquadro di decodifica lo inserisce. Una macro con %Q e %L (Run F6, TU NOW) registra il QSO in corso e fa di questo il nuovo nominativo.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Nr</source>
+        <translation>N.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Serial number of QSO for contest exchange.</source>
+        <translation>Numero progressivo del QSO per lo scambio del contest.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: not while Tune is on</source>
+        <translation>JTTY: non mentre Accordo è attivo</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: the transmitter stays off for %1 s after a right click on Tune, while the radio's antenna tuner works</source>
+        <translation>JTTY: il trasmettitore resta spento per %1 s dopo un clic destro su Accordo, mentre l'accordatore d'antenna della radio lavora</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: nothing is transmitted on this frequency</source>
+        <translation>JTTY: su questa frequenza non si trasmette nulla</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: nothing is transmitted while the Tx watchdog has expired</source>
+        <translation>JTTY: non si trasmette nulla finché il timer Tx è scaduto</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: nothing is transmitted now</source>
+        <translation>JTTY: ora non si trasmette nulla</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Rx</source>
+        <translation>Rx</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Tx</source>
+        <translation>Tx</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Diddle</source>
+        <translation>Diddle</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Tx -&gt; Rx</source>
+        <translation>Tx -&gt; Rx</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Frames: %1/%2</source>
+        <translation>Trame: %1/%2</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>F9 turns the transmitter on and off: on, what is typed is sent as it is typed and diddle fills the gaps; off, what is queued is sent and the transmitter drops. Esc cancels at once.</source>
+        <translation>F9 accende e spegne il trasmettitore: acceso, ciò che si scrive viene inviato mentre lo si scrive e il diddle riempie le pause; spento, viene inviato ciò che è in coda e il trasmettitore si spegne. Esc annulla subito.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Still to be sent:</source>
+        <translation>Ancora da inviare:</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY receive audio was lost; decoding restarted.</source>
+        <translation>L'audio di ricezione JTTY è andato perso; la decodifica è stata riavviata.</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Freq  dB  Message</source>
+        <translation>Freq  dB  Messaggio</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY is transmitting</source>
+        <translation>JTTY sta trasmettendo</translation>
     </message>
 </context>
 <context>

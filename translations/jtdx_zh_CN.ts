@@ -3917,6 +3917,210 @@ Format:
     </message>
 </context>
 <context>
+    <name>JttyMacroEditor</name>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Rename...</source>
+        <translation>重命名...</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Restore defaults</source>
+        <translation>恢复默认</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>JTTY Macros</source>
+        <translation>JTTY 宏</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>New...</source>
+        <translation>新建...</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Make a new set, starting from a copy of the one shown.</source>
+        <translation>以当前显示的宏组的副本为基础，新建一个宏组。</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Put back this built-in set's original macros.</source>
+        <translation>恢复此内置宏组的原始宏。</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Macro set:</source>
+        <translation>宏组：</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Key</source>
+        <translation>按键</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Label</source>
+        <translation>标签</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Macro</source>
+        <translation>宏</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Run: F1 CQ, F2 exchange, F3 TU</source>
+        <translation>Run：F1 CQ，F2 交换，F3 TU</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>S&amp;P: F4 my call, F2 exchange, F3 TU</source>
+        <translation>S&amp;P：F4 我的呼号，F2 交换，F3 TU</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Send message (the Tx box)</source>
+        <translation>发送信息（Tx 输入框）</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>With Enter sends message checked, what Enter does while this set is in use: step through a contest QSO, or act like the Send message button.</source>
+        <translation>勾选 Enter 发送信息时，使用此宏组期间 Enter 的作用：逐步完成一次竞赛 QSO，或与发送信息按钮相同。</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Enter sends:</source>
+        <translation>Enter 发送：</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>%M my call · %H DX call · %Q call next · %N serial number · %E exchange · %G grid · %R report · %[ PTT on · %] PTT off · %L log QSO</source>
+        <translation>%M 我的呼号 · %H DX 呼号 · %Q 下一呼号 · %N 序号 · %E 交换 · %G 网格 · %R 报告 · %[ PTT 开 · %] PTT 关 · %L 记录 QSO</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>New macro set</source>
+        <translation>新建宏组</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>My set</source>
+        <translation>我的宏组</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Rename macro set</source>
+        <translation>重命名宏组</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>That name is empty or already in use.</source>
+        <translation>该名称为空或已被使用。</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Delete macro set</source>
+        <translation>删除宏组</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Delete the macro set "%1"?</source>
+        <translation>删除宏组“%1”吗？</translation>
+    </message>
+    <message>
+        <location filename="../widgets/JttyMacroEditor.cpp"/>
+        <source>Replace all macros in "%1" with the original ones?</source>
+        <translation>把“%1”中的所有宏替换为原始宏吗？</translation>
+    </message>
+</context>
+<context>
+    <name>JttyMacros</name>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>%1: empty</source>
+        <translation>%1：空</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>This macro uses the contest fields (%E, %N, %Q or %L), which this version does not have yet.</source>
+        <translation>此宏使用竞赛字段（%E、%N、%Q 或 %L），此版本尚不具备。</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>Enter a DX Call before sending this macro.</source>
+        <translation>发送此宏之前请输入 DX 呼号。</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>Enter a Call next before sending this macro.</source>
+        <translation>发送此宏之前请输入下一呼号。</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>QSO already logged. Enter a new DX Call.</source>
+        <translation>QSO 已记录。请输入新的 DX 呼号。</translation>
+    </message>
+    <message>
+        <location filename="../jttymacros.cpp"/>
+        <source>Enter a DX Call first.</source>
+        <translation>请先输入 DX 呼号。</translation>
+    </message>
+</context>
+<context>
+    <name>JttyTransmit</name>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: JTTY was sending diddle with nothing to transmit. Press F9 to go back on the air.</source>
+        <translation>PTT 已释放：JTTY 正在发送 diddle 而没有要发射的内容。按 F9 重新发射。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>JTTY text not sent: a line does not fit in one message once encoded; shorten it and send again</source>
+        <translation>JTTY 文本未发送：一行编码后放不进一条信息；请缩短后重新发送</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>Unsupported characters were replaced.</source>
+        <translation>不支持的字符已被替换。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>A JTTY segment exceeds the audio queue capacity.</source>
+        <translation>一个 JTTY 段超出了音频队列的容量。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>JTTY transmission cancelled; some text may already have transmitted.</source>
+        <translation>JTTY 发射已取消；部分文本可能已经发射。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>JTTY transmission complete.</source>
+        <translation>JTTY 发射完成。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>The audio backend rejected a JTTY segment.</source>
+        <translation>音频后端拒绝了一个 JTTY 段。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>The JTTY audio backend timed out.</source>
+        <translation>JTTY 音频后端超时。</translation>
+    </message>
+</context>
+<context>
     <name>LogQSO</name>
     <message>
         <location filename="../logqso.ui" line="28"/>
@@ -7797,6 +8001,211 @@ Continue this log, or start a new one?</source>
         <location filename="../mainwindow.ui"/>
         <source>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</source>
         <translation>Q65：用于从月球返回、约晚 2.5 秒的信号。搜索范围相应延后，30 秒周期晚一秒解码。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY decoding</source>
+        <translation>JTTY 解码</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY</source>
+        <translation>JTTY</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY: WSJT-X's keyboard mode for RTTY-style contest exchanges and chat. It has no periods: every signal in the passband is read all the time, and each message is shown as it grows. F Tol is in the Decode menu, under JTTY decoding.</source>
+        <translation>JTTY：WSJT-X 的键盘模式，用于 RTTY 式的竞赛交换和聊天。它没有周期：通带内的每个信号都一直在读取，每条信息随着增长而显示。F Tol 在解码菜单的 JTTY 解码中。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Lower case</source>
+        <translation>小写</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>JTTY: received text is shown in lower case.</source>
+        <translation>JTTY：接收到的文本以小写显示。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>In JTTY the transmitter is turned on and off with F9</source>
+        <translation>在 JTTY 中用 F9 打开和关闭发射机</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY receives through the sound card only in this version, not through TCI audio</source>
+        <translation>此版本的 JTTY 只通过声卡接收，不通过 TCI 音频接收</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: type what is to be sent. F9 turns the transmitter on and off, Enter sends the box, Esc cancels.</source>
+        <translation>JTTY：输入要发送的内容。F9 打开和关闭发射机，Enter 发送输入框，Esc 取消。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>PTT (F9)</source>
+        <translation>PTT (F9)</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Run: macros for calling CQ and working the stations that answer (F1-F8, Shift+F1-F8).</source>
+        <translation>Run：用于呼叫 CQ 并通联回答的电台的宏（F1-F8、Shift+F1-F8）。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Search and Pounce: macros for answering a station that is calling CQ.</source>
+        <translation>Search and Pounce：用于回答正在呼叫 CQ 的电台的宏。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Chat: macros for an ordinary conversation. Optionally puts your call in front of a message that does not contain it.</source>
+        <translation>Chat：用于普通交谈的宏。可选择在不含您呼号的信息前加上您的呼号。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Edit macros...</source>
+        <translation>编辑宏...</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>MyCall: prefix</source>
+        <translation>前置呼号</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Chat style only: a message that does not contain your call gets "YOURCALL: " put in front of it, so whoever reads it knows who is sending.</source>
+        <translation>仅限 Chat 方式：不含您呼号的信息前会加上“您的呼号: ”，让阅读的人知道是谁在发送。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Enter sends message</source>
+        <translation>Enter 发送信息</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Enter sends, as chosen for the macro set in Edit macros. Run: CQ, then call + exchange, then TU and log. S&amp;P: my call, then exchange, then TU and log. Chat: like Send message, sending the Tx box with PTT off or ending the over with PTT on.</source>
+        <translation>Enter 发送的内容按编辑宏中为宏组所选的方式。Run：CQ，然后呼号 + 交换，然后 TU 并记录。S&amp;P：我的呼号，然后交换，然后 TU 并记录。Chat：与发送信息相同，PTT 关闭时发送 Tx 输入框，PTT 打开时结束本轮发射。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Answer the Log QSO window first: the QSO in it is not logged yet.</source>
+        <translation>请先回答记录通联窗口：其中的 QSO 尚未记录。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Edit the macros, their button labels, and the macro sets.</source>
+        <translation>编辑宏、宏按钮的标签和宏组。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>The set in use: %1</source>
+        <translation>正在使用的宏组：%1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Rcvd:</source>
+        <translation>收到：</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Exchange received from this station, saved in the log. Shift+double-click a word in a decode pane to add it.</source>
+        <translation>从此电台收到的交换内容，保存在日志中。在解码窗口中按住 Shift 双击一个词可添加它。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Call next</source>
+        <translation>下一呼号</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Callsign to be worked next, sent by %Q. Ctrl+double-click a callsign in a decode pane to fill it. A macro with both %Q and %L (Run F6, TU NOW) logs the current QSO and makes this the new call.</source>
+        <translation>下一个要通联的呼号，由 %Q 发送。在解码窗口中按住 Ctrl 双击一个呼号可填入。同时含有 %Q 和 %L 的宏（Run F6，TU NOW）会记录当前 QSO，并把它作为新的呼号。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Nr</source>
+        <translation>序号</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Serial number of QSO for contest exchange.</source>
+        <translation>用于竞赛交换的 QSO 序号。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: not while Tune is on</source>
+        <translation>JTTY：调谐打开时不可用</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: the transmitter stays off for %1 s after a right click on Tune, while the radio's antenna tuner works</source>
+        <translation>JTTY：右键单击调谐后的 %1 秒内，电台天调工作期间，发射机保持关闭</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: nothing is transmitted on this frequency</source>
+        <translation>JTTY：在此频率上不发射任何内容</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: nothing is transmitted while the Tx watchdog has expired</source>
+        <translation>JTTY：发射监管计时器过期期间不发射任何内容</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY: nothing is transmitted now</source>
+        <translation>JTTY：现在不发射任何内容</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Rx</source>
+        <translation>Rx</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Tx</source>
+        <translation>Tx</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Diddle</source>
+        <translation>Diddle</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Tx -&gt; Rx</source>
+        <translation>Tx -&gt; Rx</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Frames: %1/%2</source>
+        <translation>帧：%1/%2</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>F9 turns the transmitter on and off: on, what is typed is sent as it is typed and diddle fills the gaps; off, what is queued is sent and the transmitter drops. Esc cancels at once.</source>
+        <translation>F9 打开和关闭发射机：打开时，输入的内容边输入边发送，空隙由 diddle 填充；关闭时，队列中的内容发送完毕后发射机关闭。Esc 立即取消。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Still to be sent:</source>
+        <translation>尚未发送：</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY receive audio was lost; decoding restarted.</source>
+        <translation>JTTY 接收音频丢失；已重新开始解码。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Freq  dB  Message</source>
+        <translation>频率  dB  信息</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>JTTY is transmitting</source>
+        <translation>JTTY 正在发射</translation>
     </message>
 </context>
 <context>
