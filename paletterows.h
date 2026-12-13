@@ -4,8 +4,9 @@
 /* CE3TSK 2026-12-12 (TODO.md 3.-379): the rows of the Wide Graph's palette selector keep their colours in the dark
  * style.
  *
- * A row's colour is its item's background (palettepresets.h: green for "Default" and "Alternative", another colour
- * for a palette file). This program's style shows a selector's list as a MENU, and Qt's own delegate for such a
+ * A row's colour is its item's background (palettepresets.h: green for the leading row - two of them when this
+ * was written -, another colour for a palette file). This program's style shows a selector's list as a MENU, and
+ * Qt's own delegate for such a
  * list draws every row as a menu's item. The light style draws the item's background under it. The dark style is a
  * style sheet over the whole program, and it gives every menu item a background of its own (QMenu::item) - over
  * the row's: seen on the first picture (tools/ui-check/palettes.sh), the two leading rows in bold and on no colour

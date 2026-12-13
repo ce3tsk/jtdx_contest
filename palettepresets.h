@@ -6,14 +6,18 @@
  * (test/harness/test_palettepresets.cpp); widegraph.cpp and WFPalette.cpp do what they say.
  *
  * The selector lists
- *   "Default" and "Alternative"   first, in that order, on green and in bold: the palette the program starts with,
- *                                 and a second one kept inside it - YO2MAX's, which mimics the waterfall of a
- *                                 FlexRadio Maestro (Palettes/Alternative.pal);
- *   the other palettes            kept inside the program, as they were listed before;
+ *   "Default"                     first, on green: the palette the program starts with;
+ *   the other palettes            kept inside the program, by name as they were listed before - among them
+ *                                 "YO2MAX", YO2MAX's palette, which mimics the waterfall of a FlexRadio Maestro
+ *                                 (Palettes/YO2MAX.pal). It was "Alternative", second in the list and on green,
+ *                                 in one deployed build and one public commit (2026-12-12, TODO.md 3.-379); the
+ *                                 operator the same evening: its own name, its place by name, no colour;
  *   the palette files             every *.pal of the Documents folder that reads as a palette, on another colour -
  *                                 where the palette dialog's Export... starts every time, so that what the
  *                                 operator has exported is chosen here without an Import;
  *   "User Defined"                last, as before: the palette the dialog was closed with.
+ * The row of the palette in use - whichever of these it is - is in bold, and no other (the operator, 2026-12-13;
+ * "Default" was bold whatever was in use until then).
  *
  * A palette file is WSJT-X's: one colour a line, "red;green;blue", each 0 to 255, up to 256 lines - written and read
  * alike by WSJT-X, so the files go both ways.
@@ -28,17 +32,23 @@ namespace palette_presets
   // what a row of the selector is: kept inside the program, a file of the Documents folder, the user's own
   enum Kind {BuiltIn, File, User};
 
-  // the two that lead the list
-  inline bool leads (QString const& name) { return name == "Default" || name == "Alternative"; }
+  // the one that leads the list
+  inline bool leads (QString const& name) { return name == "Default"; }
 
-  // the palettes kept inside the program, in the selector's order: "Default", "Alternative", then the others as
-  // they come
+  // the palettes kept inside the program, in the selector's order: "Default", then the others as they come
   inline QStringList ordered (QStringList names)
   {
     QStringList first;
-    for (auto const * name : {"Default", "Alternative"}) if (names.removeAll (name)) first << name;
+    if (names.removeAll ("Default")) first << "Default";
     return first + names;
   }
+
+  /* a palette's name as the settings hold it, in today's words: YO2MAX's palette was "Alternative" where it was
+     first built in (TODO.md 3.-379) - a profile that chose it then has the same palette under its name of today.
+     Every other name is its own; one that no palette has is the selector's to deal with ("Default"). The choice
+     is kept by NAME, never by its place in the list: a palette that moves in the list - "Default" to its head -
+     is found where it stands. */
+  inline QString stored (QString const& name) { return name == "Alternative" ? QStringLiteral ("YO2MAX") : name; }
 
   /* the palette files of a folder - its top level, no folder under it: their names, small and capital letters
      alike. A palette is at most 256 short lines: a file of more than 16 KiB is something else's ".pal" and is

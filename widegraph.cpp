@@ -172,7 +172,9 @@ WideGraph::WideGraph(QSettings * settings, JTDXDateTime * jtdxtime, QWidget *par
     ui->fStartSpinBox->setValue(50);
   }
 
-  m_waterfallPalette=m_settings->value("WaterfallPalette","Default").toString();
+  // CE3TSK 2026-12-12: the palette is kept by its name; one that was renamed is read under its name of today
+  // (palettepresets.h: "Alternative" is "YO2MAX")
+  m_waterfallPalette = palette_presets::stored (m_settings->value ("WaterfallPalette", "Default").toString ());
   m_userPalette = WFPalette {m_settings->value("UserPalette").value<WFPalette::Colours> ()};
   // CE3TSK 2026-12-12: a palette file of the Documents folder that was chosen (a key of its own - a version before
   // this one reads WaterfallPalette alone and comes up with the palette chosen before the file), and Import's folder
@@ -530,12 +532,14 @@ void WideGraph::setDarkStyle(bool b)
 }
 
 /* CE3TSK 2026-12-12 (the operator's idea; palettepresets.h has the rules): the palette selector's list.
-   "Default" and "Alternative" first, on green and in bold - with a tool tip that says they are kept inside the
-   program, and that palette files exported to the Documents folder appear in the list; the other palettes kept
-   inside the program as they were; then the palette files of the Documents folder - those that read as a palette -
+   "Default" first, on green - with a tool tip that says it is kept inside the program, and that
+   palette files exported to the Documents folder appear in the list; the other palettes kept inside the program
+   by name as they were, YO2MAX's among them; then the palette files of the Documents folder - those that read so -
    on another colour, with a tool tip that says where they are; "User Defined" last. A row is known by its kind and
-   its name (the item's data), never by its text. The row of the palette in use is shown; a file that was chosen
-   and is gone, or is no palette any more, gives way to what was chosen before it. */
+   its name (the item's data), never by its text. The row of the palette in use is shown, and it is the one row
+   in bold (the operator, 2026-12-13; "Default" was bold whatever was in use): in the open list the row under the
+   pointer is drawn as the chosen one, so nothing else there says which palette the waterfall has. A file that was
+   chosen and is gone, or is no palette any more, gives way to what was chosen before it. */
 void WideGraph::fillPalettes ()
 {
   auto * const box = ui->paletteComboBox;
@@ -569,7 +573,6 @@ void WideGraph::fillPalettes ()
         taken << name;
         if (!palette_presets::leads (name)) continue;
         box->setItemData (box->count () - 1, green, Qt::BackgroundRole);
-        box->setItemData (box->count () - 1, bold, Qt::FontRole);
         box->setItemData (box->count () - 1, lead_tip, Qt::ToolTipRole);
       }
     for (auto const& file : palette_presets::files (documents))
@@ -602,6 +605,7 @@ void WideGraph::fillPalettes ()
         row = inUse ();
       }
     box->setCurrentIndex (row);
+    box->setItemData (row, bold, Qt::FontRole);   // the palette in use, whatever kind of row it is - and no other
     // the selector's own tool tip, and under it the tip of the row it shows
     QString const tip {box->itemData (row, Qt::ToolTipRole).toString ()};
     box->setToolTip (tip.isEmpty () ? m_paletteTip : m_paletteTip + "\n" + tip);

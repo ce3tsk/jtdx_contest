@@ -881,7 +881,6 @@ endif ()
 list (APPEND TOP_LEVEL_RESOURCES ${SUPPORT_BUTTONS})
 
 set (PALETTE_FILES
-  Palettes/Alternative.pal
   Palettes/Banana.pal
   Palettes/Blue1.pal
   Palettes/Blue2.pal
@@ -909,6 +908,7 @@ set (PALETTE_FILES
   Palettes/VK4BDJ.pal
   Palettes/W9MDB.pal
   Palettes/YL2KF.pal
+  Palettes/YO2MAX.pal
   Palettes/Yellow1.pal
   Palettes/Yellow2.pal
   Palettes/ZL1FZ.pal
