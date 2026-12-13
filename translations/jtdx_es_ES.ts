@@ -8236,6 +8236,16 @@ QSO que contiene: %3
         <source>JTTY is transmitting</source>
         <translation>JTTY está transmitiendo</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Repetir 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: el 73 que responde a un RRR o RR73 se vuelve a enviar en los periodos siguientes, hasta que ha salido tantas veces como indica el contador «Enviado RR73 (73) respondiendo a RRR entrante (RR73)» de Configuraciones. Una estación que promedia puede entonces leerlo donde una sola transmisión es demasiado débil. Con ese contador desactivado se envía una vez.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

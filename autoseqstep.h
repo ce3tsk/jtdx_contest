@@ -87,6 +87,7 @@ namespace autoseq_step
     bool sentRReportCount = false;   int sentRReportCounter = 0;
     bool sentRR7373Count = false;    int sentRR7373Counter = 0;
     bool finishesQsoFirst = false;   // contest_rules::Rules: "sent RR73/73" also counts our RR73 to his repeated R+grid
+    bool run73Over = false;          // (2026-12-13) a run of 73s has reached that count (run_of_73 ()): at S73 the count is spent, not asked again
   };
 
   struct Release
@@ -152,7 +153,7 @@ namespace autoseq_step
        under no counter at all: a station that never hears us held the sequencer for good, the callers waiting. count is our RR73s
        so far, his first R+grid having set it to 0 (QsoHistory::message ()). */
     else if ((w.status == S::RRR || w.status == S::RRR73 || w.status == S::R73 || w.status == S::SRR73
-              || w.status == S::S73 || (w.finishesQsoFirst && w.status == S::RRREPORT)) && w.sentRR7373Count && w.sentRR7373Counter <= w.count)
+              || (w.status == S::S73 && !w.run73Over) || (w.finishesQsoFirst && w.status == S::RRREPORT)) && w.sentRR7373Count && w.sentRR7373Counter <= w.count)
       {
         r.rule = Rule::SentRR7373Count;
         r.reason = " cleared, RRR|RR73|R73 count reached";
@@ -161,6 +162,50 @@ namespace autoseq_step
         r.countersOff = w.singleshot;
       }
     return r;
+  }
+
+  /* ---- the closing 73, sent again (Q65) ----
+   * CE3TSK 2026-12-13 (Q65_PLAN.md 8g, TODO.md 3.-383). A 73 of ours that answers his RRR or RR73 went out once: the
+   * pass behind it found the QSO at S73 or FIN and ended it. Nothing answers a 73, so a station that did not read it
+   * went on waiting - and in Q65 the station that waits may read it only from the average of several periods. With
+   * the mode's switch on, the 73 goes out again in our periods that follow, as often as the Settings' count "sent
+   * RR73(73) answering to incoming RRR(RR73)" says, the first one counted.
+   *   Again  the run lasts: the pass lets him go by no rule and ends nothing - the message chosen, Tx5, stays
+   *   Over   the count is reached: the pass ends the QSO as it ends it behind a single 73 (release () does not ask
+   *          the count a second time at S73, where it would send the station back to its CQ instead)
+   *   None   no run - everything as it was
+   * count is our 73s in a row so far (QsoHistory::message ()'s, one less while the next is going out), and his RRR
+   * or RR73 decoded again does not begin it anew: with that line his entry stands at RRR or RRR73, which this rule
+   * does not take - the pass answers it as ever, under the same count.
+   * A run is made only where a 73 of ours is the last thing sent to him and his RRR or RR73 the last thing heard
+   * from him: his 73, his CQ, any other step of his ends it, and so do Enable Tx off (Halt Tx, the Tx watchdog), the
+   * count switched off in the Settings (no number: one 73, as it was), another mode, Hound, and a T/R period or
+   * sub-mode changed since the run began (broken) - the periods before it are not what the other station adds up. */
+  enum class Run73 {None, Again, Over};
+
+  struct Run73Inputs
+  {
+    bool on = false;             // Decode > Q65 decoding > Repeat 73
+    bool q65 = false;            // the mode is Q65
+    bool hound = false;
+    bool enableTx = false;
+    bool broken = false;         // the T/R period or the sub-mode changed since his entry last stood below S73
+    bool countOn = false;        // the Settings' "sent RR73(73)" count is on ...
+    int limit = 0;               // ... and its number
+    QsoHistory::Status status = QsoHistory::NONE;      // his entry
+    QsoHistory::Status lastSent = QsoHistory::NONE;    // QsoHistory::lastSent ()
+    QsoHistory::Status lastHeard = QsoHistory::NONE;   // QsoHistory::lastHeard ()
+    int count = 0;               // autoseq ()'s count, one less while transmitting
+  };
+
+  inline Run73 run_of_73 (Run73Inputs const& in)
+  {
+    using S = QsoHistory::Status;
+    if (!in.on || !in.q65 || in.hound || in.broken || !in.countOn || in.limit < 2) return Run73::None;
+    if (in.status != S::S73 && in.status != S::FIN) return Run73::None;
+    if (in.lastSent != S::S73 || (in.lastHeard != S::RRR && in.lastHeard != S::RRR73)) return Run73::None;
+    if (in.count >= in.limit) return Run73::Over;
+    return in.enableTx ? Run73::Again : Run73::None;
   }
 
   /* (2026-11-04, TODO.md 3.-229) a line of the station worked runs the sequencer's pass at once, while the decoder is still printing. Let
@@ -266,6 +311,7 @@ namespace autoseq_step
     bool loggedHim = false;      // the last QSO logged is with him
     bool houndLogDue = false;    // Hound: not logged with him within the guard (hound_log_due ())
     bool txActive = false;       // Enable Tx, transmitting, Tx ok or the PTT
+    bool again73 = false;        // (2026-12-13) run_of_73 () says Again: at S73 and FIN nothing is chosen and nothing stopped
   };
 
   struct Reply
@@ -328,9 +374,11 @@ namespace autoseq_step
         if (!in.singleshot && !in.autolog && in.loggedHim) r.stopReason = "SRR73, none received ";
         break;
       case S::S73:
+        if (in.again73) break;   // CE3TSK 2026-12-13: the 73 goes out again (run_of_73 ()) - Tx5 stays as it is, no click that would start a transmission under way anew
         r.stopReason = "S73, none received ";
         break;
       case S::FIN:
+        if (in.again73) break;
         if (in.singleshot) r.stopReason = "FIN, end of QSO, Singleshot ";
         else if (in.autolog) r.stopReason = "FIN, end of QSO, Autolog ";
         else if (!in.loggedHim) r.stopReason = "FIN, end of QSO, Call not logged ";

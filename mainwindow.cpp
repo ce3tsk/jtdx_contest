@@ -1769,6 +1769,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("Q65AutoClearAvg",m_q65AutoClear);
   m_settings->setValue("Q65SingleDecode",m_q65Single);
   m_settings->setValue("Q65EmeDelay",m_q65Eme);
+  m_settings->setValue("Q65Repeat73",m_q65Repeat73);   // (2026-12-13) the closing 73 sent again, to the Settings' count
   m_settings->setValue("Q65threads",m_q65Threads);   // (2026-12-03) the threads of the decoder's fine search, 0 Auto
   /* CE3TSK step 5: FT2's own values, one key per field of the recipe. They are written under
      their own names rather than shared with FT4 because the two modes want different answers:
@@ -2241,6 +2242,7 @@ void MainWindow::readSettings()
   m_q65AutoClear=m_settings->value("Q65AutoClearAvg",true).toBool();   //   the operator's settings on 6 m are the defaults
   m_q65Single=m_settings->value("Q65SingleDecode",false).toBool();
   m_q65Eme=m_settings->value("Q65EmeDelay",false).toBool();
+  m_q65Repeat73=m_settings->value("Q65Repeat73",false).toBool();   // (2026-12-13) off unless stored
   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): Decode > JTTY decoding - WSJT-X's values of F Tol and its default, 20 Hz (jttymode.h)
   m_jttyFTol=jtty::valid_ftol (m_settings->value("JTTYFTol",jtty::default_ftol).toInt());
   m_jttyLowerCase=m_settings->value("JTTYLowerCase",false).toBool();
@@ -7052,6 +7054,8 @@ void MainWindow::q65MenuSetup ()
   connect (ui->actionQ65_AutoClearAvg, &QAction::triggered, this, [this] (bool on) {m_q65AutoClear = on;});
   connect (ui->actionQ65_Single, &QAction::triggered, this, [this] (bool on) {m_q65Single = on;});
   connect (ui->actionQ65_Eme, &QAction::triggered, this, [this] (bool on) {m_q65Eme = on; q65Apply ();});
+  /* (2026-12-13, Q65_PLAN.md 8g) Repeat 73: the sequencer's, not the decoder's - asked at its next pass (process_Auto ()) */
+  connect (ui->actionQ65_Repeat73, &QAction::triggered, this, [this] (bool on) {m_q65Repeat73 = on;});
   /* Clear Avg: the next decode empties the decoder's averages before it begins (WSJT-X's nclearave), and the two
      counts read nought from now. */
   connect (ui->actionQ65_ClearAvg, &QAction::triggered, this, [this] () {m_q65ClearAvg = true; m_q65Averages = 0; q65MenuMark ();});
@@ -7085,6 +7089,7 @@ void MainWindow::q65MenuMark ()
   ui->actionQ65_AutoClearAvg->setChecked (m_q65AutoClear);
   ui->actionQ65_Single->setChecked (m_q65Single);
   ui->actionQ65_Eme->setChecked (m_q65Eme);
+  ui->actionQ65_Repeat73->setChecked (m_q65Repeat73);
   for (auto a : m_q65ThreadsGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65Threads);
   ui->actionQ65_ClearAvg->setText (tr ("Clear Avg") + QString {"   %1  %2"}.arg (m_q65Averages / 1000).arg (m_q65Averages % 1000));
 }
@@ -7098,6 +7103,9 @@ void MainWindow::q65Apply ()
   q65MenuMark ();
   if (m_mode != "Q65") return;
   bool const period_changed {int (m_TRperiod) != m_q65TR};
+  /* (2026-12-13) and a run of 73s ends with the period and the sub-mode it began in: what went out before is not what
+     the other station adds up now (autoseqstep.h run_of_73 (); process_Auto () takes the mark off again) */
+  if (period_changed || m_q65SubmodeInUse != m_q65Submode) m_q65RunBroken = true;
   /* (step 2) a transmission under way was started with the symbols and the spacing that end here: it is halted,
      Enable Tx with it - a period, and a sub-mode too, since the tones in the air are the old one's */
   if ((m_transmitting || g_iptt == 1) && (period_changed || m_q65SubmodeInUse != m_q65Submode)) haltTx ("Q65 T/R period or sub-mode changed ");
@@ -9370,6 +9378,7 @@ void MainWindow::process_Auto()
   bool counters = true;
   bool counters2 = true;
   bool qsoJustFinished = false; /* CE3TSK: set when the post-QSO hook dealt with this pass */
+  autoseq_step::Run73 run73 = autoseq_step::Run73::None;   /* CE3TSK 2026-12-13: Q65's closing 73 sent again, see below */
   m_status = QsoHistory::NONE;
   QString hisCall = m_hisCall;
   QString rpt = m_rpt;
@@ -9389,6 +9398,21 @@ void MainWindow::process_Auto()
       else if(m_status == QsoHistory::NONE) StrDirection = " auto sequence is not started;";
       writeToALLTXT("hisCall:" + hisCall + " time:" + QString::number(time) + " autoseq: " + StrDirection + " status: " + StrStatus[m_status] + " count: " + QString::number(count)+ " prio: " + QString::number(prio));
     }
+    /* CE3TSK 2026-12-13 (Q65_PLAN.md 8g, TODO.md 3.-383): in Q65, with Decode > Q65 decoding > Repeat 73, the 73 that
+       answers his RRR or RR73 goes out again in our periods that follow, to the Settings' count - a station that
+       averages may read it only from several. The decision is autoseq_step::run_of_73 () (autoseqstep.h,
+       test_autoseqstep); a period or sub-mode changed meanwhile (q65Apply ()) ends a run, and the mark of that is
+       taken off here once his entry stands below the QSO's end again. */
+    if (m_status != QsoHistory::S73 && m_status != QsoHistory::FIN) m_q65RunBroken = false;
+    {
+      autoseq_step::Run73Inputs run;
+      run.on = m_q65Repeat73; run.q65 = m_mode == "Q65"; run.hound = m_houndMode; run.enableTx = m_enableTx; run.broken = m_q65RunBroken;
+      run.countOn = m_config.sentRR7373Count (); run.limit = m_config.nSentRR7373Counter ();
+      run.status = m_status; run.lastSent = m_qsoHistory.lastSent (hisCall); run.lastHeard = m_qsoHistory.lastHeard (hisCall); run.count = count;
+      run73 = autoseq_step::run_of_73 (run);
+      if (run73 == autoseq_step::Run73::Again && m_config.write_decoded_debug ())
+        writeToALLTXT (QString {"Q65: 73 to %1 again, %2 of %3"}.arg (hisCall).arg (count + 1).arg (run.limit));
+    }
     /* CE3TSK 2026-10-17: the decisions of this chain are autoseq_step::hound () and autoseq_step::release ()
        (autoseqstep.h, test_autoseqstep); what is left here carries them out. */
     if (m_houndMode ) { //WSJT-X Fox will drop QSO if R+Report from Hound is not decoded after three attempts 
@@ -9399,6 +9423,9 @@ void MainWindow::process_Auto()
           ui->TxFreqSpinBox->setValue (m_lastCallingFreq);
           m_status = QsoHistory::RCQ;
       } else if (step.txFreq >= 0) ui->TxFreqSpinBox->setValue (step.txFreq);
+    } else if (run73 == autoseq_step::Run73::Again) {
+      /* CE3TSK 2026-12-13: the 73 goes out again - neither the post-QSO hook nor a rule below lets him go while the
+         run lasts, and autoseq_step::reply () leaves the message and the transmitter as they are */
     } else if ((qsoJustFinished = afterQsoFinished (hisCall, grid, rpt, prio, count, counters, StrStatus))) {
       /* CE3TSK: the post-QSO hook dealt with this pass. A policy that does nothing returns
          false here and the chain below continues exactly as it would have. */
@@ -9418,6 +9445,7 @@ void MainWindow::process_Auto()
       w.skipTx1 = m_skipTx1;
       w.strictdirCQ = m_strictdirCQ;
       w.finishesQsoFirst = m_contest.finishesQsoFirst;
+      w.run73Over = run73 == autoseq_step::Run73::Over;   // CE3TSK 2026-12-13: the count is spent - the QSO ends as behind a single 73
       w.replyOther = replyOtherOverridesCounters ();
       w.answerCQCount = m_config.answerCQCount();          w.answerCQCounter = m_config.nAnswerCQCounter();
       w.answerInCallCount = m_config.answerInCallCount();  w.answerInCallCounter = m_config.nAnswerInCallCounter();
@@ -9561,6 +9589,7 @@ void MainWindow::process_Auto()
       in.houndLogDue = autoseq_step::hound_log_due (in.loggedHim, curtime.toMSecsSinceEpoch()-m_lastloggedtime.toMSecsSinceEpoch(), m_TRperiod);
     }
     in.txActive = m_enableTx || m_transmitting || m_btxok || g_iptt==1;
+    in.again73 = run73 == autoseq_step::Run73::Again;   // CE3TSK 2026-12-13
     auto const step = autoseq_step::reply (in);
     if (step.watchdogReset) txwatchdog (false);
     if (step.autoFilter && step.filterFirst) autoFilter (true);

@@ -5244,6 +5244,8 @@ list. The list can be maintained in Settings (F2).</string>
      <addaction name="actionQ65_Eme"/>
      <addaction name="separator"/>
      <addaction name="menuQ65_Threads"/>
+     <addaction name="separator"/>
+     <addaction name="actionQ65_Repeat73"/>
     </widget>
     <widget class="QMenu" name="menuJTTY_decoding">
      <property name="title">
@@ -7815,6 +7817,17 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="toolTip">
     <string>Q65: for signals that come back from the Moon about 2.5 s late - they are looked for that much later, and a 30 s period is decoded a second later.</string>
+   </property>
+  </action>
+  <action name="actionQ65_Repeat73">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Repeat 73</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count &quot;sent RR73(73) answering to incoming RRR(RR73)&quot; of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</string>
    </property>
   </action>
   <action name="actionMSK144_Fast">

@@ -8232,6 +8232,16 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY odašilje</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Ponovi 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: 73 kojim se odgovara na RRR ili RR73 šalje se ponovno u periodama koje slijede, sve dok nije otišao onoliko puta koliko kaže brojač „poslano RR73 (73) odgovara na dolazni RRR (RR73)” u Postavkama. Postaja koja usrednjava tada ga može pročitati i ondje gdje je jedno odašiljanje preslabo. Kad je taj brojač isključen, šalje se jedanput.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -945,6 +945,8 @@ private:
   bool m_q65AutoClear = true;    // the averages emptied after a decode (2026-12-04: on to begin with)
   bool m_q65Single = false;      // one decode a period, at the receive frequency
   bool m_q65Eme = false;         // Decode after EME delay: a signal up to 2.5 s late more is looked for
+  bool m_q65Repeat73 = false;    // (2026-12-13) Repeat 73: the 73 that answers his RRR or RR73 goes out again, to the Settings' count (autoseqstep.h run_of_73 ())
+  bool m_q65RunBroken = false;   //   the T/R period or the sub-mode changed since the DX call's entry last stood below S73: no run of 73s goes on
   int m_q65Threads = 0;          // (2026-12-03) Threads: the decoder's fine search - 0 Auto, 1 to 8 (q65mode.h threads_setting ())
   bool m_q65ClearAvg = true;     // Clear Avg asked: the next decode empties the averages first (true at the start, as WSJT-X)
   int m_q65Averages = 0;         // 1000 x the even periods + the odd periods in the decoder's averages, as it last said

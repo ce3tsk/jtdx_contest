@@ -8227,6 +8227,16 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY raida</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Atkārtot 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: 73, kas atbild uz RRR vai RR73, nākamajos periodos tiek raidīts vēlreiz, līdz tas ir izgājis tik reižu, cik norāda iestatījumu skaitītājs „nosūtīts RR73(73), atbildot uz saņemto RRR(RR73)”. Stacija, kas veido vidējo, tad var to nolasīt tur, kur viens raidījums ir par vāju. Ja šis skaitītājs ir izslēgts, 73 tiek raidīts vienreiz.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -438,6 +438,20 @@ QsoHistory::Status QsoHistory::status(QString const& callsign, QString &grid)
     } else return NONE;
 }
 
+QsoHistory::Status QsoHistory::lastHeard (QString const& callsign) const
+{
+    if (!_working) return NONE;
+    auto const t = _data.constFind (Radio::base_callsign (callsign));
+    return t != _data.constEnd () ? t->srx_c : NONE;
+}
+
+QsoHistory::Status QsoHistory::lastSent (QString const& callsign) const
+{
+    if (!_working) return NONE;
+    auto const t = _data.constFind (Radio::base_callsign (callsign));
+    return t != _data.constEnd () ? t->stx_c : NONE;
+}
+
 void QsoHistory::owndata(QString const& mycontinent, QString const& myprefix, QString const& mygrid, bool strictdirCQ)
 {
     if (_working)

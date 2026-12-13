@@ -8228,6 +8228,16 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY zendt</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>73 herhalen</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: de 73 die op een RRR of RR73 antwoordt, wordt in de volgende perioden opnieuw gezonden, tot hij zo vaak is uitgegaan als de teller ‘RR73(73) gezonden als antwoord op binnenkomend RRR(RR73)’ in de Instellingen aangeeft. Een station dat middelt kan hem dan lezen waar één uitzending te zwak is. Staat die teller uit, dan wordt hij één keer gezonden.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

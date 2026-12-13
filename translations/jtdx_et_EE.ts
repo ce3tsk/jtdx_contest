@@ -8241,6 +8241,16 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY saadab</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Korda 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: RRR-ile või RR73-le vastav 73 saadetakse järgmistes perioodides uuesti, kuni see on välja läinud nii mitu korda, kui ütleb seadete loendur „saada RR73 (73) vastus sissetulevale RRR-ile (RR73)“. Keskmistav jaam saab selle siis lugeda seal, kus üks saade on liiga nõrk. Kui see loendur on välja lülitatud, saadetakse 73 üks kord.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

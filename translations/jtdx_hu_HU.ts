@@ -8228,6 +8228,16 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>JTTY is transmitting</source>
         <translation>A JTTY ad</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>73 ismétlése</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: az RRR-re vagy RR73-ra válaszoló 73 a következő periódusokban újra kimegy, amíg annyiszor el nem ment, ahányat a Beállítások „RR73 (73)-at adott, válaszként a beérkező RRR(RR73)-ra” számlálója mond. Egy átlagoló állomás így ott is el tudja olvasni, ahol egyetlen adás túl gyenge. Ha ez a számláló ki van kapcsolva, egyszer megy ki.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

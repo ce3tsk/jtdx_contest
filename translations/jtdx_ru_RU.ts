@@ -8242,6 +8242,16 @@ QSO в нём: %3
         <source>JTTY is transmitting</source>
         <translation>JTTY передаёт</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Повторять 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: сообщение 73, отвечающее на RRR или RR73, передаётся снова в следующих периодах, пока не выйдет столько раз, сколько указывает счётчик «передал сообщение RR73(73) в ответ на сообщение RRR(RR73)» в Настройках. Станция, которая усредняет, тогда может прочитать его там, где одна передача слишком слаба. Если этот счётчик выключен, оно передаётся один раз.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8237,6 +8237,16 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY està transmetent</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Repeteix el 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: el 73 que respon a un RRR o RR73 es torna a enviar en els períodes següents, fins que ha sortit tantes vegades com diu el comptador «Enviat RR73 (73) responent a RRR entrant (RR73)» de Configuracions. Una estació que fa mitjanes el pot llegir llavors on una sola transmissió és massa feble. Amb aquest comptador desactivat s'envia una vegada.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

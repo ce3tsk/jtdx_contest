@@ -8227,6 +8227,16 @@ Continue this log, or start a new one?</source>
         <source>JTTY is transmitting</source>
         <translation>JTTY 正在发射</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>重复发送 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65：回应 RRR 或 RR73 的 73 会在随后的周期中再次发送，直到发送次数达到设置中“发送多次 RR73(73) 去回应对方 RRR(RR73)”计数器的数值。进行平均的电台就能在单次发送太弱时读到它。该计数器关闭时只发送一次。</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

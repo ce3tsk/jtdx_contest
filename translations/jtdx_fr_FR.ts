@@ -8232,6 +8232,16 @@ Continuer ce log ou en commencer un nouveau ?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY émet</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Répéter le 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65 : le 73 qui répond à un RRR ou RR73 est renvoyé dans les périodes suivantes, jusqu'à ce qu'il soit parti autant de fois que l'indique le compteur « envoyé RR73(73) répondant au RRR(RR73) entrant » des Paramètres. Une station qui moyenne peut alors le lire là où une seule émission est trop faible. Ce compteur désactivé, il est envoyé une fois.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

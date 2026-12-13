@@ -34,6 +34,10 @@ class QsoHistory
 	void owndata (QString const& mycontinent, QString const& myprefix, QString const& mygrid, bool strictdirCQ);
 	void contest (contest_rules::Rules const& rules); /* CE3TSK: what the contest being run asks (contestrules.h) */
 	Status status(QString const& callsign, QString &grid);
+	/* CE3TSK 2026-12-13 (Q65_PLAN.md 8g): the last step heard from the station and the last one sent to him, as
+	   message () took them - NONE for a station it does not hold. They ask; they change nothing. */
+	Status lastHeard (QString const& callsign) const;
+	Status lastSent (QString const& callsign) const;
 	/* CE3TSK 2026-10-02: the grid this very call sent - "" when the one kept came from another form of it.
 	   An entry is keyed by the BASE call, so VE3ABC's FN03 is also VE3ABC/W1's and KH6/K1ABC's BL11 K1ABC's.
 	   The sender changes only with the grid: the window hands the grid it looked up back as the message's

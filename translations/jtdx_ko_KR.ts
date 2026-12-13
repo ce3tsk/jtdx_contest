@@ -8228,6 +8228,16 @@ QSO 수: %3
         <source>JTTY is transmitting</source>
         <translation>JTTY 송신 중입니다</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>73 반복</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: RRR 또는 RR73에 답하는 73을, 설정의 카운터 "수신한 RRR(RR73)에 RR73(73)으로 답신함"의 횟수만큼 나갈 때까지 이어지는 주기에 다시 송신합니다. 평균을 내는 상대국은 한 번의 송신으로는 너무 약한 경우에도 이를 읽을 수 있습니다. 이 카운터가 꺼져 있으면 한 번만 송신합니다.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

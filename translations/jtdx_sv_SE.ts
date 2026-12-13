@@ -8230,6 +8230,16 @@ Fortsätta denna logg eller börja en ny?</translation>
         <source>JTTY is transmitting</source>
         <translation>JTTY sänder</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>Upprepa 73</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: det 73 som svarar på ett RRR eller RR73 sänds igen i de följande perioderna, tills det har gått ut så många gånger som räknaren ”skickade RR73 (73) som svar på inkommande RRR (RR73)” i Inställningar anger. En station som bildar medelvärde kan då läsa det där en enda sändning är för svag. Är räknaren avstängd sänds det en gång.</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

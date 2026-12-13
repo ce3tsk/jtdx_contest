@@ -8227,6 +8227,16 @@ QSO 数：%3
         <source>JTTY is transmitting</source>
         <translation>JTTY は送信中です</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Repeat 73</source>
+        <translation>73を繰り返す</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
+        <translation>Q65: RRRまたはRR73に応答する73を、設定のカウンター「RRR（RR73）の受信に対してRR73(73)を送る回数」の回数に達するまで、続く周期で繰り返し送信します。平均化している局は、1回の送信では弱すぎる場合でも読み取れるようになります。このカウンターがオフのときは1回だけ送信します。</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
