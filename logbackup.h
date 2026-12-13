@@ -17,11 +17,13 @@
      its text must end behind a record; else it is read again, `looks` times in all, `look_wait_ms` apart. Still
      changing: no backup this time, the older ones stay. A log that stands still and does not end behind a record is
      taken as it is - that is the file's own state;
-   - no backup when one of the log's backups holds it already: the same length and CRC-32, read from the end of that
-     ZIP, its directory - nothing is inflated for it. The newest is asked first and is nearly always the one; the
-     others are asked because "the newest" is a name, and a name is the clock's word: a computer whose clock was
-     wrong for an hour (set to local time by another system, or started without its time) would else make a backup
-     at every start and close with nothing logged, each pushing a real version out;
+   - no backup when the backup made LAST holds the log: the same length and CRC-32, read from the end of that ZIP,
+     its directory - nothing is inflated for it. The last by its place in the order of making (below), not by its
+     name: a name is the clock's word, and a computer whose clock was wrong for an hour would else make a backup at
+     every start and close with nothing logged. And the last alone, not any: a log put back as the OLDEST backup
+     holds it is a new version - held against any backup it got none, and the old one went with the next (the
+     second review of the change, reproduced: File > Erase behind such a log, and it was in no backup a session
+     later);
    - a backup is written under a name of its own (.part), put on the disk (not left in the system's memory: a power
      cut behind the renaming left an empty file with a backup's name), read back whole and compared with what was
      read from the log, and only then given its name; a name that exists is never written over;
@@ -123,6 +125,16 @@ namespace log_backup
     qint64 place;
   };
 
+  // the backup made last: the one of the highest place - of those of one place the one named last; "" where none is
+  inline QString made_last (QList<Made> const& backups)
+  {
+    QString name;
+    qint64 place {-1};
+    for (auto const& b : backups)
+      if (b.place > place || (b.place == place && b.name > name)) { place = b.place; name = b.name; }
+    return name;
+  }
+
   // the place of the next backup: one behind the last
   inline qint64 next_place (QList<Made> const& backups)
   {
@@ -192,7 +204,7 @@ namespace log_backup
   enum class Outcome
   {
     Made,        // a new backup stands, read back and proved
-    Unchanged,   // one of its backups holds the log as it is
+    Unchanged,   // the backup made last holds the log as it is
     Nothing,     // no log, or an empty one: nothing to keep
     Changing,    // another program was writing it: none this time
     Failed       // why says what
@@ -205,7 +217,7 @@ namespace log_backup
     Outcome outcome {Outcome::Nothing};
     Why why {Why::None};
     QString detail;             // the system's word for a failure, or the name that would not be written
-    QString backup;             // the backup's name: the new one (Made) or one that holds the log already (Unchanged)
+    QString backup;             // the backup's name: the new one (Made) or the last made, which holds the log (Unchanged)
     qint64 bytes {0};           // the log's
     qint64 zipBytes {0};        // the backup's
     QStringList removed;        // the older backups removed behind this one

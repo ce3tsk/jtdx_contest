@@ -5916,8 +5916,8 @@ void MainWindow::closeEvent(QCloseEvent * e)
   if (jttyTransmitting ()) Q_EMIT jttyEndStream ();
   m_config.transceiver_offline ();
   writeSettings ();
-  backUpLogs (false);   // CE3TSK 2026-12-13: and as this run leaves them - nothing is logged from here on
   m_guiTimer.stop ();
+  backUpLogs (false);   // CE3TSK 2026-12-13: and as this run leaves them - nothing is logged from here on
   m_prefixes.reset ();
   m_shortcuts.reset ();
   m_mouseCmnds.reset ();
@@ -7234,28 +7234,29 @@ void MainWindow::on_actionDelete_all_wav_files_in_SaveDir_triggered()
 /* CE3TSK 2026-12-13 (TODO.md 3.-388, LOG_BACKUP_PLAN.md; the idea is Yoshi JP1LRT's): File > Back up the logs at start
    and exit - wsjtx_log.adi and every contest log, each as a ZIP in the data folder's log_backup, ten versions of the
    main log and three of the others; none when a log is what its newest backup holds. A log is only read (logbackup.h
-   has the rules). With debug on, a line a log in ALL.TXT; a backup that FAILED is a line there whatever the setting,
+   has the rules). With debug on, a line a log in ALL.TXT (logBackupNote ()); a backup that FAILED is a line there whatever the setting,
    and at the start a word in the status bar - the program starts and closes all the same, and nothing is removed.
    A log another program was writing is left for the next time, and is no failure. */
 void MainWindow::backUpLogs (bool atStart)
 {
   if (!ui->actionBack_up_logs->isChecked ()) return;
   qint64 const began {QDateTime::currentMSecsSinceEpoch ()};
-  QStringList failed;
+  QStringList failed, lines;
   int logs {0};
   for (auto const& r : log_backup::run (m_dataDir, QDateTime::currentDateTimeUtc ()))
     {
       ++logs;
       if (log_backup::failed (r.outcome))
         {
-          writeToALLTXT (log_backup::debug_line (r));
+          lines << log_backup::debug_line (r);
           failed << r.log + ": " + logBackupWhy (r);
         }
-      else if (m_config.write_decoded_debug ()) writeToALLTXT (log_backup::debug_line (r));
+      else if (m_config.write_decoded_debug ()) lines << log_backup::debug_line (r);
     }
   if (m_config.write_decoded_debug ())
-    writeToALLTXT (QString {"Log backup at the %1: %2 log(s) in %3 ms"}.arg (atStart ? "start" : "close").arg (logs)
-                   .arg (QDateTime::currentMSecsSinceEpoch () - began));
+    lines << QString {"Log backup at the %1: %2 log(s) in %3 ms"}.arg (atStart ? "start" : "close").arg (logs)
+             .arg (QDateTime::currentMSecsSinceEpoch () - began);
+  logBackupNote (lines);
   if (atStart && !failed.isEmpty ())
     {
       // once the start is over: a message shown from here, in the constructor, is painted over by the status bar's own
@@ -7263,6 +7264,21 @@ void MainWindow::backUpLogs (bool atStart)
       QString const text {tr ("Log backup failed: %1").arg (failed.join ("; "))};
       QTimer::singleShot (1500, this, [this, text] {statusBar ()->showMessage (text, 20000);});
     }
+}
+
+/* The backup's lines in ALL.TXT - in one write, and without writeToALLTXT ()'s box when the file cannot be opened:
+   they are written from the constructor and from closeEvent (), where a box runs an event loop of its own on a
+   window half built or half closed (the second review of the change, reproduced on screen: with a data folder
+   that could not be written, a box stood where the main window should have come). A line that cannot be written
+   is not written; the status bar has the failure's word. */
+void MainWindow::logBackupNote (QStringList const& lines)
+{
+  if (lines.isEmpty ()) return;
+  QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2 ().toString ("yyyyMM_") + "ALL.TXT")};
+  if (!f.open (QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) return;
+  QTextStream out {&f};
+  for (auto const& line : lines)
+    out << m_jtdxtime->currentDateTimeUtc2 ().toString ("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset () << ")" << "  " << line << '\n';
 }
 
 QString MainWindow::logBackupWhy (log_backup::Result const& result) const
@@ -14206,7 +14222,7 @@ void MainWindow::on_actionErase_wsjtx_log_adi_triggered()
         log_backup::Options sure;
         sure.prove = true;   // the backup that says it holds the log is read whole: the log goes on the strength of it
         auto const kept = log_backup::back_up (m_dataDir, log_backup::main_log, QDateTime::currentDateTimeUtc (), sure);
-        if (!log_backup::kept (kept.outcome) || m_config.write_decoded_debug ()) writeToALLTXT (log_backup::debug_line (kept));
+        if (!log_backup::kept (kept.outcome) || m_config.write_decoded_debug ()) logBackupNote (QStringList {log_backup::debug_line (kept)});
         if (!log_backup::kept (kept.outcome)
             && JTDXMessageBox::Yes != JTDXMessageBox::warning_message (this, "", tr ("Confirm Erase"),
                                         tr ("No backup of the log could be made: %1. Erase it all the same?").arg (logBackupWhy (kept)),

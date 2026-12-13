@@ -296,18 +296,25 @@ namespace log_backup
     QStringList const names {dir.exists () ? dir.entryList (QDir::Files | QDir::NoSymLinks) : QStringList {}};
     QByteArray const entry {logName.toUtf8 ()};
     quint32 const crc {crc_of (data)};
-    // held by one of its backups already - the newest by its name nearly always, and that one is asked first:
-    // nothing to do. Each is asked its place on the way, for the backup to be made and for what goes behind it
+    // each backup asked its place in the order of making - for the one made last, for the backup to be made and for
+    // what goes behind it
     QList<Made> made;
     for (auto const& one : backups_of (names, logName))
       {
         Said const s {said_by (dir.filePath (one))};
         made << Made {one, s.ok ? s.place : 0};
+      }
+    // held by the backup made last: nothing to do. By that one alone - a log that an older backup holds is a
+    // version of its own again
+    QString const last {made_last (made)};
+    if (!last.isEmpty ())
+      {
+        Said const s {said_by (dir.filePath (last))};
         if (s.ok && s.name == entry && qint64 (s.size) == qint64 (data.size ()) && s.crc == crc
-            && (!options.prove || proved (dir.filePath (one), entry, data)))
+            && (!options.prove || proved (dir.filePath (last), entry, data)))
           {
             r.outcome = Outcome::Unchanged;
-            r.backup = one;
+            r.backup = last;
             r.zipBytes = s.bytes;
             return r;
           }

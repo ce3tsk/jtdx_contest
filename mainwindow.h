@@ -1563,6 +1563,7 @@ private:
   void removeOldSavedFiles ();   // CE3TSK 2026-10-23: Save > Remove saved files after 30 days (savepurge.h)
   void backUpLogs (bool atStart);   // CE3TSK 2026-12-13: File > Back up the logs at start and exit (logbackup.h)
   QString logBackupWhy (log_backup::Result const& result) const;   //   why one was not made, in the operator's language
+  void logBackupNote (QStringList const& lines);                   //   its lines in ALL.TXT, without writeToALLTXT ()'s box
   void atuTune ();   // CE3TSK 2026-10-23: a right click on Tune - the radio's own antenna tuner (atutune.h)
   void swrLabel (unsigned swr);   // CE3TSK 2026-10-23: Halt Tx when SWR > 2.5 (swrguard.h) - the label and its colour
   void reservePowerColumn ();   // CE3TSK 2026-10-26: the Pwr column keeps its size with Output power (3.-211)
