@@ -8237,6 +8237,41 @@ Continue this log, or start a new one?</source>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65：回應 RRR 或 RR73 的 73 會在隨後的週期中再次發送，直到發送次數達到設定中「發送多次 RR73(73) 去回應對方 RRR(RR73)」計數器的數值。進行平均的電台就能在單次發送太弱時讀到它。該計數器關閉時只發送一次。</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>啟動和退出時備份日誌</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>日誌備份失敗: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>另一個程式正在寫入日誌</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>無法讀取日誌</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>無法寫入資料夾 %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>備份讀回的內容與寫入的不一致</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>無法為日誌建立備份: %1。仍然要擦除嗎?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

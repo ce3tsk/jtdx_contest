@@ -8237,6 +8237,41 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: 73, kas atbild uz RRR vai RR73, nākamajos periodos tiek raidīts vēlreiz, līdz tas ir izgājis tik reižu, cik norāda iestatījumu skaitītājs „nosūtīts RR73(73), atbildot uz saņemto RRR(RR73)”. Stacija, kas veido vidējo, tad var to nolasīt tur, kur viens raidījums ir par vāju. Ja šis skaitītājs ir izslēgts, 73 tiek raidīts vienreiz.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Dublēt žurnālus startējot un izejot</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Žurnāla dublēšana neizdevās: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>žurnālu pašlaik raksta cita programma</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>žurnālu neizdevās nolasīt</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>mapē %1 neizdevās ierakstīt</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>dublējums, nolasīts atpakaļ, neatbilst ierakstītajam</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Žurnāla dublējumu neizdevās izveidot: %1. Vai tomēr dzēst?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

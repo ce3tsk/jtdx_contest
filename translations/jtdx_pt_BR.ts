@@ -8228,6 +8228,41 @@ Continuar este log ou começar um novo?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: o 73 que responde a um RRR ou RR73 é enviado de novo nos períodos seguintes, até ter saído tantas vezes quantas indica o contador "enviou RR73 (73) respondendo a RRR recebido (RR73)" das Configurações. Uma estação que faz a média pode então lê-lo onde uma única transmissão é fraca demais. Com esse contador desligado, ele é enviado uma vez.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Fazer backup dos logs ao iniciar e ao sair</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Falha no backup do log: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>outro programa está gravando o log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>não foi possível ler o log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>não foi possível gravar na pasta %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>o backup relido não corresponde ao que foi gravado</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Não foi possível fazer um backup do log: %1. Apagar mesmo assim?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

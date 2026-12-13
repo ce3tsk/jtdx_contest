@@ -8242,6 +8242,41 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: 73 kojim se odgovara na RRR ili RR73 šalje se ponovno u periodama koje slijede, sve dok nije otišao onoliko puta koliko kaže brojač „poslano RR73 (73) odgovara na dolazni RRR (RR73)” u Postavkama. Postaja koja usrednjava tada ga može pročitati i ondje gdje je jedno odašiljanje preslabo. Kad je taj brojač isključen, šalje se jedanput.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Sigurnosna kopija logova pri pokretanju i izlasku</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Sigurnosna kopija loga nije uspjela: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>drugi program upravo piše u log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>log se nije mogao pročitati</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>u mapu %1 nije se moglo pisati</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>sigurnosna kopija nije pročitana onako kako je zapisana</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Sigurnosna kopija loga nije se mogla napraviti: %1. Svejedno ga izbrisati?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

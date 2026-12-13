@@ -8238,6 +8238,41 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: az RRR-re vagy RR73-ra válaszoló 73 a következő periódusokban újra kimegy, amíg annyiszor el nem ment, ahányat a Beállítások „RR73 (73)-at adott, válaszként a beérkező RRR(RR73)-ra” számlálója mond. Egy átlagoló állomás így ott is el tudja olvasni, ahol egyetlen adás túl gyenge. Ha ez a számláló ki van kapcsolva, egyszer megy ki.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>A logok mentése indításkor és kilépéskor</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>A log biztonsági mentése nem sikerült: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>a logot éppen egy másik program írja</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>a logot nem sikerült beolvasni</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>a(z) %1 mappába nem sikerült írni</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>a biztonsági mentés visszaolvasva nem egyezik azzal, amit kiírtunk</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>A logról nem sikerült biztonsági mentést készíteni: %1. Mégis törli?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

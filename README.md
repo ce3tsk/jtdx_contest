@@ -331,6 +331,25 @@ whom you hear, and everyone else who is listening there.
   *Reduced data* is on - under a random client name, and it is connected only while the window is open. PSK
   Reporter spotting stays the separate setting it always was.
 
+### Log backups (File → Back up the logs at start and exit)
+
+- **Zipped copies of the ADIF logs, made by themselves.** At each start and at each normal close the program looks
+  at `wsjtx_log.adi` and at every contest log (`wsjtx_<contest>-<period>_log.adi`) and, when a log has changed
+  since its last backup, writes a zip of it into the folder `log_backup` in the log directory (File → Open log
+  directory): `wsjtx_log_20261213_145501.adi.zip` - the log's name, then the date and time in UTC. The ten most
+  recent versions of the main log are kept and the three most recent of each contest log; an older one is removed
+  only after a new one has been written and read back.
+- **A log is only ever read.** It is not renamed, replaced, shortened or locked, so a log shared with another
+  program - through a hard link too - stays exactly what it was. A log that another program is writing at that
+  moment is left for the next time rather than copied half-written.
+- **File → Erase QSO LOG file wsjtx_log.adi** makes a backup first. If none can be made, it says why and asks once
+  more before anything is erased.
+- **To get a log back**, close the program, unzip the backup you want - every system opens it without extra
+  software - and put the `.adi` file it holds, which carries the log's own name, into the log directory.
+- A backup that cannot be made (a folder that cannot be written, a full disk) never stops the program: it is
+  named in the status bar at the start and written to `ALL.TXT`. The entry in the File menu switches the backups
+  off; they are on to begin with. Files in `log_backup` that the program did not name are never touched.
+
 ## Building
 
 Building is the same as for original JTDX and WSJT-X, so follow the already existing

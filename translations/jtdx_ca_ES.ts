@@ -8247,6 +8247,41 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: el 73 que respon a un RRR o RR73 es torna a enviar en els períodes següents, fins que ha sortit tantes vegades com diu el comptador «Enviat RR73 (73) responent a RRR entrant (RR73)» de Configuracions. Una estació que fa mitjanes el pot llegir llavors on una sola transmissió és massa feble. Amb aquest comptador desactivat s'envia una vegada.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Fer còpia de seguretat dels logs en iniciar i en sortir</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Ha fallat la còpia de seguretat del log: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>un altre programa està escrivint el log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>no s'ha pogut llegir el log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>no s'ha pogut escriure a la carpeta %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>la còpia de seguretat no s'ha llegit tal com s'havia escrit</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>No s'ha pogut fer cap còpia de seguretat del log: %1. Vols esborrar-lo igualment?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

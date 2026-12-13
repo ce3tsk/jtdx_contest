@@ -107,6 +107,7 @@
 #include "FoxVerifier.hpp"   // CE3TSK
 #include "UpdateChecker.hpp"   // CE3TSK: Help > Check for updates, and the update icon
 #include "savepurge.h"   // CE3TSK 2026-10-23: Save > Remove saved files after 30 days
+#include "logbackup.h"   // CE3TSK 2026-12-13: File > Back up the logs at start and exit
 #include "atutune.h"   // CE3TSK 2026-10-23: a right click on Tune, the radio's own antenna tuner
 #include "pwrmemory.h"   // CE3TSK 2026-12-03 (TODO.md 3.-346): the per-band levels, without the ones the slider cannot hold
 #include "swrguard.h"   // CE3TSK 2026-10-23: Halt Tx when SWR > 2.5
@@ -1361,6 +1362,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   readSettings();		         //Restore user's setup params
   restoreTxLevel ();   // CE3TSK 2026-12-01 (TODO.md 3.-329): the stored Tx level, whatever band and mode the program starts on
   if (ui->actionRemove_after_30days->isChecked ()) removeOldSavedFiles ();   // CE3TSK 2026-10-23: at each start, as WSJT-X
+  backUpLogs (true);   // CE3TSK 2026-12-13: the logs as the last run left them, before this one writes to them
   refreshDecodePreset();   // P13: the preset lamp from the restored controls
 
   QString t;
@@ -1680,6 +1682,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("ModeTx",m_modeTx);
   m_settings->setValue("SaveWav",m_saveWav);
   m_settings->setValue ("RemoveAudioFiles", ui->actionRemove_after_30days->isChecked ());   // CE3TSK 2026-10-23: WSJT-X's key
+  m_settings->setValue ("LogBackup", ui->actionBack_up_logs->isChecked ());   // CE3TSK 2026-12-13: on unless stored off
   m_settings->setValue("Language",m_lang);
   m_settings->setValue("CallMode",m_callMode);
   m_settings->setValue("CallPriorityCQ",ui->actionCallPriorityAndSearchCQ->isChecked());
@@ -2082,6 +2085,7 @@ void MainWindow::readSettings()
   else if(m_saveWav==1) ui->actionSave_decoded->setChecked(true);
   else if(m_saveWav==2) ui->actionSave_all->setChecked(true);
   ui->actionRemove_after_30days->setChecked (m_settings->value ("RemoveAudioFiles", false).toBool ());   // CE3TSK 2026-10-23
+  ui->actionBack_up_logs->setChecked (m_settings->value ("LogBackup", true).toBool ());   // CE3TSK 2026-12-13: on unless stored off
 
   m_lang=m_settings->value("Language","en_US").toString();
   ui->actionEnglish->setText("English");
@@ -5912,6 +5916,7 @@ void MainWindow::closeEvent(QCloseEvent * e)
   if (jttyTransmitting ()) Q_EMIT jttyEndStream ();
   m_config.transceiver_offline ();
   writeSettings ();
+  backUpLogs (false);   // CE3TSK 2026-12-13: and as this run leaves them - nothing is logged from here on
   m_guiTimer.stop ();
   m_prefixes.reset ();
   m_shortcuts.reset ();
@@ -7226,6 +7231,53 @@ void MainWindow::on_actionDelete_all_wav_files_in_SaveDir_triggered()
    recordings in the save directory last changed more than 30 days ago are deleted: the program's own alone, by the names it
    gives them (the review of 3.-192, 1), never a subdirectory or what is in one (savepurge.h). The computer's clock, not
    the program's, which a time sync moves. */
+/* CE3TSK 2026-12-13 (TODO.md 3.-388, LOG_BACKUP_PLAN.md; the idea is Yoshi JP1LRT's): File > Back up the logs at start
+   and exit - wsjtx_log.adi and every contest log, each as a ZIP in the data folder's log_backup, ten versions of the
+   main log and three of the others; none when a log is what its newest backup holds. A log is only read (logbackup.h
+   has the rules). With debug on, a line a log in ALL.TXT; a backup that FAILED is a line there whatever the setting,
+   and at the start a word in the status bar - the program starts and closes all the same, and nothing is removed.
+   A log another program was writing is left for the next time, and is no failure. */
+void MainWindow::backUpLogs (bool atStart)
+{
+  if (!ui->actionBack_up_logs->isChecked ()) return;
+  qint64 const began {QDateTime::currentMSecsSinceEpoch ()};
+  QStringList failed;
+  int logs {0};
+  for (auto const& r : log_backup::run (m_dataDir, QDateTime::currentDateTimeUtc ()))
+    {
+      ++logs;
+      if (log_backup::failed (r.outcome))
+        {
+          writeToALLTXT (log_backup::debug_line (r));
+          failed << r.log + ": " + logBackupWhy (r);
+        }
+      else if (m_config.write_decoded_debug ()) writeToALLTXT (log_backup::debug_line (r));
+    }
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT (QString {"Log backup at the %1: %2 log(s) in %3 ms"}.arg (atStart ? "start" : "close").arg (logs)
+                   .arg (QDateTime::currentMSecsSinceEpoch () - began));
+  if (atStart && !failed.isEmpty ())
+    {
+      // once the start is over: a message shown from here, in the constructor, is painted over by the status bar's own
+      // fields, which the start still shows one by one - a few letters of it were left to read (seen on screen)
+      QString const text {tr ("Log backup failed: %1").arg (failed.join ("; "))};
+      QTimer::singleShot (1500, this, [this, text] {statusBar ()->showMessage (text, 20000);});
+    }
+}
+
+QString MainWindow::logBackupWhy (log_backup::Result const& result) const
+{
+  if (log_backup::Outcome::Changing == result.outcome) return tr ("the log is being written by another program");
+  QString what;
+  switch (result.why)
+    {
+    case log_backup::Why::LogNotRead: what = tr ("the log could not be read"); break;
+    case log_backup::Why::FolderNotWritten: what = tr ("the folder %1 could not be written").arg (log_backup::folder); break;
+    default: what = tr ("the backup did not read back as written"); break;
+    }
+  return result.detail.isEmpty () ? what : what + " (" + result.detail + ")";
+}
+
 void MainWindow::removeOldSavedFiles ()
 {
   int const removed {save_purge::purge (m_config.save_directory (), QDateTime::currentDateTimeUtc ())};
@@ -14146,6 +14198,21 @@ void MainWindow::on_actionErase_wsjtx_log_adi_triggered()
                                  tr("Are you sure you want to erase your QSO LOG?"),
                                  "", JTDXMessageBox::Yes | JTDXMessageBox::No, JTDXMessageBox::Yes);
   if(ret==JTDXMessageBox::Yes) {
+    /* CE3TSK 2026-12-13 (TODO.md 3.-388): a backup first, with the backups switched on - this is the one place where
+       the program removes the log. Kept (a new backup, or the newest one holds it already) or nothing to keep: it is
+       erased. Not kept: asked once more, with the reason, and No is what Enter gives. */
+    if (ui->actionBack_up_logs->isChecked ())
+      {
+        log_backup::Options sure;
+        sure.prove = true;   // the backup that says it holds the log is read whole: the log goes on the strength of it
+        auto const kept = log_backup::back_up (m_dataDir, log_backup::main_log, QDateTime::currentDateTimeUtc (), sure);
+        if (!log_backup::kept (kept.outcome) || m_config.write_decoded_debug ()) writeToALLTXT (log_backup::debug_line (kept));
+        if (!log_backup::kept (kept.outcome)
+            && JTDXMessageBox::Yes != JTDXMessageBox::warning_message (this, "", tr ("Confirm Erase"),
+                                        tr ("No backup of the log could be made: %1. Erase it all the same?").arg (logBackupWhy (kept)),
+                                        "", JTDXMessageBox::Yes | JTDXMessageBox::No, JTDXMessageBox::No))
+          return;
+      }
     QFile f {m_dataDir.absoluteFilePath ("wsjtx_log.adi")};
     f.remove();
   }

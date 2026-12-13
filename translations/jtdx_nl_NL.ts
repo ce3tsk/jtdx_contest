@@ -8238,6 +8238,41 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: de 73 die op een RRR of RR73 antwoordt, wordt in de volgende perioden opnieuw gezonden, tot hij zo vaak is uitgegaan als de teller ‘RR73(73) gezonden als antwoord op binnenkomend RRR(RR73)’ in de Instellingen aangeeft. Een station dat middelt kan hem dan lezen waar één uitzending te zwak is. Staat die teller uit, dan wordt hij één keer gezonden.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Back-up van de logs maken bij starten en afsluiten</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Back-up van het log mislukt: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>het log wordt door een ander programma geschreven</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>het log kon niet worden gelezen</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>er kon niet naar de map %1 worden geschreven</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>de back-up kon niet worden teruggelezen zoals hij was geschreven</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Er kon geen back-up van het log worden gemaakt: %1. Toch wissen?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

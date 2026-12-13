@@ -8252,6 +8252,41 @@ QSO в нём: %3
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: сообщение 73, отвечающее на RRR или RR73, передаётся снова в следующих периодах, пока не выйдет столько раз, сколько указывает счётчик «передал сообщение RR73(73) в ответ на сообщение RRR(RR73)» в Настройках. Станция, которая усредняет, тогда может прочитать его там, где одна передача слишком слаба. Если этот счётчик выключен, оно передаётся один раз.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Резервная копия логов при запуске и выходе</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Сбой резервного копирования лога: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>лог сейчас записывает другая программа</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>не удалось прочитать лог</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>не удалось записать в папку %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>резервная копия при обратном чтении не совпала с записанным</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Не удалось создать резервную копию лога: %1. Всё равно удалить?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

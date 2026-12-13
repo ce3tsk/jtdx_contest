@@ -8239,6 +8239,41 @@ Continuare questo log o iniziarne uno nuovo?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: il 73 che risponde a un RRR o RR73 viene inviato di nuovo nei periodi successivi, finché non è uscito tante volte quante ne indica il contatore «invia RR73 (73) in risposta a RRR (RR73)» delle Impostazioni. Una stazione che fa la media può allora leggerlo dove una sola trasmissione è troppo debole. Con quel contatore disattivato viene inviato una volta.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Copia di sicurezza dei log all'avvio e all'uscita</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Copia di sicurezza del log non riuscita: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>un altro programma sta scrivendo il log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>non è stato possibile leggere il log</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>non è stato possibile scrivere nella cartella %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>la copia di sicurezza riletta non corrisponde a quanto scritto</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Non è stato possibile fare una copia di sicurezza del log: %1. Cancellarlo comunque?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

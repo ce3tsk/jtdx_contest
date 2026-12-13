@@ -8238,6 +8238,41 @@ QSO 수: %3
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: RRR 또는 RR73에 답하는 73을, 설정의 카운터 "수신한 RRR(RR73)에 RR73(73)으로 답신함"의 횟수만큼 나갈 때까지 이어지는 주기에 다시 송신합니다. 평균을 내는 상대국은 한 번의 송신으로는 너무 약한 경우에도 이를 읽을 수 있습니다. 이 카운터가 꺼져 있으면 한 번만 송신합니다.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>시작 및 종료 시 로그 백업</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>로그 백업 실패: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>다른 프로그램이 로그를 쓰는 중입니다</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>로그를 읽을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>%1 폴더에 쓸 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>백업을 다시 읽은 내용이 기록한 내용과 다릅니다</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>로그의 백업을 만들 수 없습니다: %1. 그래도 지우시겠습니까?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8240,6 +8240,41 @@ Fortsätta denna logg eller börja en ny?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: det 73 som svarar på ett RRR eller RR73 sänds igen i de följande perioderna, tills det har gått ut så många gånger som räknaren ”skickade RR73 (73) som svar på inkommande RRR (RR73)” i Inställningar anger. En station som bildar medelvärde kan då läsa det där en enda sändning är för svag. Är räknaren avstängd sänds det en gång.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Säkerhetskopiera loggarna vid start och avslut</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Säkerhetskopieringen av loggen misslyckades: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>loggen skrivs just nu av ett annat program</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>loggen kunde inte läsas</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>det gick inte att skriva till katalogen %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>säkerhetskopian kunde inte läsas tillbaka som den skrevs</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Ingen säkerhetskopia av loggen kunde göras: %1. Radera den ändå?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

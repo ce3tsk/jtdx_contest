@@ -8238,6 +8238,41 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: Das 73, das auf ein RRR oder RR73 antwortet, wird in den folgenden Perioden erneut gesendet, bis es so oft hinausgegangen ist, wie der Zähler „RR73(73) als Antwort auf eingehendes RRR(RR73) gesendet“ in den Einstellungen angibt. Eine Station, die mittelt, kann es dann lesen, wo eine einzelne Aussendung zu schwach ist. Ist dieser Zähler ausgeschaltet, wird es einmal gesendet.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Logs bei Start und Beenden sichern</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Log-Sicherung fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>das Log wird gerade von einem anderen Programm geschrieben</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>das Log konnte nicht gelesen werden</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>in den Ordner %1 konnte nicht geschrieben werden</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>die Sicherung ließ sich nicht so zurücklesen, wie sie geschrieben wurde</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Vom Log konnte keine Sicherung angelegt werden: %1. Trotzdem löschen?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8238,6 +8238,41 @@ Kontynuować ten log czy zacząć nowy?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: 73 będące odpowiedzią na RRR lub RR73 jest nadawane ponownie w kolejnych okresach, aż wyjdzie tyle razy, ile wskazuje licznik „nadano RR73(73) odpowiadając na przychodzące RRR(RR73)” w Ustawieniach. Stacja, która uśrednia, może je wtedy odczytać tam, gdzie jedna transmisja jest za słaba. Gdy ten licznik jest wyłączony, 73 jest nadawane raz.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Twórz kopie zapasowe logów przy starcie i zamykaniu</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Kopia zapasowa logu nie powiodła się: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>log jest właśnie zapisywany przez inny program</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>nie udało się odczytać logu</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>nie udało się zapisać do katalogu %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>kopia zapasowa po odczytaniu nie zgadza się z tym, co zapisano</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Nie udało się utworzyć kopii zapasowej logu: %1. Usunąć go mimo to?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8237,6 +8237,41 @@ QSO 数：%3
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: RRRまたはRR73に応答する73を、設定のカウンター「RRR（RR73）の受信に対してRR73(73)を送る回数」の回数に達するまで、続く周期で繰り返し送信します。平均化している局は、1回の送信では弱すぎる場合でも読み取れるようになります。このカウンターがオフのときは1回だけ送信します。</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>起動時と終了時にログをバックアップ</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>ログのバックアップに失敗しました: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>ログは別のプログラムが書き込み中です</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>ログを読み込めませんでした</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>フォルダー %1 に書き込めませんでした</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>バックアップを読み戻した内容が書き込んだ内容と一致しません</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>ログのバックアップを作成できませんでした: %1。それでも消去しますか?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

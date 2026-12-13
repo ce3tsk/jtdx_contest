@@ -8242,6 +8242,41 @@ Fortsæt denne log, eller start en ny?</translation>
         <source>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count "sent RR73(73) answering to incoming RRR(RR73)" of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</source>
         <translation>Q65: det 73, der svarer på et RRR eller RR73, sendes igen i de følgende perioder, indtil det er gået ud så mange gange, som tælleren »sendt RR73(73) som svar på en indkommnde RRR(RR73)« i Indstillinger siger. En station, der danner gennemsnit, kan så læse det, hvor en enkelt udsendelse er for svag. Er tælleren slået fra, sendes det én gang.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Back up the logs at start and exit</source>
+        <translation>Sikkerhedskopiér loggene ved start og afslutning</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Log backup failed: %1</source>
+        <translation>Sikkerhedskopiering af loggen mislykkedes: %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log is being written by another program</source>
+        <translation>loggen bliver skrevet af et andet program</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the log could not be read</source>
+        <translation>loggen kunne ikke læses</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the folder %1 could not be written</source>
+        <translation>der kunne ikke skrives til mappen %1</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>the backup did not read back as written</source>
+        <translation>sikkerhedskopien kunne ikke læses tilbage, som den blev skrevet</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>No backup of the log could be made: %1. Erase it all the same?</source>
+        <translation>Der kunne ikke laves en sikkerhedskopi af loggen: %1. Vil du slette den alligevel?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

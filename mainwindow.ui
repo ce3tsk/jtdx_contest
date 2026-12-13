@@ -4750,6 +4750,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="actionErase_wsjtx_log_adi"/>
     <addaction name="actionOpen_wsjtx_log_adi"/>
     <addaction name="actionOpen_log_directory"/>
+    <addaction name="actionBack_up_logs"/>
     <addaction name="actionExport_Cabrillo_log"/>
     <addaction name="separator"/>
     <addaction name="actionSettings"/>
@@ -5984,6 +5985,17 @@ list. The list can be maintained in Settings (F2).</string>
   <action name="actionOpen_log_directory">
    <property name="text">
     <string>Open log directory</string>
+   </property>
+  </action>
+  <action name="actionBack_up_logs">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Back up the logs at start and exit</string>
    </property>
   </action>
   <action name="actionExport_Cabrillo_log">

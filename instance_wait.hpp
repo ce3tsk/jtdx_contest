@@ -36,6 +36,9 @@ namespace instance_wait
   // top of a rig at its limit: a web fetch in flight on Windows whose handle does not let go (WinHttpFetch.cpp,
   // 10 s each), a TQSL test (Configuration.cpp) and a LoTW upload (qsoupload.cpp) still running (3 s each). A
   // close that long meets the old question, as every close did before.
+  // Nor the log backup's looks at a log that another program is writing just then (logbackup.cpp, 2026-12-13:
+  // three waits of half a second a log at the most): they are made in closeEvent (), with the window still up
+  // and before any thread is asked to end - as the wait for jtdxjt9 there is.
   constexpr int margin_msecs {5000};
   constexpr int limit_msecs {static_cast<int> (thread_shutdown::rig_msecs + 3 * thread_shutdown::audio_msecs) + margin_msecs};
   // One try's length. QLockFile sleeps inside it, and the note's button is read after it.
