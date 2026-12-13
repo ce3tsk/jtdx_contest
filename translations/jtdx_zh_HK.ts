@@ -2964,6 +2964,21 @@ Format:
         <source>Export Palette</source>
         <translation>匯出調色板</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>調色板</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>匯入調色板失敗</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>匯出調色板失敗</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>JTTY 音頻後端超時。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT 已釋放：JTTY 發射的音頻沒有開始。</translation>
     </message>
 </context>
 <context>
@@ -9280,6 +9300,21 @@ Please verify the correct directory name was given.</source>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ 呼叫 </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>儲存在程式內部的調色板。</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>匯出到 %1 的調色板檔案 (*.pal) 會出現在此清單中。</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>%1 中的調色板檔案 (*.pal)。</translation>
     </message>
 </context>
 <context>

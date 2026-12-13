@@ -3,7 +3,12 @@
 #include <QTimer>   /* CE3TSK: the queued geometry restore */
 #include "geometryrestore.h"   /* CE3TSK 2026-09-26: the restore rule, shared */
 #include <QSettings>
+#include <QSignalBlocker>
+#include <QStandardPaths>   /* CE3TSK 2026-12-12: the Documents folder, for the palette selector */
 #include <qmath.h>
+#include "palettepresets.h"
+#include "paletterows.h"
+#include "Radio.hpp"
 #include "ui_widegraph.h"
 #include "commons.h"
 #include "Configuration.hpp"
@@ -169,6 +174,10 @@ WideGraph::WideGraph(QSettings * settings, JTDXDateTime * jtdxtime, QWidget *par
 
   m_waterfallPalette=m_settings->value("WaterfallPalette","Default").toString();
   m_userPalette = WFPalette {m_settings->value("UserPalette").value<WFPalette::Colours> ()};
+  // CE3TSK 2026-12-12: a palette file of the Documents folder that was chosen (a key of its own - a version before
+  // this one reads WaterfallPalette alone and comes up with the palette chosen before the file), and Import's folder
+  m_paletteFile = m_settings->value ("WaterfallPaletteFile", QString {}).toString ();
+  m_paletteImportDir = m_settings->value ("PaletteImportDir", QString {}).toString ();
 
   int m_fMin = m_settings->value ("Fmin", 2400).toInt (); if(!(m_fMin>=0 && m_fMin<=5000)) m_fMin=2400;
   ui->fSplitSpinBox->setValue (m_fMin);
@@ -180,18 +189,12 @@ WideGraph::WideGraph(QSettings * settings, JTDXDateTime * jtdxtime, QWidget *par
 
   saveSettings ();		// update config with defaults
 
-  QStringList allFiles = m_palettes_path.entryList(QDir::NoDotAndDotDot |
-        QDir::System | QDir::Hidden | QDir::AllDirs | QDir::Files,
-        QDir::DirsFirst);
-  int index=0;
-  foreach(QString file, allFiles) {
-    QString t=file.left(file.length()-4);
-    ui->paletteComboBox->addItem(t);
-    if(t==m_waterfallPalette) ui->paletteComboBox->setCurrentIndex(index);
-    index++;
-  }
-  ui->paletteComboBox->addItem (user_defined);
-  if (user_defined == m_waterfallPalette) ui->paletteComboBox->setCurrentIndex(index);
+  // CE3TSK 2026-12-12: the selector's list (fillPalettes ()); read anew when the selector is clicked. Its rows are
+  // drawn by a delegate under which they keep their colours in the dark style, and their height (paletterows.h)
+  m_paletteTip = ui->paletteComboBox->toolTip ();
+  ui->paletteComboBox->setItemDelegate (new PaletteRowDelegate {ui->paletteComboBox});
+  ui->paletteComboBox->installEventFilter (this);
+  fillPalettes ();
   readPalette ();
   m_bHaveTransmitted=false;
 }
@@ -266,6 +269,8 @@ void WideGraph::saveSettings()                                           //saveS
   m_settings->setValue ("StartFreq", ui->widePlot->startFreq ());
   m_settings->setValue ("WaterfallPalette", m_waterfallPalette);
   m_settings->setValue ("UserPalette", QVariant::fromValue (m_userPalette.colours ()));
+  m_settings->setValue ("WaterfallPaletteFile", m_paletteFile);      // CE3TSK 2026-12-12: empty - no file is in use
+  m_settings->setValue ("PaletteImportDir", m_paletteImportDir);     //                    empty - the Documents folder
   m_settings->setValue ("Fmin", m_fMin);
   m_settings->setValue ("Timestamp",m_timestamp);
   m_settings->setValue ("Scale",m_bScale);
@@ -512,12 +517,101 @@ bool WideGraph::eventFilter (QObject * object, QEvent * event)
       int const y {qMax (0, 27 - ui->cbControls->height ())};
       if (ui->cbControls->y () != y) ui->cbControls->move (ui->cbControls->x (), y);
     }
+  // CE3TSK 2026-12-12: the selector clicked - its list is read anew: the Documents folder's palette files as they are now
+  if (object == ui->paletteComboBox && QEvent::MouseButtonPress == event->type ()) fillPalettes ();
   return QDialog::eventFilter (object, event);
 }
 
 void WideGraph::setDarkStyle(bool b)
 {
+  m_useDarkStyle = b;   // CE3TSK 2026-12-12: the selector's rows have their colours by the style
+  fillPalettes ();
   ui->widePlot->setDarkStyle(b);
+}
+
+/* CE3TSK 2026-12-12 (the operator's idea; palettepresets.h has the rules): the palette selector's list.
+   "Default" and "Alternative" first, on green and in bold - with a tool tip that says they are kept inside the
+   program, and that palette files exported to the Documents folder appear in the list; the other palettes kept
+   inside the program as they were; then the palette files of the Documents folder - those that read as a palette -
+   on another colour, with a tool tip that says where they are; "User Defined" last. A row is known by its kind and
+   its name (the item's data), never by its text. The row of the palette in use is shown; a file that was chosen
+   and is gone, or is no palette any more, gives way to what was chosen before it. */
+void WideGraph::fillPalettes ()
+{
+  auto * const box = ui->paletteComboBox;
+  QString const documents {paletteDocuments ()};
+  QBrush const green {QColor {Radio::convert_dark ("#c4ffc4", m_useDarkStyle)}}, cream {QColor {Radio::convert_dark ("#fdedc5", m_useDarkStyle)}};
+  QString const lead_tip {wrap_tooltip (tr ("A palette saved inside the program.") + "\n"
+                                        + tr ("Palette files (*.pal) exported to %1 appear in this list.").arg (QDir::toNativeSeparators (documents)))};
+  QString const file_tip {wrap_tooltip (tr ("A palette file (*.pal) in %1.").arg (QDir::toNativeSeparators (documents)))};
+  QFont bold {box->font ()};
+  bold.setBold (true);
+  auto add = [box] (QString const& text, int kind, QString const& name) {
+    box->addItem (text);
+    box->setItemData (box->count () - 1, kind, Qt::UserRole);
+    box->setItemData (box->count () - 1, name, Qt::UserRole + 1);
+  };
+  // the row of the palette in use, by its name - a file's ends ".pal", which no other row's does; none: -1
+  auto inUse = [this, box] {
+    return box->findData (m_paletteFile.isEmpty () ? m_waterfallPalette : m_paletteFile, Qt::UserRole + 1);
+  };
+  bool gone {false};
+  {
+    QSignalBlocker const quiet {box};
+    box->clear ();
+    QStringList names;
+    for (auto const& file : m_palettes_path.entryList (QDir::NoDotAndDotDot | QDir::System | QDir::Hidden | QDir::AllDirs | QDir::Files, QDir::DirsFirst))
+      names << file.left (file.length () - 4);
+    QStringList taken {user_defined};
+    for (auto const& name : palette_presets::ordered (names))
+      {
+        add (name, palette_presets::BuiltIn, name);
+        taken << name;
+        if (!palette_presets::leads (name)) continue;
+        box->setItemData (box->count () - 1, green, Qt::BackgroundRole);
+        box->setItemData (box->count () - 1, bold, Qt::FontRole);
+        box->setItemData (box->count () - 1, lead_tip, Qt::ToolTipRole);
+      }
+    for (auto const& file : palette_presets::files (documents))
+      {
+        try
+          {
+            if (WFPalette {QDir {documents}.absoluteFilePath (file)}.colours ().isEmpty ()) continue;
+          }
+        catch (std::exception const&)
+          {
+            continue;             // something else's ".pal": not listed
+          }
+        QString const text {palette_presets::entry (file, taken)};
+        taken << text;
+        add (text, palette_presets::File, file);
+        box->setItemData (box->count () - 1, cream, Qt::BackgroundRole);
+        box->setItemData (box->count () - 1, file_tip, Qt::ToolTipRole);
+      }
+    add (user_defined, palette_presets::User, user_defined);
+    int row {inUse ()};
+    if (row < 0 && !m_paletteFile.isEmpty ())
+      {
+        m_paletteFile.clear ();   // the file that was chosen is gone, or is no palette any more
+        gone = true;
+        row = inUse ();
+      }
+    if (row < 0)
+      {
+        m_waterfallPalette = "Default";
+        row = inUse ();
+      }
+    box->setCurrentIndex (row);
+    // the selector's own tool tip, and under it the tip of the row it shows
+    QString const tip {box->itemData (row, Qt::ToolTipRole).toString ()};
+    box->setToolTip (tip.isEmpty () ? m_paletteTip : m_paletteTip + "\n" + tip);
+  }
+  if (gone) readPalette ();
+}
+
+QString WideGraph::paletteDocuments () const
+{
+  return QStandardPaths::writableLocation (QStandardPaths::DocumentsLocation);
 }
 
 void WideGraph::setFreq2(int rxFreq, int txFreq)                  //setFreq2
@@ -556,11 +650,15 @@ void WideGraph::on_fStartSpinBox_valueChanged(int n)             //fStart
   ui->widePlot->setStartFreq(n);
 }
 
-void WideGraph::readPalette ()                                   //readPalette
+bool WideGraph::readPalette ()                                   //readPalette
 {
   try
     {
-      if (user_defined == m_waterfallPalette)
+      if (!m_paletteFile.isEmpty ())   // CE3TSK 2026-12-12: a palette file of the Documents folder
+        {
+          ui->widePlot->setColours (WFPalette {QDir {paletteDocuments ()}.absoluteFilePath (m_paletteFile)}.interpolate ());
+        }
+      else if (user_defined == m_waterfallPalette)
         {
           ui->widePlot->setColours (WFPalette {m_userPalette}.interpolate ());
         }
@@ -572,13 +670,30 @@ void WideGraph::readPalette ()                                   //readPalette
   catch (std::exception const& e)
     {
       JTDXMessageBox::critical_message (this, "WideGraph", e.what());
+      return false;
     }
+  return true;
 }
 
-void WideGraph::on_paletteComboBox_activated (QString const& palette)    //palette selector
+/* CE3TSK 2026-12-12: a row chosen - by its kind and name. A palette file: the waterfall takes it at once, as any
+   palette, and its name is kept; one that is gone or is no palette any more since the list was read is said
+   (readPalette ()), what was in use stays in use, and the list is read anew. */
+void WideGraph::on_paletteComboBox_activated (int index)    //palette selector
 {
-  m_waterfallPalette = palette;
-  readPalette();
+  QString const file {m_paletteFile}, palette {m_waterfallPalette};
+  QString const name {ui->paletteComboBox->itemData (index, Qt::UserRole + 1).toString ()};
+  if (palette_presets::File == ui->paletteComboBox->itemData (index, Qt::UserRole).toInt ()) m_paletteFile = name;
+  else
+    {
+      m_paletteFile.clear ();
+      m_waterfallPalette = name;
+    }
+  if (!readPalette ())
+    {
+      m_paletteFile = file;
+      m_waterfallPalette = palette;
+    }
+  fillPalettes ();
 }
 
 void WideGraph::on_timestampComboBox_currentIndexChanged(int n)
@@ -654,13 +769,37 @@ void WideGraph::on_adjust_palette_push_button_clicked (bool)   //Adjust Palette
 {
   try
     {
-      if (user_defined != m_waterfallPalette) m_userPalette = WFPalette {m_palettes_path.absoluteFilePath (m_waterfallPalette + ".pal")} ;
-      if (m_userPalette.design ())
+      /* CE3TSK 2026-12-12 (the operator's idea; palettepresets.h, WFPalette.hpp). The dialog works on a COPY of the
+         palette in use: the selector's palette was written over the user's own before the dialog opened, so
+         Cancel left "User Defined" with the selector's colours. Its Export... starts in the Documents folder, and
+         what is exported there is in the selector when the dialog has closed; its Import... starts there too
+         until the operator has imported from another folder, which is kept in the settings from the moment a file
+         is chosen - whatever becomes of the dialog. */
+      WFPalette candidate {!m_paletteFile.isEmpty () ? WFPalette {QDir {paletteDocuments ()}.absoluteFilePath (m_paletteFile)}
+                           : user_defined != m_waterfallPalette ? WFPalette {m_palettes_path.absoluteFilePath (m_waterfallPalette + ".pal")}
+                           : m_userPalette};
+      WFPalette::Design context;
+      context.documents = paletteDocuments ();
+      context.import_directory = m_paletteImportDir;
+      context.failed = [] (QWidget * parent, QString const& title, QString const& text) {
+        JTDXMessageBox::critical_message (parent, title, text);
+      };
+      bool const accepted {candidate.design (&context)};
+      if (context.import_directory != m_paletteImportDir)
         {
-          m_waterfallPalette = user_defined;
-          ui->paletteComboBox->setCurrentText (m_waterfallPalette);
-          readPalette ();
+          m_paletteImportDir = context.import_directory;
+          m_settings->beginGroup ("WideGraph");
+          m_settings->setValue ("PaletteImportDir", m_paletteImportDir);
+          m_settings->endGroup ();
         }
+      if (accepted)
+        {
+          m_userPalette = candidate;
+          m_paletteFile.clear ();
+          m_waterfallPalette = user_defined;
+        }
+      fillPalettes ();
+      if (accepted) readPalette ();
     }
   catch (std::exception const& e)
     {

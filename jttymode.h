@@ -35,6 +35,23 @@ namespace jtty
     return ftols ().contains (hz) ? hz : default_ftol;
   }
 
+  /* (2026-12-12; JTTY_PLAN.md 8f, open point 2 (c) - the operator: "please do as recommended") A rig in split: the
+     500 Hz step of the Tx frequency that the rig's Tx dial takes - the split - is chosen when a transmission
+     begins, and in a JTTY transmission it STAYS as chosen until the transmission has ended. JTTY's tones are made
+     when text is committed, for the audio frequency of that step, and wait in a queue - a frame or two of text
+     typed as it goes, all of a box that was sent with Enter. A Tx frequency moved across a step in the middle of
+     an over ("Allow Tx frequency changes while transmitting") moved the rig's Tx dial at once, and what was queued
+     went out beside both frequencies. With the split held the queued part stays where it was sent, what is
+     committed from then on goes where it was asked - its audio that much outside the step's 1500 to 2000 Hz -, and
+     the next transmission chooses the split anew. The other modes' tones are made as they are played and follow
+     the dial; Tune in the mode is one of them. (WSJT-X moves the dial.)
+       transmitting      the window's mark of a transmission (set when the PTT is raised, behind the choice)
+       jttyTransmission  JTTY's transmit object has a transmission under way */
+  inline bool split_stays (bool transmitting, bool jttyTransmission)
+  {
+    return transmitting && jttyTransmission;
+  }
+
   /* A message that has ended, in ALL.TXT - this program's: the date and the moment the message BEGAN, as every
      decode line here begins with its period's, and behind them WSJT-X's line as its window shows it, "freq dB
      text" (Jtty::formatJttyDecodeLine). There is no DT and no mark for the mode: the header line above names it. */

@@ -2969,6 +2969,21 @@ Format:
         <source>Export Palette</source>
         <translation>Exportar paleta</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Paleta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Ha fallat la importació de la paleta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Ha fallat l'exportació de la paleta</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4123,6 +4138,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>El sistema d'àudio de JTTY ha esgotat el temps d'espera.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT deixat anar: l'àudio de la transmissió JTTY no ha començat.</translation>
     </message>
 </context>
 <context>
@@ -9294,6 +9314,21 @@ Verifica el nom del directori correcte.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>Crides CQ </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Una paleta desada dins del programa.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Els fitxers de paleta (*.pal) exportats a %1 apareixen en aquesta llista.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Un fitxer de paleta (*.pal) a %1.</translation>
     </message>
 </context>
 <context>

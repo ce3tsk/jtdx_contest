@@ -38,6 +38,13 @@ namespace
   // Each diddle re-arms the enqueue watchdog, so nothing else would end an over
   // the operator has walked away from until the Tx watchdog, minutes on.
   constexpr int kMaxDiddleFrames = 32;
+  /* (ours, 2026-12-12) How long a transmission's first sample may take to be played, behind the Tx delay, before
+     the transmission is ended: the rig is keyed from the moment the main window is asked, and until now nothing
+     but the fault watchdog below - all that is queued, the Tx delay and ten seconds - ended a keyed rig that got
+     no audio. Five seconds: on the test machine's audio a sound output's own start has taken up to 2.85 s (this
+     machine's audio server holds a new stream back behind another's start), and the rig's answer to the PTT and
+     the sequencer's delay come before it. */
+  constexpr int kAudioStartAllowanceMs = 5000;
 
   struct PendingMessage
   {
@@ -91,6 +98,7 @@ struct JttyTransmit::impl
   bool overPrefixed {false};                 // m_jttyOverPrefixed: this over's text already got the prefix
   QString withOverPrefix (QString const& expanded, QString const& uncommittedText, bool * added = nullptr) const;
   QTimer idleTimer, enqueueWatchdog, txWatchdog;
+  QTimer audioStartWatchdog;                 // (ours) from the transmission asked of the main window to its first sample played
   Jtty::TransmitEcho echo;
   std::shared_ptr<JttyReceiveLine> echoLine;
   QDateTime echoStart;
@@ -132,6 +140,7 @@ qint64 JttyTransmit::samplesPerFrame () { return kSamplesPerFrame; }
 int JttyTransmit::maxDiddleFrames () { return kMaxDiddleFrames; }
 int JttyTransmit::idleFlushMs () { return kAutoAdvanceIdleMs; }
 QString JttyTransmit::diddleText () { return Jtty::jttyFillerText; }
+int JttyTransmit::audioStartAllowanceMs () { return kAudioStartAllowanceMs; }
 
 JttyTransmit::JttyTransmit (QPlainTextEdit * box, QTextEdit * pane, TxAudioQueue const * queue, QObject * parent)
   : QObject {parent}
@@ -140,6 +149,8 @@ JttyTransmit::JttyTransmit (QPlainTextEdit * box, QTextEdit * pane, TxAudioQueue
   m_->idleTimer.setSingleShot (true);
   m_->enqueueWatchdog.setSingleShot (true);
   m_->txWatchdog.setSingleShot (true);
+  m_->audioStartWatchdog.setSingleShot (true);
+  connect (&m_->audioStartWatchdog, &QTimer::timeout, this, &JttyTransmit::audioStartTimedOut);
   connect (&m_->idleTimer, &QTimer::timeout, this, &JttyTransmit::idleFlush);
   connect (&m_->enqueueWatchdog, &QTimer::timeout, this, &JttyTransmit::enqueueTimedOut);
   connect (&m_->txWatchdog, &QTimer::timeout, this, &JttyTransmit::watchdogFired);
@@ -746,7 +757,13 @@ void JttyTransmit::impl::completeEnqueue (qint64 request, TxAudioQueueProgress a
 
   // Only a new session starts transmit; a message appended to an already-active
   // session chains gaplessly via the enqueue above.
-  if (newSession) Q_EMIT self->transmitWanted ();
+  if (newSession) {
+    /* (ours) the audio's start is watched from here - BEFORE the main window is asked: it may refuse within the
+       call, and its stopped () ends the watch. Begun behind the call, the watch of a refused transmission would
+       be left running, and would end the next one if it fell due before that one's first answer from the queue. */
+    audioStartWatchdog.start (qMax (0, txDelayMs) + kAudioStartAllowanceMs);
+    Q_EMIT self->transmitWanted ();
+  }
   feed ();
 }
 
@@ -866,6 +883,9 @@ void JttyTransmit::impl::endEcho ()
 // (interruptJttyTx ()), the watchdogs stop.
 void JttyTransmit::stopped ()
 {
+  /* (ours) whoever stopped it, and a start the main window refused: a watch left running would fall due in the
+     next transmission - before its first answer from the queue, with nothing played yet - and end that one */
+  m_->audioStartWatchdog.stop ();
   auto const stop = m_->lifecycle.beginStop ();
   if (stop) {
     m_->releasing = true;
@@ -928,6 +948,7 @@ void JttyTransmit::closing ()
   m_->idleTimer.stop ();
   m_->enqueueWatchdog.stop ();   // (the review) nor does a watchdog of a transmission cut by the close fire behind it
   m_->txWatchdog.stop ();
+  m_->audioStartWatchdog.stop ();
 }
 
 // interruptJttyTx ()
@@ -1119,6 +1140,25 @@ void JttyTransmit::watchdogFired ()
     return;
   }
   m_->stop (TimedOut);
+}
+
+/* (ours, 2026-12-12; JTTY_PLAN.md 8f, open point 3 - the operator: "please do as recommended") The main window was
+   asked for a transmission - the rig is keyed - and the Tx delay and five seconds later not one sample of it has
+   been played: the PTT's answer never came, or the sound output did not start. The transmission is ended, with a
+   word in the status bar and in the PTT button's tool tip, instead of a keyed rig and silence until the fault
+   watchdog (twelve seconds for a frame, seventy for a box of a minute). An audio that began late - a sample
+   played by then - is none of this watch's: the transmission goes on. */
+void JttyTransmit::audioStartTimedOut ()
+{
+  if (!m_->lifecycle.active ()) return;
+  // the queue's own figure, as interrupt () asks it: what the stream's timer last told may be 25 ms old
+  auto const served = m_->audio ? m_->audio->progress ().served_samples : m_->progress.served_samples;
+  if (served > 0) return;
+  m_->stop (NotStarted);
+  // behind stopTx (), whose interrupt writes "cancelled" over what stands there (as finishDrain () has its word)
+  m_->notice = tr ("PTT dropped: the audio of the JTTY transmission did not start.");
+  Q_EMIT status (m_->notice);
+  Q_EMIT changed ();
 }
 
 // a request's text has gone out whole: its span leaves the list (the window's jttyTextCompleted handler)

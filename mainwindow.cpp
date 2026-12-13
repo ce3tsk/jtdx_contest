@@ -13500,13 +13500,15 @@ void MainWindow::jttyTransmitWanted ()
 }
 
 /* the transmit object wants stopTx (): its transmission has ended (the queue ran dry behind the last text), was
-   cancelled (Esc; only diddle was left; the diddle's limit), or failed (a watchdog of its own). stopTx () tells the
-   object in turn (stopped ()), whoever called it. */
+   cancelled (Esc; only diddle was left; the diddle's limit), or failed (a watchdog of its own - 2026-12-12: the
+   one of the audio's start among them, a keyed rig that got no audio). stopTx () tells the object in turn
+   (stopped ()), whoever called it. */
 void MainWindow::jttyStopWanted (int why)
 {
   if (m_config.write_decoded_debug ())
     writeToALLTXT (QString {"JTTY: the transmission ends (%1)"}.arg (JttyTransmit::Finished == why ? "finished"
-                   : JttyTransmit::Cancelled == why ? "cancelled" : JttyTransmit::TimedOut == why ? "timed out" : "failed"));
+                   : JttyTransmit::Cancelled == why ? "cancelled" : JttyTransmit::TimedOut == why ? "timed out"
+                   : JttyTransmit::NotStarted == why ? "the audio did not start" : "failed"));
   stopTx ();
 }
 
@@ -14001,8 +14003,10 @@ void MainWindow::on_TxFreqSpinBox_valueChanged(int n)
   /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 2a): and JTTY's transmit object, whose tones are made when text is
      committed: what is made from now on goes out on the new frequency, as the Modulator's tone follows it in the
      other modes. What is queued already stays where it was made - a frame or two of text typed as it goes, but all
-     of a box that was sent at once; and with a rig in split whose Tx dial moves with the Tx frequency that part
-     goes out beside both frequencies (WSJT-X the same; JTTY_PLAN.md 8f, open for the operator) */
+     of a box that was sent at once. With a rig in split the Tx dial does not move for it (2026-12-12): the split
+     stays as the transmission's start chose it (setXIT (), jttymode.h's split_stays), so that part stays where
+     it was sent and what is made from now on goes where it is asked (WSJT-X moves the dial, and what is queued
+     goes out beside both frequencies; JTTY_PLAN.md 8f, open point 2) */
   if (m_jttyTx) { m_jttyTx->setTxFrequency (n - m_XIT); m_jttyTx->setShownFrequency (n); }
   statusUpdate ();
 }
@@ -14842,10 +14846,17 @@ void MainWindow::setXIT(int n, Frequency base)
   }
   
   if (!base) base = m_freqNominal;
+  qint32 const xitChosen {m_XIT};   // CE3TSK 2026-12-12: what the transmission under way began with (below)
   m_XIT = 0;
   if (!m_bSimplex && base) {
     // m_bSimplex is false, so we can use split mode if requested
     if (m_config.split_mode ()) {if (m_tci) m_XIT = n - 1500; else m_XIT = (n/500)*500 - 1500;}
+    /* CE3TSK 2026-12-12 (JTTY_PLAN.md 8f, open point 2 (c); the operator: "please do as recommended"): in a JTTY
+       transmission the split stays as its start chose it (jttymode.h, split_stays) - what is queued was made for
+       that step's audio frequency, and a Tx frequency moved across a step in the middle of an over sent it out
+       beside both frequencies. The step alone is held: the Tx dial still follows the dial frequency (base), and
+       the audio frequency below is the Tx frequency less the step that stays. */
+    if (jtty::split_stays (m_transmitting, jttyTransmitting ())) m_XIT = xitChosen;
     if ((m_monitoring || m_transmitting) && m_config.is_transceiver_online () && m_config.split_mode ()) {
         // All conditions are met, reset the transceiver Tx dial
         // frequency

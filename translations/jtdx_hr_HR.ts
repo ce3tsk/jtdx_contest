@@ -2964,6 +2964,21 @@ Format:
         <source>Export Palette</source>
         <translation>Izvezi paletu</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Paleta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Uvoz palete nije uspio</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Izvoz palete nije uspio</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>Istek vremena JTTY zvučnog sustava.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT otpušten: zvuk JTTY odašiljanja nije krenuo.</translation>
     </message>
 </context>
 <context>
@@ -9285,6 +9305,21 @@ Provjerite je li dato točno ime imenika.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ pozivi </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Paleta spremljena u programu.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Datoteke paleta (*.pal) izvezene u %1 pojavljuju se na ovom popisu.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Datoteka palete (*.pal) u %1.</translation>
     </message>
 </context>
 <context>

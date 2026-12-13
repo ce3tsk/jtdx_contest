@@ -2964,6 +2964,21 @@ Format:
         <source>Export Palette</source>
         <translation>Eksport palety kolorów</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Paleta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Import palety nie powiódł się</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Eksport palety nie powiódł się</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>Przekroczony limit czasu systemu dźwięku JTTY.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT zwolnione: dźwięk nadawania JTTY nie wystartował.</translation>
     </message>
 </context>
 <context>
@@ -9281,6 +9301,21 @@ Upewnić się, że podano właściwą nazwę katalogu.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>Wołania CQ </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Paleta zapisana w programie.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Pliki palet (*.pal) wyeksportowane do %1 pojawiają się na tej liście.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Plik palety (*.pal) w %1.</translation>
     </message>
 </context>
 <context>

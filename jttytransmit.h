@@ -23,7 +23,11 @@
  *                   before. A cancelled transmission's late samples are refused by the queue's number (its "epoch").
  *   the life cycle  WSJT-X's JttyTxLifecycle: nothing - waiting for the queue's first answer - transmitting -
  *                   stopping. Two watchdogs: the queue's answer (10 s), and the whole of what is queued plus the
- *                   Tx delay plus 10 s.
+ *                   Tx delay plus 10 s. And one of ours (2026-12-12): the audio's START - a transmission asked of
+ *                   the main window whose first sample has not been played the Tx delay and 5 s later is ended
+ *                   (NotStarted) with a word. A rig that is keyed and gets no audio - the PTT's answer that never
+ *                   comes, a sound output that does not start - was ended by the second watchdog alone: twelve
+ *                   seconds for one frame, seventy for a box of a minute.
  *   the echo        our own text in the Rx Frequency window, ONE line an over that grows a frame at a time as the
  *                   audio goes out - never ahead of it: Esc must not leave text on the screen that was not sent.
  *
@@ -65,13 +69,14 @@ public:
   // why a piece of text was not sent (WSJT-X's JttyTxRejectReason, in its order)
   enum Reject {Empty, EncodingFailed, QueueFull, BackendRejected, Aborted, NotAvailable, BackendTimedOut};
   // why stopTx () is asked for
-  enum Stop {Finished, Cancelled, Failed, TimedOut};
+  enum Stop {Finished, Cancelled, Failed, TimedOut, NotStarted};
 
   // WSJT-X's numbers
   static qint64 samplesPerFrame ();   // one frame at 48 kHz: 59 symbols of 1536 samples
   static int maxDiddleFrames ();      // 32: about a minute of diddle, then the transmitter is dropped
   static int idleFlushMs ();          // 1500: a word still being typed is released after this pause
   static QString diddleText ();       // what a diddle frame is made of
+  static int audioStartAllowanceMs ();   // (ours) 5000: behind the Tx delay, for the first sample to be played
 
   // box: the Tx message box; pane: the window our own text is echoed in (Rx Frequency); queue: the audio queue the
   // stream plays, asked for its backlog (may be null: the last progress told is used)
@@ -146,6 +151,7 @@ private:
   Q_SLOT void idleFlush ();
   Q_SLOT void enqueueTimedOut ();
   Q_SLOT void watchdogFired ();
+  Q_SLOT void audioStartTimedOut ();
 };
 
 #endif

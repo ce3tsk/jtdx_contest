@@ -24,8 +24,11 @@
 #include <QFile>
 #include <QTextStream>
 #include <QDebug>
+#include <QApplication>
+#include <QMessageBox>
 
 #include "qt_helpers.hpp"
+#include "palettepresets.h"
 
 #include "ui_wf_palette_design_dialog.h"
 
@@ -73,7 +76,7 @@ namespace
             auto line = in.readLine();
             ++line_counter;
 
-            if (++count >= points)
+            if (++count > points)   // CE3TSK 2026-12-12: was >= - the 256th colour, which the dialog allows and exports, was refused (as WSJT-X has mended it)
               {
                 throw_qstring (QObject::tr ("Error reading waterfall palette file \"%1:%2\" too many colors.")
                                .arg (file.fileName ()).arg (line_counter));
@@ -114,11 +117,19 @@ namespace
     Q_OBJECT;
 
   public:
-    explicit Designer (Colours const& current, QWidget * parent = nullptr)
+    explicit Designer (Colours const& current, WFPalette::Design * context, QWidget * parent = nullptr)
       : QDialog {parent}
       , colours_ {current}
+      , context_ {context}
     {
       ui_.setupUi (this);
+      /* CE3TSK 2026-12-12 (the operator): the title was the form's "Dialog". As the Wide Graph makes its own - the
+         program's name, which carries the name given with -r, and the window's - and what this is. (The word in a
+         statement of its own: behind QCoreApplication::translate () in one expression lupdate files tr ()'s word
+         under QCoreApplication, where the dialog never looks for it. The form keeps its "Dialog", as the Wide
+         Graph's own form does: it is never shown, and its message stays what lupdate finds in the sources.) */
+      QString const palette {tr ("Palette")};
+      setWindowTitle (QApplication::applicationName () + " - " + QCoreApplication::translate ("WideGraph", "Wide Graph") + " - " + palette);
       ui_.button_box->button(QDialogButtonBox::Ok)->setText(tr("&OK"));
       ui_.button_box->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
 
@@ -217,29 +228,56 @@ namespace
       context_menu_.popup (ui_.colour_table_widget->mapToGlobal (p));
     }
 
+    // CE3TSK 2026-12-12: the Documents folder - or the folder the caller names for it (a test's)
+    QString documents () const
+    {
+      return context_ && !context_->documents.isEmpty () ? context_->documents
+        : QStandardPaths::writableLocation (QStandardPaths::DocumentsLocation);
+    }
+
+    void say_failed (QString const& title, QString const& text)
+    {
+      if (context_ && context_->failed) context_->failed (this, title, text);
+      else QMessageBox::critical (this, title, text);
+    }
+
+    /* CE3TSK 2026-12-12: Import... starts in the Documents folder until the operator has imported from another
+       one; that folder is remembered from then on (WFPalette::Design::import_directory, which the Wide Graph keeps
+       in the settings) - as soon as a file is chosen, whatever becomes of the dialog. A file that is no palette is
+       said here (as WSJT-X says it); it went up through the Wide Graph as a fatal error. */
     void import_palette ()
     {
-      auto docs = QStandardPaths::writableLocation (QStandardPaths::DocumentsLocation);
-      auto file_name = QFileDialog::getOpenFileName (this, tr ("Import Palette"), docs, tr ("Palettes (*.pal)"));
+      QString const docs {documents ()};
+      auto file_name = QFileDialog::getOpenFileName (this, tr ("Import Palette")
+                                                     , palette_presets::importStart (context_ ? context_->import_directory : QString {}, docs)
+                                                     , tr ("Palettes (*.pal)"));
       if (!file_name.isEmpty ())
         {
-          colours_ = load_palette (file_name);
-          load_table ();
+          if (context_) context_->import_directory = palette_presets::importRemember (file_name, docs);
+          try
+            {
+              colours_ = load_palette (file_name);
+              load_table ();
+            }
+          catch (std::exception const& error)
+            {
+              say_failed (tr ("Import Palette Failed"), QString::fromLocal8Bit (error.what ()));
+            }
         }
     }
 
+    /* CE3TSK 2026-12-12: Export... starts in the Documents folder, every time - what is exported there is in the
+       Wide Graph's selector from then on; ".pal" is put behind a name without it (palettepresets.h, exportName);
+       and a file that was not written whole is said (as WSJT-X says it). */
     void export_palette ()
     {
-      auto docs = QStandardPaths::writableLocation (QStandardPaths::DocumentsLocation);
-      auto file_name = QFileDialog::getSaveFileName (this, tr ("Export Palette"), docs, tr ("Palettes (*.pal)"));
+      auto file_name = QFileDialog::getSaveFileName (this, tr ("Export Palette"), documents (), tr ("Palettes (*.pal)"));
       if (!file_name.isEmpty ())
         {
-          if (!QFile::exists (file_name) && !file_name.contains ('.'))
-            {
-              file_name += ".pal";
-            }
+          file_name = palette_presets::exportName (file_name, QFile::exists (file_name));
           QFile file {file_name};
-          if (file.open (QFile::WriteOnly | QFile::Truncate | QFile::Text))
+          bool ok {file.open (QFile::WriteOnly | QFile::Truncate | QFile::Text)};
+          if (ok)
             {
               QTextStream stream {&file};
               Q_FOREACH (auto colour, colours_)
@@ -252,16 +290,20 @@ namespace
 #endif
 
                 }
+              stream.flush ();
+              ok = stream.status () == QTextStream::Ok && file.error () == QFileDevice::NoError;
             }
-          else
+          if (!ok)
             {
-              throw_qstring (QObject::tr ("Error writing waterfall palette file \"%1\": %2.").arg (file.fileName ()).arg (file.errorString ()));
+              say_failed (tr ("Export Palette Failed"),
+                          QObject::tr ("Error writing waterfall palette file \"%1\": %2.").arg (file.fileName ()).arg (file.errorString ()));
             }
         }
     }
 
     Ui::wf_palette_design_dialog ui_;
     Colours colours_;
+    WFPalette::Design * context_;
     QMenu context_menu_;
     QPoint menu_pos_;
   };
@@ -318,9 +360,9 @@ QVector<QColor> WFPalette::interpolate () const
 }
 
   // invoke the palette designer
-bool WFPalette::design ()
+bool WFPalette::design (Design * context)
 {
-  Designer designer {colours_};
+  Designer designer {colours_, context};
   if (QDialog::Accepted == designer.exec ())
     {
       colours_ = designer.colours ();

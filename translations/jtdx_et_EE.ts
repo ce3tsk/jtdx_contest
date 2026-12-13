@@ -2965,6 +2965,21 @@ Vorming:
         <source>Export Palette</source>
         <translation>Ekspordi värvid</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Värviskaala</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Värvide importimine ebaõnnestus</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Värvide eksportimine ebaõnnestus</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4124,6 +4139,11 @@ Vorming:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>JTTY helisüsteem aegus.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT vabastati: JTTY saate heli ei käivitunud.</translation>
     </message>
 </context>
 <context>
@@ -9294,6 +9314,21 @@ Palun kontrolli kataloogi nime.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ kutsed </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Programmi sisse salvestatud värviskaala.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Kausta %1 eksporditud värviskaala failid (*.pal) ilmuvad sellesse loendisse.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Värviskaala fail (*.pal) kaustas %1.</translation>
     </message>
 </context>
 <context>

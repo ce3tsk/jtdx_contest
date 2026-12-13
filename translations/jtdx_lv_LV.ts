@@ -2963,6 +2963,21 @@ Formāts:
         <source>Export Palette</source>
         <translation>Eksportēt paleti</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Palete</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Paletes importēšana neizdevās</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Paletes eksportēšana neizdevās</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4117,6 +4132,11 @@ Formāts:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>JTTY audio sistēmas noildze.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT atlaists: JTTY raidīšanas audio nesākās.</translation>
     </message>
 </context>
 <context>
@@ -9281,6 +9301,21 @@ Lūdzu, pārbaudiet, vai norādīts pareizs direktorijas nosaukums.</translation
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ izsaukumi </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Programmā saglabāta palete.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Uz %1 eksportētie palešu faili (*.pal) parādās šajā sarakstā.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Paletes fails (*.pal) mapē %1.</translation>
     </message>
 </context>
 <context>

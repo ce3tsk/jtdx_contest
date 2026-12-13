@@ -1,12 +1,15 @@
 #ifndef W_F_PALETTE_HPP__
 #define W_F_PALETTE_HPP__
 
+#include <functional>
+
 #include <QMetaType>
 #include <QList>
 #include <QVector>
 #include <QColor>
+#include <QString>
 
-class QString;
+class QWidget;
 
 //
 // Class WFPalette
@@ -44,8 +47,17 @@ public:
   // interpolate a gradient over 256 steps
   QVector<QColor> interpolate () const;
 
+  // CE3TSK 2026-12-12: what the design GUI is told, and what it tells back (palettepresets.h has the rules)
+  struct Design
+  {
+    QString documents;          // Export... starts there every time, Import... the first time; empty: the Documents folder
+    QString import_directory;   // where Import... starts; empty: documents. Set as soon as a file is chosen.
+    // how a failed import or export is said - the program's own message box; none given: Qt's
+    std::function<void (QWidget * parent, QString const& title, QString const& text)> failed;
+  };
+
   // returns true if colours have been modified
-  bool design ();
+  bool design (Design * context = nullptr);
 
 private:
   Colours colours_;

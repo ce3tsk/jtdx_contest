@@ -2964,6 +2964,21 @@ Format:
         <source>Export Palette</source>
         <translation>パレットをエクスポート</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>パレット</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>パレットのインポートに失敗しました</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>パレットのエクスポートに失敗しました</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>JTTY のオーディオバックエンドがタイムアウトしました。</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT が落ちました: JTTY 送信のオーディオが始まりませんでした。</translation>
     </message>
 </context>
 <context>
@@ -9280,6 +9300,21 @@ Please verify the correct directory name was given.</source>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ表示 </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>プログラム内に保存されたパレットです。</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>%1 にエクスポートしたパレットファイル (*.pal) はこの一覧に表示されます。</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>%1 にあるパレットファイル (*.pal) です。</translation>
     </message>
 </context>
 <context>

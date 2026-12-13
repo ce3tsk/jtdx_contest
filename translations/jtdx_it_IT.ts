@@ -2964,6 +2964,21 @@ Formato:
         <source>Export Palette</source>
         <translation>Esporta tavolozza colori</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Tavolozza colori</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Importazione della tavolozza non riuscita</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Esportazione della tavolozza non riuscita</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Formato:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>Il sistema audio di JTTY è andato fuori tempo.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT rilasciato: l'audio della trasmissione JTTY non è partito.</translation>
     </message>
 </context>
 <context>
@@ -9282,6 +9302,21 @@ Verificare che il nome della cartella sia corretto.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>Chiamate CQ </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Una tavolozza colori salvata nel programma.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>I file di tavolozza (*.pal) esportati in %1 compaiono in questo elenco.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Un file di tavolozza (*.pal) in %1.</translation>
     </message>
 </context>
 <context>

@@ -2964,6 +2964,21 @@ Formátum:
         <source>Export Palette</source>
         <translation>Színpaletta exportálása</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Színpaletta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>A színpaletta importálása nem sikerült</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>A színpaletta exportálása nem sikerült</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Formátum:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>A JTTY hangrendszer időtúllépést jelzett.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>A PTT elengedett: a JTTY adás hangja nem indult el.</translation>
     </message>
 </context>
 <context>
@@ -9281,6 +9301,21 @@ Ellenőrizze, hogy a helyes könyvtárnevet adta-e meg.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ hívások </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>A programban tárolt színpaletta.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>A(z) %1 mappába exportált színpaletta-fájlok (*.pal) megjelennek ebben a listában.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Színpaletta-fájl (*.pal) itt: %1.</translation>
     </message>
 </context>
 <context>

@@ -2967,6 +2967,21 @@ Format:
         <source>Export Palette</source>
         <translation>Eksport Palette</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Palette</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Import af palette mislykkedes</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Eksport af palette mislykkedes</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4121,6 +4136,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>Timeout i JTTY-lydsystemet.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT sluppet: lyden til JTTY-sendingen startede ikke.</translation>
     </message>
 </context>
 <context>
@@ -9285,6 +9305,21 @@ Kontroller, at det korrekte navn blev angivet.</translation>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ-kald </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>En palette gemt i programmet.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Palettefiler (*.pal), der eksporteres til %1, vises i denne liste.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>En palettefil (*.pal) i %1.</translation>
     </message>
 </context>
 <context>

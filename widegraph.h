@@ -92,7 +92,7 @@ private slots:
   void on_spec2dComboBox_currentIndexChanged(int n);
   void on_fSplitSpinBox_valueChanged(int n);
   void on_fStartSpinBox_valueChanged(int n);
-  void on_paletteComboBox_activated(const QString &palette);
+  void on_paletteComboBox_activated (int index);   // CE3TSK 2026-12-12: a row is known by its kind and name, not by its text
   void on_timestampComboBox_currentIndexChanged(int n);
   void on_cbScale_toggled(bool b);
   void on_cbFlatten_toggled(bool b);
@@ -117,13 +117,23 @@ private:
   bool m_geometryQueued {false};      // the deferred restore has been asked for
   bool m_geometryRestored {false};    // ... and has run: only then may the geometry be saved
 
-  void   readPalette();
+  bool   readPalette();
+  // CE3TSK 2026-12-12 (palettepresets.h): the selector's list, and the Documents folder
+  void   fillPalettes ();
+  QString paletteDocuments () const;
 
   QScopedPointer<Ui::WideGraph> ui;
 
   QSettings * m_settings;
   QDir m_palettes_path;
   WFPalette m_userPalette;
+  // CE3TSK 2026-12-12: a palette file of the Documents folder chosen in the selector (its name; empty: none -
+  // m_waterfallPalette says what is in use), the folder the palette dialog's Import... starts in (empty: the
+  // Documents folder), the selector's own tool tip, and the style - for the colours of its rows
+  QString m_paletteFile;
+  QString m_paletteImportDir;
+  QString m_paletteTip;
+  bool m_useDarkStyle {false};
 
   double m_tr0;
   double m_TRperiod;

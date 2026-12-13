@@ -2964,6 +2964,21 @@ Format:
         <source>Export Palette</source>
         <translation>팔레트 내보내기</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>팔레트</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>팔레트 가져오기 실패</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>팔레트 내보내기 실패</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4118,6 +4133,11 @@ Format:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>JTTY 오디오 백엔드의 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT가 떨어졌습니다: JTTY 송신의 오디오가 시작되지 않았습니다.</translation>
     </message>
 </context>
 <context>
@@ -9281,6 +9301,21 @@ Please verify the correct directory name was given.</source>
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>CQ 호출 </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>프로그램 안에 저장된 팔레트입니다.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>%1(으)로 내보낸 팔레트 파일(*.pal)은 이 목록에 나타납니다.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>%1에 있는 팔레트 파일(*.pal)입니다.</translation>
     </message>
 </context>
 <context>

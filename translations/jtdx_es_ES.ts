@@ -2966,6 +2966,21 @@ Formato:
         <source>Export Palette</source>
         <translation>Exportar paleta</translation>
     </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Palette</source>
+        <translation>Paleta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Import Palette Failed</source>
+        <translation>Error al importar la paleta</translation>
+    </message>
+    <message>
+        <location filename="../WFPalette.cpp"/>
+        <source>Export Palette Failed</source>
+        <translation>Error al exportar la paleta</translation>
+    </message>
 </context>
 <context>
     <name>Dialog</name>
@@ -4120,6 +4135,11 @@ Formato:
         <location filename="../jttytransmit.cpp"/>
         <source>The JTTY audio backend timed out.</source>
         <translation>El sistema de audio de JTTY agotó el tiempo de espera.</translation>
+    </message>
+    <message>
+        <location filename="../jttytransmit.cpp"/>
+        <source>PTT dropped: the audio of the JTTY transmission did not start.</source>
+        <translation>PTT soltado: el audio de la transmisión JTTY no empezó.</translation>
     </message>
 </context>
 <context>
@@ -9293,6 +9313,21 @@ Verifique que se haya proporcionado el nombre de directorio correcto.</translati
         <location filename="../widegraph.ui"/>
         <source>CQ calls </source>
         <translation>Llamadas CQ </translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette saved inside the program.</source>
+        <translation>Una paleta guardada dentro del programa.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>Palette files (*.pal) exported to %1 appear in this list.</source>
+        <translation>Los archivos de paleta (*.pal) exportados a %1 aparecen en esta lista.</translation>
+    </message>
+    <message>
+        <location filename="../widegraph.cpp"/>
+        <source>A palette file (*.pal) in %1.</source>
+        <translation>Un archivo de paleta (*.pal) en %1.</translation>
     </message>
 </context>
 <context>
