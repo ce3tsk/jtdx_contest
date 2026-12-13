@@ -582,6 +582,11 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   ui->menuDXpedition->setToolTipsVisible (true);   // CE3TSK: two tooltips, SuperFox mode's and the Fox verifier's
   ui->menuMisc->setToolTipsVisible (true);   // CE3TSK 2026-10-23: Hide clear phantom messages says which ones
   ui->menuSave->setToolTipsVisible (true);   // CE3TSK 2026-10-23: and Remove saved files after 30 days what it removes
+  /* CE3TSK 2026-12-13 (TODO.md 3.-385, the operator: "Switch the Q65 menu's tooltips on"): Decode > Q65 decoding shows
+     the tips its entries have had in the form since the mode's step 1 - averaging, Auto Clear Avg, Clear Avg, Single
+     decode, the EME delay - and Repeat 73's. They are folded above (wrap_tooltips); an entry without a tip of its
+     own (the depths, the submenus) stays silent, as in the other menus. */
+  ui->menuQ65_decoding->setToolTipsVisible (true);
   m_config.set_jtdxtime (m_jtdxtime);
   /* CE3TSK 2026-10-04: Settings checks the operator's own call and grid against cty.dat (ownstation.h) - the
      logbook the windows use, and nothing while cty.dat is not read */
