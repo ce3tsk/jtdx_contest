@@ -66,6 +66,7 @@
 #include "gridfill.h"         // CE3TSK 2026-11-23 (3.-283): a QSO's missing grid filled before it is logged
 #include "eqslmembers.h"      // (3.-283, stage 2) eQSL's member list, one of its sources
 #include "clublogusers.h"     // (3.-283, stage 4) Club Log's users file, another
+#include "alltxtnotice.h"     // CE3TSK 2026-12-13 (3.-390): ALL.TXT cannot be written - said once
 
 
 //--------------------------------------------------------------- MainWindow
@@ -1680,6 +1681,8 @@ private:
   void setHoundAppearance(bool hound);
   void setLastLogdLabel();
   void writeToALLTXT(QString const& text);
+  bool openAllTxt (QFile& f);   // CE3TSK 2026-12-13 (3.-390): the month's ALL.TXT for every writer of it; told once when it cannot be opened
+  alltxt_notice::State m_allTxtNotice;
   void setTxMsgBtnColor();
   void resetTxMsgBtnColor();
   void transmit (double snr = 99.);

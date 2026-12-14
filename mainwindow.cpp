@@ -2780,8 +2780,8 @@ void MainWindow::writeHaltTxEvent(QString reason)
   bool haltTrans=false;
   if(!m_transmitting && g_iptt==1) haltTrans=true;
   if(m_config.write_decoded_debug()) {
-    QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-    if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
+    QFile f;
+    if (openAllTxt (f)) {
        QTextStream out(&f);
        if(m_transmitting) {
           out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset() << ")"
@@ -2816,10 +2816,6 @@ void MainWindow::writeHaltTxEvent(QString reason)
           }
        }
        f.close();
-    } else {
-       JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                    , tr ("Cannot open \"%1\" for append: %2")
-                                    .arg (f.fileName ()).arg (f.errorString ()));
     }
   }
 }
@@ -9875,8 +9871,8 @@ void MainWindow::readFromStdout()                             //readFromStdout
                                                       , phantomDecodeSettings (), [this] (QString const& call) {return dxccOf (call);}
                                                       , decodedtext.snr ()));
       if(t.indexOf(m_baseCall.toLatin1()) >= 0 || m_config.write_decoded() || m_config.write_decoded_debug()) {
-        QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-        if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
+        QFile f;
+        if (openAllTxt (f)) {
           QTextStream out(&f);
           /* CE3TSK 2026-10-20: also when the line's dial or mode is not the last header's (a late line after a band
              change - and the first line of the new band after it): ALL.TXT files a line under the header above it */
@@ -9912,10 +9908,6 @@ void MainWindow::readFromStdout()                             //readFromStdout
 #endif
 
           f.close();
-        } else {
-          JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                       , tr ("Cannot open \"%1\" for append: %2")
-                                       .arg (f.fileName ()).arg (f.errorString ()));
         }
       }
 
@@ -10620,8 +10612,8 @@ void MainWindow::guiUpdate()
     }
 	
     if(m_restart && !haltedEmpty) {
-      QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-      if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append))
+      QFile f;
+      if (openAllTxt (f))
         {
           QTextStream out(&f);
           out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset() << ")"
@@ -10649,12 +10641,6 @@ void MainWindow::guiUpdate()
 
           }
           f.close();
-        }
-      else
-        {
-          JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                       , tr ("Cannot open \"%1\" for append: %2")
-                                       .arg (f.fileName ()).arg (f.errorString ()));
         }
       if (m_config.TX_messages () || m_autoseq)
         {
@@ -10732,8 +10718,8 @@ void MainWindow::guiUpdate()
     if (tx_step::hound_calling_freq (m_houndMode, m_QSOProgress == REPLYING, m_ntx)) m_lastCallingFreq = ui->TxFreqSpinBox->value ();
     if(m_curMsgTx!=m_msgSent0) m_msgSent0=m_curMsgTx;
     if(!m_tune && !haltedEmpty) {
-      QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-      if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
+      QFile f;
+      if (openAllTxt (f)) {
         QTextStream out(&f);
         if(m_config.write_decoded_debug()) {
           QString autoseqa=ui->AutoSeqButton->text(); int indx=autoseqa.length()-1; QString autoseq="AutoSeq"+autoseqa[indx];
@@ -10774,10 +10760,6 @@ void MainWindow::guiUpdate()
 #endif
  }
         f.close();
-      } else {
-        JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                     , tr ("Cannot open \"%1\" for append: %2")
-                                     .arg (f.fileName ()).arg (f.errorString ()));
       }
     }
 
@@ -13653,8 +13635,8 @@ void MainWindow::jttyOver (QString const& text)
 {
   m_curMsgTx = text; m_currentMessage = text; m_txShown.clear ();   // (txShown (): what stopTx2 () shows as LastTx)
   if (!(m_config.write_decoded () || m_config.write_decoded_debug ())) return;
-  QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-  if (!f.open (QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) return;
+  QFile f;
+  if (!openAllTxt (f)) return;
   QTextStream out (&f);
   out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset() << ")"
       << "  Transmitting " << qSetRealNumberPrecision (12)
@@ -13801,13 +13783,8 @@ void MainWindow::jttyFileDone (quint64 run, int lines)
 void MainWindow::jttyLineEnded (QString const& line, QDateTime const& began, qint64 dialHz, bool /* file */, int /* terminal */)
 {
   if (!(line.contains (m_baseCall, Qt::CaseInsensitive) || m_config.write_decoded () || m_config.write_decoded_debug ())) return;
-  QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-  if (!f.open (QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append))
-    {
-      JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                       , tr ("Cannot open \"%1\" for append: %2").arg (f.fileName ()).arg (f.errorString ()));
-      return;
-    }
+  QFile f;
+  if (!openAllTxt (f)) return;
   QTextStream out (&f);
   decode_origin::Origin const origin {dialHz, QStringLiteral ("JTTY")};
   if (m_RxLog==1 || decode_origin::needs_header (origin, m_allTxtHeader.dial, m_allTxtHeader.mode))
@@ -15147,8 +15124,8 @@ void MainWindow::handle_transceiver_update (Transceiver::TransceiverState const&
               m_secBandChanged=m_jtdxtime->currentMSecsSinceEpoch2()/1000;
 //              if((s.frequency () < 30000000u || (s.frequency () > 30000000u && !m_config.tx_QSY_allowed ()))  && m_mode.left(4)!="WSPR") {
                 // Write freq changes to ALL.TXT.
-                QFile f2 {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-                if (f2.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
+                QFile f2;
+                if (openAllTxt (f2)) {
                   QTextStream out(&f2);
                   out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss")
                       << "  " << qSetRealNumberPrecision (12) << (m_freqNominal / 1.e6) << " MHz  "
@@ -15161,10 +15138,6 @@ void MainWindow::handle_transceiver_update (Transceiver::TransceiverState const&
 
                   f2.close();
                   m_allTxtHeader = {static_cast<qint64> (m_freqNominal), m_mode};   // CE3TSK 2026-10-20: decodeorigin.h
-                } else {
-                  JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                               , tr ("Cannot open \"%1\" for append: %2")
-                                               .arg (f2.fileName ()).arg (f2.errorString ()));
                 }
 //              }
 
@@ -15476,10 +15449,37 @@ void MainWindow::setLastLogdLabel()
   else { lastlogged_label->setText(tr("Logd ") + m_lastloggedcall); lastlogged_label->setStyleSheet(QString("QLabel{background: %1}").arg(Radio::convert_dark("#7fff7f",m_useDarkStyle))); }
 }
 
+/* CE3TSK 2026-12-13 (TODO.md 3.-390; alltxtnotice.h has what was): the month's ALL.TXT opened for appending, for
+   every writer of it - and when it cannot be opened the operator is told ONCE for a run of failures, in a box that
+   comes up when the writer that met it has returned (a box opened here would run an event loop of its own inside the
+   loop that reads the decoder's lines). The writer writes nothing then and goes on; so does the program. */
+bool MainWindow::openAllTxt (QFile& f)
+{
+  f.setFileName (m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2 ().toString ("yyyyMM_") + "ALL.TXT"));
+  bool const opened {f.open (QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)};
+  /* for a test alone: the box as JTDX opened it - at every failure, and where the writer stands. tools/ui-check/
+     txhalt.sh's case 4 needs a box INSIDE the pass that raises the PTT (TODO.md 3.-363, A3: keyed and silent), and
+     this box was the one way to have one there */
+  static bool const asItWas {qEnvironmentVariableIsSet ("JTDX_TEST_ALLTXT_BOX_IN_PLACE")};
+  if (asItWas)
+    {
+      if (!opened) JTDXMessageBox::warning_message (this, "", tr ("File Open Error"), tr ("Cannot open \"%1\" for append: %2").arg (f.fileName ()).arg (f.errorString ()));
+      return opened;
+    }
+  if (alltxt_notice::tell (m_allTxtNotice, opened))
+    {
+      QString const name {f.fileName ()}, why {f.errorString ()};
+      QTimer::singleShot (0, this, [this, name, why] {
+          JTDXMessageBox::warning_message (this, "", tr ("File Open Error"), tr ("Cannot open \"%1\" for append: %2").arg (name).arg (why));
+        });
+    }
+  return opened;
+}
+
 void MainWindow::writeToALLTXT(QString const& text)
 {
-  QFile f {m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2().toString("yyyyMM_")+"ALL.TXT")};
-  if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
+  QFile f;
+  if (openAllTxt (f)) {
      QTextStream out(&f);
      out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz")  << "(" << m_jtdxtime->GetOffset() << ")" << "  " << text <<
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
@@ -15501,10 +15501,6 @@ void MainWindow::writeToALLTXT(QString const& text)
 #endif
 
      f.close();
-  } else {
-     JTDXMessageBox::warning_message (this, "", tr ("File Open Error")
-                                  , tr ("Cannot open \"%1\" for append: %2")
-                                  .arg (f.fileName ()).arg (f.errorString ()));
   }
 }
 
