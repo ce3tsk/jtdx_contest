@@ -1683,6 +1683,7 @@ private:
   void writeToALLTXT(QString const& text);
   bool openAllTxt (QFile& f);   // CE3TSK 2026-12-13 (3.-390): the month's ALL.TXT for every writer of it; told once when it cannot be opened
   alltxt_notice::State m_allTxtNotice;
+  QLabel * alltxt_label {nullptr};   //   the status bar's "ALL.TXT" on red for as long as the file cannot be written
   void setTxMsgBtnColor();
   void resetTxMsgBtnColor();
   void transmit (double snr = 99.);

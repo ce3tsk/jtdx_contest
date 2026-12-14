@@ -5678,6 +5678,18 @@ void MainWindow::createStatusBar()                           //createStatusBar
   waitcall_label->setVisible(false);
   statusBar()->addWidget(waitcall_label);
 
+  /* CE3TSK 2026-12-13 (TODO.md 3.-390, the review of the change): ALL.TXT cannot be written - the lasting sign. The
+     box that says so comes once and may be answered unread; this stands for as long as the file cannot be opened
+     (openAllTxt () shows and hides it). The file's own name, in no language's words; a permanent field, so that a
+     passing message of the status bar does not cover it. */
+  alltxt_label = new QLabel {"ALL.TXT"};
+  alltxt_label->setAlignment (Qt::AlignCenter);
+  alltxt_label->setContentsMargins (4, 1, 4, 1);
+  alltxt_label->setFrameStyle (QFrame::Panel | QFrame::Sunken);
+  alltxt_label->setStyleSheet ("QLabel{background-color: #d00000; color: #ffffff; font-weight: bold}");
+  alltxt_label->setVisible (false);
+  statusBar ()->addPermanentWidget (alltxt_label);
+
 
 
   statusBar()->addWidget(progressBar,1);
@@ -15452,7 +15464,9 @@ void MainWindow::setLastLogdLabel()
 /* CE3TSK 2026-12-13 (TODO.md 3.-390; alltxtnotice.h has what was): the month's ALL.TXT opened for appending, for
    every writer of it - and when it cannot be opened the operator is told ONCE for a run of failures, in a box that
    comes up when the writer that met it has returned (a box opened here would run an event loop of its own inside the
-   loop that reads the decoder's lines). The writer writes nothing then and goes on; so does the program. */
+   loop that reads the decoder's lines) and never while another such box stands open; and for as long as the file
+   cannot be opened its name stands on red in the status bar. The writer writes nothing then and goes on; so does
+   the program. */
 bool MainWindow::openAllTxt (QFile& f)
 {
   f.setFileName (m_dataDir.absoluteFilePath (m_jtdxtime->currentDateTimeUtc2 ().toString ("yyyyMM_") + "ALL.TXT"));
@@ -15466,11 +15480,19 @@ bool MainWindow::openAllTxt (QFile& f)
       if (!opened) JTDXMessageBox::warning_message (this, "", tr ("File Open Error"), tr ("Cannot open \"%1\" for append: %2").arg (f.fileName ()).arg (f.errorString ()));
       return opened;
     }
-  if (alltxt_notice::tell (m_allTxtNotice, opened))
+  bool const say {alltxt_notice::tell (m_allTxtNotice, opened)};
+  // the lasting sign (the review of the change): the file's name on red in the status bar while it cannot be opened
+  if (alltxt_label)
+    {
+      if (!opened) alltxt_label->setToolTip (tr ("Cannot open \"%1\" for append: %2").arg (f.fileName ()).arg (f.errorString ()));
+      if (alltxt_label->isHidden () == m_allTxtNotice.failing) alltxt_label->setVisible (m_allTxtNotice.failing);
+    }
+  if (say)
     {
       QString const name {f.fileName ()}, why {f.errorString ()};
       QTimer::singleShot (0, this, [this, name, why] {
           JTDXMessageBox::warning_message (this, "", tr ("File Open Error"), tr ("Cannot open \"%1\" for append: %2").arg (name).arg (why));
+          alltxt_notice::answered (m_allTxtNotice);   // no box on a box: the next run of failures opens one only behind this answer
         });
     }
   return opened;
