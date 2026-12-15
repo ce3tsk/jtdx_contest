@@ -7242,7 +7242,15 @@ void MainWindow::q65CallerWork (QString const& call, QString const& grid)
   if (!m_txFirst && setTxFirst (true, true)) setMinButton ();
   ui->dxCallEntry->setText (call);
   ui->dxGridEntry->setText (grid);
-  genStdMsgs (QString {"-22"});
+  /* CE3TSK 2026-12-15 (8h, case 28's repeat): the messages made with the report the QSO history holds for him - the one the
+     sequencer holds against ours at the next decode (process_Auto (), autoseq_step::new_report ()); WSJT-X's "-22" only when it
+     holds none. With the -22 that decode took his measured report for a new one and made the messages again, Tx2 chosen (Skip
+     Tx1 is on in Pileup), and a period in which he was not heard sent "HIS MY GRID" instead of R and our grid again. In Pileup
+     no message carries the report: what goes out is the same */
+  unsigned qsoBegin {0};
+  QString hisRpt, ourRpt;
+  m_qsoHistory.log_data (call, qsoBegin, hisRpt, ourRpt);
+  genStdMsgs (ourRpt.isEmpty () ? QString {"-22"} : ourRpt);
   on_txb3_clicked ();
   if (!m_enableTx) ui->enableTxButton->click ();
 }
