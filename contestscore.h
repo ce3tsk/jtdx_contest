@@ -25,6 +25,15 @@ namespace contest_score
     int total () const { return multiplied ? points * multipliers : points; }
   };
 
+  // (2026-12-15, TODO.md 3.-392, the code review) a grid the score counts: a Maidenhead square in its first 4 characters, as the Cabrillo export's
+  // cabrillo::is_grid () takes it. A report or a number typed into Log QSO's grid box ("R-12", "1234") is no grid, and RR73 is a roger: with a
+  // point a kilometre such a "grid" scored thousands and made a square of its own (the 160m FT8), and the status bar and CLAIMED-SCORE disagreed
+  inline bool is_square (QString const& grid)
+  {
+    QString const g = grid.left (4).toUpper ();
+    return 4 == g.size () && g[0] >= 'A' && g[0] <= 'R' && g[1] >= 'A' && g[1] <= 'R' && g[2] >= '0' && g[2] <= '9' && g[3] >= '0' && g[3] <= '9' && g != "RR73";
+  }
+
   // A station counts once per band, FT8 and FT4 alike: the first QSO in the log, a repeat scores nothing (the 2026 log held 20
   // of them). A QSO with no grid has no exchange: it scores nothing and takes no place from a later QSO with the grid.
   // (2026-11-07) missingGridScores: a contest where it still counts (the FT Challenge), so it is the first QSO like any other.
@@ -35,7 +44,7 @@ namespace contest_score
     QSet<QString> worked;
     for (auto const& q : qsos)
       {
-        if (q.grid.length () < 4 && !missingGridScores) continue;
+        if (!is_square (q.grid) && !missingGridScores) continue;   // (3.-392's review) a square, not 4 characters of anything
         QString const key = q.call.toUpper () + ' ' + q.band;
         if (worked.contains (key)) continue;
         worked.insert (key);
@@ -46,17 +55,18 @@ namespace contest_score
 
   // pointsOf: what a QSO with this grid scores. A multiplier: each 2 character field on each band, of the QSOs that count; a QSO with
   // no grid brings none (missingGridScores: it counts, pointsOf with an empty grid says what it is worth).
+  // (2026-12-15, TODO.md 3.-392) squareMultipliers: each 4 character square once in the contest is the multiplier instead (the 160m FT8)
   template <class PointsOf>
-  inline Score sum (QList<Qso> const& qsos, PointsOf pointsOf, bool fieldMultipliers = true, bool missingGridScores = false)
+  inline Score sum (QList<Qso> const& qsos, PointsOf pointsOf, bool fieldMultipliers = true, bool missingGridScores = false, bool squareMultipliers = false)
   {
     Score s;
-    s.multiplied = fieldMultipliers;
+    s.multiplied = fieldMultipliers || squareMultipliers;
     QSet<QString> fields;
     for (auto const& q : counted (qsos, missingGridScores))
       {
-        bool const hasGrid = q.grid.length () >= 4;   // (3.-231 review) a part grid typed in the dialog is none: the contest log says ZZ00 for it
+        bool const hasGrid = is_square (q.grid);   // (3.-231 review) a part grid typed in the dialog is none: the contest log says ZZ00 for it; (3.-392's) so is any non-square
         s.points += pointsOf (hasGrid ? q.grid : QString {});
-        if (hasGrid) fields.insert (q.grid.left (2).toUpper () + q.band);
+        if (hasGrid) fields.insert (squareMultipliers ? q.grid.left (4).toUpper () : q.grid.left (2).toUpper () + q.band);
       }
     s.multipliers = fields.size ();
     return s;

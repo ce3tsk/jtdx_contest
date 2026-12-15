@@ -33,7 +33,7 @@ template <class Known, class Allowed>
 inline void normalise_saved_mode (QString& mode, QString& modeTx, Known known, Allowed allowed)
 {
   mode = saved_mode_name (mode, known);
-  if (!allowed (mode)) mode = "FT8";
+  if (!allowed (mode)) mode = allowed (QString {"FT8"}) ? QString {"FT8"} : QString {"FT4"};   // (2026-12-15) FT4 in a contest in FT4 alone
   modeTx = mode == "JT9+JT65" ? QString {"JT65"} : mode;
 }
 

@@ -42,6 +42,13 @@ namespace
     int const at = box->findText (wanted);
     box->setCurrentIndex (at < 0 ? 0 : at);
   }
+
+  // (2026-12-15, TODO.md 3.-392) a category the contest may not have: an empty list greys the box, which then writes no line
+  void offer (QComboBox * box, QStringList const& values, QString const& wanted)
+  {
+    fill (box, values.isEmpty () ? QStringList {""} : values, wanted);
+    box->setEnabled (!values.isEmpty ());
+  }
 }
 
 ExportCabrillo::ExportCabrillo (QSettings * settings, Configuration const * configuration, CountryDat * countries, QString const& runningLog, QWidget * parent)
@@ -83,6 +90,7 @@ ExportCabrillo::ExportCabrillo (QSettings * settings, Configuration const * conf
   categoryTransmitter_ = box ("CATEGORY-TRANSMITTER");
   categoryStation_ = box ("CATEGORY-STATION");
   categoryOverlay_ = box ("CATEGORY-OVERLAY");   // CE3TSK 2026-11-07: the FT Challenge's Classic overlay; greyed in a contest with none
+  categoryTime_ = box ("CATEGORY-TIME");         // CE3TSK 2026-12-15 (TODO.md 3.-392): the FT4 Field Day's hours; greyed in a contest with none
   claimed_ = line ("CLAIMED-SCORE", 0);
   claimed_->setValidator (new QRegularExpressionValidator {QRegularExpression {"[0-9]*"}, claimed_});
   operators_ = line ("OPERATORS", 0);
@@ -113,6 +121,7 @@ ExportCabrillo::ExportCabrillo (QSettings * settings, Configuration const * conf
   place (7, 0, "CATEGORY-TRANSMITTER", categoryTransmitter_);
   place (8, 0, "CATEGORY-STATION", categoryStation_);
   place (9, 0, "CATEGORY-OVERLAY", categoryOverlay_);
+  place (10, 0, "CATEGORY-TIME", categoryTime_);
   place (0, 1, "CLAIMED-SCORE", claimed_);
   place (1, 1, "OPERATORS", operators_);
   place (2, 1, "NAME", name_);
@@ -337,15 +346,17 @@ void ExportCabrillo::showContestFields (LogFile const& f)
   QDate begun; int n {0};
   QString const otherwise {contest_session::parse (file, f.slug, &begun, &n) ? c.name : saved ("Contest", c.name)};
   contest_->setText (settings_->value (GROUP + f.slug + "/ContestOf/" + file, otherwise).toString ());
-  location_->setText (saved ("Location", defaultLocation (f)));
-  fill (categoryOperator_, QStringList {"SINGLE-OP", "MULTI-OP", "CHECKLOG"}, saved ("Operator"));
+  /* (2026-12-15, TODO.md 3.-392) a contest whose header has no LOCATION (the FT4 Field Day, the 160m FT8): greyed and empty, and not waited for */
+  location_->setText (c.noLocation ? QString {} : saved ("Location", defaultLocation (f)));
+  location_->setEnabled (!c.noLocation);
+  fill (categoryOperator_, c.operators, saved ("Operator"));   // (2026-12-15) the contest's list: the three every contest before took
   fill (categoryAssisted_, QStringList {"", "ASSISTED", "NON-ASSISTED"}, saved ("Assisted", c.assisted));
-  fill (categoryBand_, c.bands, saved ("Band"));
+  offer (categoryBand_, c.bands, saved ("Band"));                 // (2026-12-15) offer (): none, greyed, in a contest with none
   fill (categoryPower_, c.powers, saved ("Power"));
-  fill (categoryTransmitter_, c.transmitters, saved ("Transmitter"));
-  fill (categoryStation_, QStringList {"FIXED", "MOBILE", "PORTABLE", "EXPEDITION"}, saved ("Station"));
-  fill (categoryOverlay_, c.overlays.isEmpty () ? QStringList {""} : c.overlays, saved ("Overlay"));
-  categoryOverlay_->setEnabled (!c.overlays.isEmpty ());
+  offer (categoryTransmitter_, c.transmitters, saved ("Transmitter"));
+  offer (categoryStation_, c.stations, saved ("Station"));
+  offer (categoryOverlay_, c.overlays, saved ("Overlay"));
+  offer (categoryTime_, c.times, saved ("Time"));
   soapbox_->setText (saved ("Soapbox"));
 }
 
@@ -354,7 +365,7 @@ void ExportCabrillo::storeContestFields () const
   if (shown_ < 0) return;
   QString const at = GROUP + logs_[shown_].slug + '/';
   settings_->setValue (at + "ContestOf/" + QFileInfo {logs_[shown_].path}.fileName (), contest_->text ());   // (3.-253) this log's
-  settings_->setValue (at + "Location", location_->text ());
+  if (location_->isEnabled ()) settings_->setValue (at + "Location", location_->text ());   // (2026-12-15) a greyed one is no answer
   settings_->setValue (at + "Operator", categoryOperator_->currentText ());
   settings_->setValue (at + "Assisted", categoryAssisted_->currentText ());
   settings_->setValue (at + "Band", categoryBand_->currentText ());
@@ -362,6 +373,7 @@ void ExportCabrillo::storeContestFields () const
   settings_->setValue (at + "Transmitter", categoryTransmitter_->currentText ());
   settings_->setValue (at + "Station", categoryStation_->currentText ());
   settings_->setValue (at + "Overlay", categoryOverlay_->currentText ());
+  settings_->setValue (at + "Time", categoryTime_->currentText ());
   settings_->setValue (at + "Soapbox", soapbox_->text ());
 }
 
@@ -422,7 +434,13 @@ void ExportCabrillo::updateFile ()
   if (loading_ || shown_ < 0) return;
   summary_->setText (summary ());
   preview_->setPlainText (fileText ());
-  buttons_->button (QDialogButtonBox::Save)->setEnabled (!selection_.qsos.isEmpty () && !location_->text ().trimmed ().isEmpty ());
+  buttons_->button (QDialogButtonBox::Save)->setEnabled (!selection_.qsos.isEmpty () && !locationMissing ());
+}
+
+// (2026-12-15, TODO.md 3.-392) LOCATION is wanted and not given - a contest whose header has none wants none
+bool ExportCabrillo::locationMissing () const
+{
+  return location_->isEnabled () && location_->text ().trimmed ().isEmpty ();
 }
 
 QString ExportCabrillo::summary () const
@@ -433,7 +451,7 @@ QString ExportCabrillo::summary () const
   QStringList lines;
   if (!note_.isEmpty ()) lines << note_;
   lines << tr ("%1 QSOs to save.").arg (selection_.qsos.size ());
-  if (location_->text ().trimmed ().isEmpty ()) lines << tr ("LOCATION: give your ARRL or RAC section.");
+  if (locationMissing ()) lines << tr ("LOCATION: give your ARRL or RAC section.");
   if (noClaim_) lines << tr ("No claimed score: the country data is not loaded.");
   auto add = [&lines] (QString const& text, QList<int> const& where) {
     if (!where.isEmpty ()) lines << text.arg (where.size ()).arg (cabrillo::line_list (where));
@@ -460,6 +478,7 @@ QString ExportCabrillo::fileText () const
   h.categoryTransmitter = categoryTransmitter_->currentText ();
   h.categoryStation = categoryStation_->currentText ();
   h.categoryOverlay = categoryOverlay_->currentText ();
+  h.categoryTime = categoryTime_->currentText ();
   h.claimedScore = claimed_->text ();
   h.gridLocator = cabrillo::own_grid (selection_.qsos);
   h.operators = operators_->text ();

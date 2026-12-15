@@ -1,7 +1,7 @@
 # JTDX\_CONTEST by CE3TSK
 
 A fork of **JTDX v2.2.159** (itself derived from **WSJT-X**) with an enhanced FT8
-and rebuilt FT4 decoder, and built-in support for the **WW Digi, ARRL Digi, YBDXPI FT8 and International FT Challenge contests**.
+and rebuilt FT4 decoder, and built-in support for the **WW Digi, ARRL Digi, YBDXPI FT8, International FT Challenge, FT4 Field Day International and 160m FT8 International contests**.
 The GUI has been repaired throughout and the dark style now works.
 
 Designed, built and measured by **Tihomir Sokcevic, CE3TSK** — Santiago de Chile,
@@ -198,22 +198,25 @@ tiers already rank by distance bracket).
 
 come from it. Contest frequencies kept apart from the everyday band plan.
 
-### ARRL Digi, YBDXPI FT8 and International FT Challenge contests (Settings → Contest)
+### ARRL Digi, YBDXPI FT8, International FT Challenge, FT4 Field Day International and 160m FT8 International contests (Settings → Contest)
 
-Three more contests on the same switch. ARRL Digi and YBDXPI have the same 4-character grid exchange as WW Digi;
-the International FT Challenge has the normal FT8 QSO, the grid in Tx1 and then the signal reports. Each has its own
-log, its own frequency list and its own score.
+Five more contests on the same switch. ARRL Digi and YBDXPI have the same 4-character grid exchange as WW Digi;
+the International FT Challenge, the FT4 Field Day International and the 160m FT8 International have the normal FT8 or
+FT4 QSO, the grid in Tx1 and then the signal reports. Each has its own log, its own frequency list and its own score.
 
-| | WW Digi | ARRL Digi | YBDXPI FT8 | FT Challenge |
-|---|---|---|---|---|
-| Modes | FT8, FT4 | FT8, FT4 | FT8 | FT8, FT4, on 80-10 m |
-| Exchange | the grid | the grid | the grid | the grid in Tx1, then reports; *Skip Tx1* off |
-| CQ | `CQ WW` | `CQ TEST` | `CQ WW` | plain `CQ` |
-| QSO points | 1 + km/3000 | 1 + 1 for each started 500 km | member 5, own country 1, own continent 2, another 3 | 1 + km/3000, 1 with no grid |
-| Multipliers | the 2-character field, per band | none | the WPX prefix and the DXCC country, per band | the 2-character field, per band |
-| Autoselect prefers | a new field, then points | the most points | a new DXCC, a new prefix, then points | a new field, then points |
+| | WW Digi | ARRL Digi | YBDXPI FT8 | FT Challenge | FT4 Field Day | 160m FT8 |
+|---|---|---|---|---|---|---|
+| Modes | FT8, FT4 | FT8, FT4 | FT8 | FT8, FT4, on 80-10 m | FT4, on 160-10 m | FT8, on 160 m |
+| Exchange | the grid | the grid | the grid | the grid in Tx1, then reports; *Skip Tx1* off | as the FT Challenge | as the FT Challenge |
+| CQ | `CQ WW` | `CQ TEST` | `CQ WW` | plain `CQ` | plain `CQ` | plain `CQ` |
+| QSO points | 1 + km/3000 | 1 + 1 for each started 500 km | member 5, own country 1, own continent 2, another 3 | 1 + km/3000, 1 with no grid | 1 a km, 10 in the same square | 1 a km, 10 in the same square |
+| Multipliers | the 2-character field, per band | none | the WPX prefix and the DXCC country, per band | the 2-character field, per band | none | the 4-character square, once in the contest |
+| Autoselect prefers | a new field, then points | the most points | a new DXCC, a new prefix, then points | a new field, then points | the farthest, in 500 km steps | a new square, then the farthest, in 1000 km steps |
 
-In all four a QSO under way finishes first, up to the sequencing counters in Settings, which a contest holds on and
+The distance is the program's own, between the centres of the 4-character squares; the FT4 Field Day's and the 160m's
+rules measure on a sphere, so their organisers' figure can differ by a few kilometres a QSO. Their organisers score the logs.
+
+In all six a QSO under way finishes first, up to the sequencing counters in Settings, which a contest holds on and
 greyed at 4, 4, 5 and 4; yours come back afterwards. A station that keeps calling CQ is given up by its counter too,
 whatever its points. A station already worked
 on the band keeps its points on the screen but ranks below every new call, since it adds nothing to the score.

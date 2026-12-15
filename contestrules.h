@@ -22,6 +22,8 @@ namespace contest_rules
     bool cqYbUndirected = false;       // CQ YB is the contest's too: it directs nothing
     bool forbidsSkipTx1 = false;       // (2026-11-07) Tx1 carries the grid, half of the exchange: Skip Tx1 forced off, greyed, the Tx1 row offered
     bool missingGridScores = false;    // (2026-11-07) a QSO with no grid still counts, 1 point and no multiplier; the contest log says ZZ00 for it
+    bool ft4Only = false;              // (2026-12-15) FT8 is not allowed: greyed, and left for FT4 on entering (the FT4 Field Day)
+    bool squareMultipliers = false;    // (2026-12-15) the 4 character square is the multiplier, once in the contest: the new-grid tier at the head of the chain asks for it (the 160m FT8)
   };
 
   inline Rules ww_digi ()
@@ -63,6 +65,29 @@ namespace contest_rules
     r.running = r.finishesQsoFirst = r.workedRanksLast = r.humanChoosesPartner = true;   // as every contest
     r.fieldMultipliers = true;                                                         // WW Digi's score
     r.forbidsSkipTx1 = r.missingGridScores = true;
+    return r;
+  }
+
+  /* CE3TSK 2026-12-15 (TODO.md 3.-392, FT4FD_160M_FT8_PLAN.md): the FT4 Field Day International contest (https://ft4fd.com/rules/): FT4 alone, the
+     normal QSO as the FT Challenge's (its rules: "as in standard FT4 contacts"), the grid in Tx1 and the reports after it, so Skip Tx1 is off. A
+     point is a kilometre between the 4 character squares' centres, 10 in the same square (contest_points ()); a station once per band; no
+     multipliers, the score is the sum. A QSO with no grid scores nothing (the receiver loses the QSO without it: decision 7). */
+  inline Rules ft4_field_day ()
+  {
+    Rules r;
+    r.running = r.finishesQsoFirst = r.workedRanksLast = r.humanChoosesPartner = true;   // as every contest
+    r.forbidsSkipTx1 = r.ft4Only = true;
+    return r;
+  }
+
+  /* (2026-12-15) the 160m FT8 International contest (https://160mft8.com/rules/): FT8 alone on 160 m, the same QSO and the same points as the FT4
+     Field Day; a station once in the contest (one band: once per band is the same), and each 4 character square once in the contest is the
+     multiplier: points x squares. Its two stages are one log. */
+  inline Rules ft8_160m ()
+  {
+    Rules r;
+    r.running = r.finishesQsoFirst = r.workedRanksLast = r.humanChoosesPartner = true;   // as every contest
+    r.forbidsSkipTx1 = r.ft8Only = r.squareMultipliers = true;
     return r;
   }
 

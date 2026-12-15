@@ -12716,6 +12716,26 @@ Ainult nüüdsest logitud QSO-d: vanemad allkirjastage TQSL-is endas nupuga „S
         <source>Station Location:</source>
         <translation>Jaama asukoht:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International võistlus</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International võistlus, ainult FT4, sagedusaladel 160, 80, 40, 20, 15 ja 10 m. Tavaline QSO: teie lokaator saates Tx1, seejärel signaaliraportid, seega on Jäta Tx 1 vahele välja lülitatud ja seda ei saa sisse lülitada. QSO annab 1 punkti iga kilomeetri eest kahe 4-märgilise lokaatoriruudu keskpunktide vahel ja samas ruudus 10 punkti. Jaam loeb sagedusala kohta üks kord. Kordajaid ei ole: tulemus on punktide summa.&lt;/p&gt;&lt;p&gt;Kuni see on valitud, on allolev lokaatorite esiletõstmine välja lülitatud, uued kutsungid tõstetakse esile sagedusala kaupa ja seda ei saa käsitsi muuta. Teie enda seaded taastatakse, kui lülitute tagasi valikule Puudub.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International võistlus</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International võistlus, ainult FT8, sagedusalal 160 m. Tavaline QSO: teie lokaator saates Tx1, seejärel signaaliraportid, seega on Jäta Tx 1 vahele välja lülitatud ja seda ei saa sisse lülitada. QSO annab 1 punkti iga kilomeetri eest kahe 4-märgilise lokaatoriruudu keskpunktide vahel ja samas ruudus 10 punkti. Jaam loeb kogu võistluse jooksul üks kord. Kordajaks on 4-märgiline lokaatoriruut, igaüks kogu võistluse jooksul üks kord.&lt;/p&gt;&lt;p&gt;Kuni see on valitud, on allolev lokaatorite esiletõstmine seatud sagedusala kaupa 4-märgilisele lokaatoriruudule ja seda ei saa käsitsi muuta. Teie enda seaded taastatakse, kui lülitute tagasi valikule Puudub.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

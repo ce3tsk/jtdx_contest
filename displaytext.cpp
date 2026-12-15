@@ -1043,7 +1043,9 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                    branches; a later fix to one would have left the other behind. */
                 /* (2026-11-04) a station already worked on the band in a field not worked there: a repeat scores nothing and brings no
                    multiplier (contest_score::sum ()), so it does not head the chain. It may only be a phantom's wrong grid anyway. */
-                if (contest_.fieldMultipliers && !(contest_.workedRanksLast && workedOnBand) && ((displayNewGrid_ && !gridB4)
+                /* (2026-12-15, TODO.md 3.-392) or the 4 character square, the 160m FT8's multiplier: matchGrid asked the square (its last
+                   argument fieldMultipliers false), and the new square heads the chain as the field does */
+                if ((contest_.fieldMultipliers || contest_.squareMultipliers) && !(contest_.workedRanksLast && workedOnBand) && ((displayNewGrid_ && !gridB4)
                                 || ((displayNewGridBand_ || displayNewGridBandMode_) && !gridB4BandMode))) {
                     if ((displayPotential_ && std_type == 3) || std_type != 3) {
                         forceBold = true;
@@ -1223,7 +1225,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                     }
                 /* CE3TSK: !contest_.fieldMultipliers - in contest mode this tier is handled at the head of the
                    chain instead, at a priority above DXCC */
-                } else if (!contest_.fieldMultipliers && displayNewGrid_ && !gridB4) {
+                } else if (!contest_.fieldMultipliers && !contest_.squareMultipliers && displayNewGrid_ && !gridB4) {
                     if ((displayPotential_ && std_type == 3) || std_type != 3) {
                         forceBold = true;
                         bgColor = color_NewGrid_;
@@ -1242,7 +1244,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                         else priority = dp::NewGrid;
                         new_marker = true;
                     }
-                } else if (!contest_.fieldMultipliers && (displayNewGridBand_ || displayNewGridBandMode_) && !gridB4BandMode) { /* CE3TSK: see above */
+                } else if (!contest_.fieldMultipliers && !contest_.squareMultipliers && (displayNewGridBand_ || displayNewGridBandMode_) && !gridB4BandMode) { /* CE3TSK: see above */
                     if ((displayPotential_ && std_type == 3) || std_type != 3) {
                         forceBold = true;
                         bgColor = color_NewGridBand_;
@@ -1346,7 +1348,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                 bool band = false, mode = false;
                 switch (level) {
                 case dp::NewField:   // (review) one tier for never worked and new on this band: the band named for the second
-                    value = worked = grid.trimmed ().left (2);
+                    value = worked = grid.trimmed ().left (contest_.squareMultipliers ? 4 : 2);   // (2026-12-15) the 160m FT8's square
                     if (!(displayNewGrid_ && !gridB4)) {band = displayNewGridBand_; mode = displayNewGridBandMode_;}
                     break;
                 case dp::NewCQZBand: band = displayNewCQZBand_; mode = displayNewCQZBandMode_; Q_FALLTHROUGH ();
@@ -1368,7 +1370,8 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                 if (band) where << ADIF::bandFromFrequency (dialFreq / 1.e6);
                 if (mode) where << checkMode;
                 where.removeAll (QString {});
-                if (!value.isEmpty ()) tierTip = tierSentence (level, value, where.join (' '));
+                /* (2026-12-15) the 160m FT8's square at the field's level is told as a new grid, in the words the grid tier has */
+                if (!value.isEmpty ()) tierTip = tierSentence (contest_.squareMultipliers && dp::NewField == level ? int (dp::NewGridBand) : level, value, where.join (' '));
                 else workedTip = judged && dp::noNewTier (priority)   // (review) where a tier could be drawn at all: else a new
                                  && ((displayPotential_ && std_type == 3) || std_type != 3 || otherMessagesMarker_);   // one goes unseen
                 /* CE3TSK 2026-11-22 (TODO.md 3.-280, D12; the operator: "only if the call sign appears as worked considering
@@ -1670,10 +1673,12 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
            /R and a /P call); a standard call's line without one shows " --" and ranks with no points, as in the other
            contests - his grid comes in his CQ or his first call. The score and the log are not this: a QSO with no grid
            still counts 1 point, ZZ00 in the contest log. */
-        contestPts = contest_points (specialOp_, grid_distance_km (myGrid_, grid, true));
+        int const km {grid_distance_km (myGrid_, grid, true)};
+        contestPts = contest_points (specialOp_, km);
         /* (2026-11-04, the operator) a station already worked on the band: his points are shown, the rank alone falls, "simply because it was answered before" */
         if (contestPts > 0 && !(contest_.workedRanksLast && workedOnBand)) {
-            int const pp = dp::ContestPointsBase + 2 * contestPts + (lotw.isEmpty () ? 0 : 1);
+            /* (2026-12-15, TODO.md 3.-392) the rank by the contest's scale: the points, or where a point is a kilometre a step of the distance */
+            int const pp = dp::ContestPointsBase + 2 * contest_rank_points (specialOp_, km) + (lotw.isEmpty () ? 0 : 1);
             if (pp > priority) priority = pp;
         }
     }
@@ -1720,8 +1725,8 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                appendText() inserts next: "CQ XQ3SK FF46  * 1p Chile". The separator is
                added only when the country string does not already carry one, since the
                country table's leading spacing is not uniform. */
-            /* (2026-11-04) as wide as the contest's largest score, the antipodes': ARRL Digi goes to 42 points */
-            QString p = contest_points_tag (contestPts, contest_points (specialOp_, 20400) > 9 ? 2 : 1);
+            /* (2026-11-04) as wide as the contest's largest score, the antipodes': ARRL Digi goes to 42 points (2026-12-15: a kilometre a point, 20400) */
+            QString p = contest_points_tag (contestPts, contest_points_digits (specialOp_));
             if (!cntry.isEmpty () && !cntry.startsWith (' ')) p += ' ';
             cntry = p + cntry;
             if (cntryDoubtFrom >= 0) cntryDoubtFrom += p.size ();   // CE3TSK: ?Chile? moved along

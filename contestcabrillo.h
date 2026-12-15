@@ -47,6 +47,12 @@ namespace cabrillo
     QStringList transmitters;         // the CATEGORY-TRANSMITTER it takes: this log has no way to say which of two transmitters made a QSO
     bool reportInExchange = false;    // (2026-11-07) its exchange is the signal report and the grid: both reports on the line (the FT Challenge)
     QStringList overlays;             // (2026-11-07) the CATEGORY-OVERLAY it takes, "" (none, not written) first; empty: the contest has none
+    /* (2026-12-15, TODO.md 3.-392) what the FT4 Field Day and the 160m FT8 ask otherwise. An empty list greys its box and writes no line,
+       as overlays: their example headers have no band, transmitter or station line where these are empty */
+    QStringList operators {"SINGLE-OP", "MULTI-OP", "CHECKLOG"};               // the CATEGORY-OPERATOR it takes
+    QStringList stations {"FIXED", "MOBILE", "PORTABLE", "EXPEDITION"};        // the CATEGORY-STATION it takes
+    QStringList times;                // the CATEGORY-TIME it takes; empty: the contest has none
+    bool noLocation = false;          // its header has no LOCATION: the box is greyed and empty, and Save does not wait for it
   };
 
   // ww-digi.com/cabrillo.htm
@@ -102,6 +108,41 @@ namespace cabrillo
     c.powers = QStringList {"LOW", "QRP"};
     c.transmitters = QStringList {"ONE"};
     c.overlays = QStringList {"", "CLASSIC"};
+    return c;
+  }
+
+  /* CE3TSK 2026-12-15 (TODO.md 3.-392): the FT4 Field Day International contest (https://ft4fd.com/rules/ 5 and 9, its example header): single
+     operators, Fixed Base or Portable/Mobile, LOW (100 W) or QRP (5 W), 12 or 24 scoring hours; no LOCATION, band, assisted or transmitter
+     line. The line is the FT Challenge's, reports beside the grids, as its example: QSO:   1843 DG 2027-01-02 1212 GM3URC  -12 IO75   G4ABC   +03 IO91.
+     The upload form's category wins over the file's. */
+  inline Contest ft4_field_day ()
+  {
+    Contest c;
+    c.name = "FT4-FIELD-DAY";
+    c.reportInExchange = true;
+    c.powers = QStringList {"LOW", "QRP"};
+    c.operators = QStringList {"SINGLE-OP", "CHECKLOG"};
+    c.stations = QStringList {"FIXED", "PORTABLE", "MOBILE"};
+    c.times = QStringList {"24-HOURS", "12-HOURS"};
+    c.noLocation = true;
+    return c;
+  }
+
+  /* (2026-12-15) the 160m FT8 International contest (https://160mft8.com/rules/ 5 and 9, its example file GM3URC-example.cbr): single or multi
+     operator, one transmitter, 160 m, QRP (10 W), LOW (100 W) or HIGH; the YOUTH overlay; no LOCATION or station line. The same line:
+     QSO:  1840 DG 2027-04-03 0012 GM3URC  -12 IO75   G4ABC   +03 IO91. */
+  inline Contest ft8_160m ()
+  {
+    Contest c;
+    c.name = "160M-FT8";
+    c.reportInExchange = true;
+    c.bands = QStringList {"160M"};
+    c.powers = QStringList {"LOW", "HIGH", "QRP"};
+    c.transmitters = QStringList {"ONE"};
+    c.operators = QStringList {"SINGLE-OP", "MULTI-OP", "CHECKLOG"};
+    c.stations.clear ();
+    c.overlays = QStringList {"", "YOUTH"};
+    c.noLocation = true;
     return c;
   }
 
@@ -312,6 +353,7 @@ namespace cabrillo
   struct Header
   {
     QString contest, call, location, categoryOperator, categoryAssisted, categoryBand, categoryPower, categoryTransmitter, categoryStation, categoryOverlay;
+    QString categoryTime;   // (2026-12-15) the FT4 Field Day's 12 or 24 hours
     QString claimedScore, gridLocator, operators, name, address1, address2, email, club, soapbox, createdBy;
   };
 
@@ -347,6 +389,7 @@ namespace cabrillo
     tag ("CATEGORY-TRANSMITTER", h.categoryTransmitter);
     tag ("CATEGORY-STATION", h.categoryStation);
     tag ("CATEGORY-OVERLAY", h.categoryOverlay);   // (2026-11-07) where the contest has one and it is chosen
+    tag ("CATEGORY-TIME", h.categoryTime);         // (2026-12-15) where the contest has it
     tag ("CLAIMED-SCORE", h.claimedScore);
     tag ("GRID-LOCATOR", h.gridLocator);
     for (auto const& line : operator_lines (h.operators)) tag ("OPERATORS", line);

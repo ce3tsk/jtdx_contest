@@ -12724,6 +12724,26 @@ Bara QSO som loggas från och med nu: signera äldre i TQSL självt med ”Signe
         <source>Station Location:</source>
         <translation>Stationsplats:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International-tävling</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International-tävling, endast FT4, på 160, 80, 40, 20, 15 och 10 m. Den vanliga QSO:n: din lokator i Tx1, sedan signalrapporterna, så Hoppa över Tx 1 är avstängt och kan inte slås på. En QSO ger 1 poäng per km mellan mittpunkterna i de två lokatorrutorna med 4 tecken, och 10 poäng i samma ruta. En station räknas en gång per band. Det finns inga multiplikatorer: resultatet är summan av poängen.&lt;/p&gt;&lt;p&gt;Medan detta är valt är lokatormarkeringen nedan avstängd, nya anropssignaler markeras per band och inget av detta kan ändras för hand. Dina egna inställningar återställs när du växlar tillbaka till Ingen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International-tävling</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International-tävling, endast FT8, på 160 m. Den vanliga QSO:n: din lokator i Tx1, sedan signalrapporterna, så Hoppa över Tx 1 är avstängt och kan inte slås på. En QSO ger 1 poäng per km mellan mittpunkterna i de två lokatorrutorna med 4 tecken, och 10 poäng i samma ruta. En station räknas en gång i hela tävlingen. Multiplikatorn är lokatorrutan med 4 tecken, var och en en gång i hela tävlingen.&lt;/p&gt;&lt;p&gt;Medan detta är valt sätts lokatormarkeringen nedan till per band på lokatorrutan med 4 tecken och kan inte ändras för hand. Dina egna inställningar återställs när du växlar tillbaka till Ingen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

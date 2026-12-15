@@ -12696,6 +12696,26 @@ Only QSOs logged from now on: sign older ones in TQSL with its Sign a log.</sour
         <source>Station Location:</source>
         <translation>局の所在地：</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International コンテスト</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International コンテスト。160、80、40、20、15、10 m の FT4 のみです。通常の QSO で、Tx1 で自局のグリッドを送り、その後シグナルレポートを交換するため、「スキップTx 1」はオフになり、オンにはできません。QSO の得点は、2 つの 4 文字グリッドスクエアの中心間の距離 1 km ごとに 1 点で、同じスクエアでは 10 点です。同じ局はバンドごとに 1 回だけ数えます。マルチプライヤーはなく、総得点は各 QSO の得点の合計です。&lt;/p&gt;&lt;p&gt;これが選択されている間、下のグリッド強調表示はオフになり、新しいコールサインをバンドごとに強調表示します。どちらも手動では変更できません。「なし」に戻すと、ご自身の設定が復元されます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International コンテスト</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International コンテスト。160 m の FT8 のみです。通常の QSO で、Tx1 で自局のグリッドを送り、その後シグナルレポートを交換するため、「スキップTx 1」はオフになり、オンにはできません。QSO の得点は、2 つの 4 文字グリッドスクエアの中心間の距離 1 km ごとに 1 点で、同じスクエアでは 10 点です。同じ局はコンテスト全体で 1 回だけ数えます。マルチプライヤーは 4 文字のグリッドスクエアで、各スクエアをコンテスト全体で 1 回数えます。&lt;/p&gt;&lt;p&gt;これが選択されている間、下のグリッド強調表示は 4 文字のグリッドスクエアに対するバンドごとの設定に固定され、手動では変更できません。「なし」に戻すと、ご自身の設定が復元されます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -12734,6 +12734,26 @@ Solo los QSO registrados a partir de ahora: firme los más antiguos en el propio
         <source>Station Location:</source>
         <translation>Ubicación de la estación:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>Concurso FT4 Field Day International</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concurso FT4 Field Day International, solo FT4, en 160, 80, 40, 20, 15 y 10 m. El QSO normal: su localizador en Tx1 y después los informes de señal, por eso Omitir Tx 1 está desactivado y no se puede activar. Un QSO vale 1 punto por cada km entre los centros de los dos cuadrados de localizador de 4 caracteres, y 10 puntos en el mismo cuadrado. Una estación cuenta una vez por banda. No hay multiplicadores: la puntuación es la suma de los puntos.&lt;/p&gt;&lt;p&gt;Mientras esté seleccionado, el resaltado de localizador de abajo está desactivado, los indicativos nuevos se resaltan por banda y nada de ello se puede cambiar a mano. Sus propios ajustes se restauran al volver a Ninguno.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>Concurso 160m FT8 International</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concurso 160m FT8 International, solo FT8, en 160 m. El QSO normal: su localizador en Tx1 y después los informes de señal, por eso Omitir Tx 1 está desactivado y no se puede activar. Un QSO vale 1 punto por cada km entre los centros de los dos cuadrados de localizador de 4 caracteres, y 10 puntos en el mismo cuadrado. Una estación cuenta una vez en todo el concurso. El multiplicador es el cuadrado de localizador de 4 caracteres, cada uno una vez en todo el concurso.&lt;/p&gt;&lt;p&gt;Mientras esté seleccionado, el resaltado de localizador de abajo se fija en por banda sobre el cuadrado de localizador de 4 caracteres y no se puede cambiar a mano. Sus propios ajustes se restauran al volver a Ninguno.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

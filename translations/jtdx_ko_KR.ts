@@ -12718,6 +12718,26 @@ Only QSOs logged from now on: sign older ones in TQSL with its Sign a log.</sour
         <source>Station Location:</source>
         <translation>국 위치:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International 콘테스트</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International 콘테스트입니다. 160, 80, 40, 20, 15, 10 m에서 FT4만 사용합니다. 일반 QSO로, Tx1에 내 그리드를 보내고 그다음 리포트를 교환하므로 Tx 1 건너뛰기는 꺼져 있으며 켤 수 없습니다. QSO는 두 4자 그리드 스퀘어 중심 사이의 거리 1 km마다 1점이며, 같은 스퀘어에서는 10점입니다. 같은 국은 밴드당 한 번만 계산됩니다. 멀티플라이어는 없으며 총점은 QSO 점수의 합입니다.&lt;/p&gt;&lt;p&gt;이 항목이 선택된 동안 아래의 그리드 강조는 꺼지고 새 콜사인은 밴드별로 강조되며, 직접 바꿀 수 없습니다. 없음으로 되돌리면 원래 설정이 복원됩니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International 콘테스트</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International 콘테스트입니다. 160 m에서 FT8만 사용합니다. 일반 QSO로, Tx1에 내 그리드를 보내고 그다음 리포트를 교환하므로 Tx 1 건너뛰기는 꺼져 있으며 켤 수 없습니다. QSO는 두 4자 그리드 스퀘어 중심 사이의 거리 1 km마다 1점이며, 같은 스퀘어에서는 10점입니다. 같은 국은 콘테스트 전체에서 한 번만 계산됩니다. 멀티플라이어는 4자 그리드 스퀘어이며, 각 스퀘어는 콘테스트 전체에서 한 번 계산됩니다.&lt;/p&gt;&lt;p&gt;이 항목이 선택된 동안 아래의 그리드 강조는 4자 그리드 스퀘어 기준의 밴드별로 고정되며 직접 바꿀 수 없습니다. 없음으로 되돌리면 원래 설정이 복원됩니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

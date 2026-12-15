@@ -12719,6 +12719,26 @@ Tikai no šī brīža ierakstītie QSO: vecākos parakstiet pašā TQSL ar “Si
         <source>Station Location:</source>
         <translation>Stacijas atrašanās vieta:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International sacensības</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International sacensības, tikai FT4, 160, 80, 40, 20, 15 un 10 m joslās. Parasts QSO: jūsu lokators Tx1, pēc tam signāla ziņojumi, tāpēc Izlaist Tx 1 ir izslēgts un to nevar ieslēgt. QSO dod 1 punktu par katru km starp abu 4 rakstzīmju lokatora kvadrātu centriem un 10 punktus tajā pašā kvadrātā. Stacija tiek skaitīta vienreiz katrā joslā. Reizinātāju nav: rezultāts ir punktu summa.&lt;/p&gt;&lt;p&gt;Kamēr šis ir izvēlēts, zemāk esošā lokatoru izcelšana ir izslēgta, jaunie izsaukuma signāli tiek izcelti pa joslām, un to nevar mainīt ar roku. Jūsu pašu iestatījumi tiek atjaunoti, kad atgriežaties pie Nav.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International sacensības</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International sacensības, tikai FT8, 160 m joslā. Parasts QSO: jūsu lokators Tx1, pēc tam signāla ziņojumi, tāpēc Izlaist Tx 1 ir izslēgts un to nevar ieslēgt. QSO dod 1 punktu par katru km starp abu 4 rakstzīmju lokatora kvadrātu centriem un 10 punktus tajā pašā kvadrātā. Stacija tiek skaitīta vienreiz visās sacensībās. Reizinātājs ir 4 rakstzīmju lokatora kvadrāts, katrs vienreiz visās sacensībās.&lt;/p&gt;&lt;p&gt;Kamēr šis ir izvēlēts, zemāk esošā lokatoru izcelšana ir iestatīta pa joslām uz 4 rakstzīmju lokatora kvadrāta un to nevar mainīt ar roku. Jūsu pašu iestatījumi tiek atjaunoti, kad atgriežaties pie Nav.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

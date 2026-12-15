@@ -12717,6 +12717,26 @@ Csak a mostantól naplózott QSO-k: a régebbieket magában a TQSL-ben írja al�
         <source>Station Location:</source>
         <translation>Állomáshely:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International verseny</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International verseny, csak FT4, a 160, 80, 40, 20, 15 és 10 m-es sávon. A szokásos QSO: a saját lokátor a Tx1-ben, utána a jelentések, ezért az Ugrás Tx 2 ki van kapcsolva, és nem kapcsolható be. Egy QSO kilométerenként 1 pontot ér a két 4 karakteres lokátornégyzet középpontja között, ugyanabban a négyzetben 10 pontot. Egy állomás sávonként egyszer számít. Nincsenek szorzók: a pontszám a pontok összege.&lt;/p&gt;&lt;p&gt;Amíg ez van kiválasztva, az alábbi lokátorkiemelés ki van kapcsolva, az új hívójelek sávonként vannak kiemelve, és ezek kézzel nem módosíthatók. A saját beállításai visszaállnak, amikor visszavált a Nincs értékre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International verseny</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International verseny, csak FT8, a 160 m-es sávon. A szokásos QSO: a saját lokátor a Tx1-ben, utána a jelentések, ezért az Ugrás Tx 2 ki van kapcsolva, és nem kapcsolható be. Egy QSO kilométerenként 1 pontot ér a két 4 karakteres lokátornégyzet középpontja között, ugyanabban a négyzetben 10 pontot. Egy állomás az egész versenyben egyszer számít. A szorzó a 4 karakteres lokátornégyzet, mindegyik egyszer az egész versenyben.&lt;/p&gt;&lt;p&gt;Amíg ez van kiválasztva, az alábbi lokátorkiemelés sávonkéntire van állítva a 4 karakteres lokátornégyzeten, és kézzel nem módosítható. A saját beállításai visszaállnak, amikor visszavált a Nincs értékre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -80,10 +80,12 @@ public:
 
   /* CE3TSK: special operating activity, selected on the Special operating tab. The full
      WSJT-X set is declared so that stored values keep their meaning if more are
-     implemented later; NONE, WW_DIGI, ARRL_DIGI, YBDXPI and FT_CHALLENGE are offered in the dialog today, the rest are
-     shown disabled. Stored as an integer, so do not renumber existing entries. */
+     implemented later; NONE, WW_DIGI, ARRL_DIGI, YBDXPI, FT_CHALLENGE, FT4_FIELD_DAY and FT8_160M are offered in the dialog today,
+     the rest are shown disabled. Stored as an integer, so do not renumber existing entries. FIELD_DAY is WSJT-X's, the ARRL Field Day;
+     FT4_FIELD_DAY is the FT4 Field Day International contest (2026-12-15, TODO.md 3.-392), and FT8_160M the 160m FT8 International contest. */
   enum class SpecialOperatingActivity {NONE = 0, NA_VHF = 1, EU_VHF = 2, FIELD_DAY = 3,
-                                       RTTY = 4, WW_DIGI = 5, ARRL_DIGI = 6, YBDXPI = 7, FT_CHALLENGE = 8};
+                                       RTTY = 4, WW_DIGI = 5, ARRL_DIGI = 6, YBDXPI = 7, FT_CHALLENGE = 8,
+                                       FT4_FIELD_DAY = 9, FT8_160M = 10};
 
   explicit Configuration (QNetworkAccessManager * network_manager, QSettings * settings, QWidget * parent = nullptr);
   ~Configuration ();
@@ -532,6 +534,12 @@ Q_DECLARE_METATYPE (Configuration::Type2MsgGen);
    Configuration pointer - it deliberately copies what it needs in setConfiguration() rather
    than keeping one. Configuration::special_op_points() delegates to contest_points(). */
 int contest_points (Configuration::SpecialOperatingActivity, int distanceKm);
+/* CE3TSK 2026-12-15 (TODO.md 3.-392): what the rank reads of a QSO's distance - the points where they are small (every contest before
+   these two), a scale of its own where a point is a kilometre (the FT4 Field Day, the 160m FT8): the rank is ContestPointsBase + 2 x this
+   (priorities.h), and kilometres would pass every tier, a new square too */
+int contest_rank_points (Configuration::SpecialOperatingActivity, int distanceKm);
+/* (2026-12-15) the digits of the largest points the contest gives, the antipodes': the points tag's width */
+int contest_points_digits (Configuration::SpecialOperatingActivity);
 /* CE3TSK 2026-11-03: the row of contestrules.h for an activity */
 contest_rules::Rules contest_rules_of (Configuration::SpecialOperatingActivity);
 /* CE3TSK 2026-11-05 (TODO.md 3.-235): the contests the program offers; what each one's Cabrillo file says (contestcabrillo.h); and a
@@ -542,7 +550,7 @@ contest_score::Score contest_log_score (contest_rules::Rules const&, Configurati
                                          , CountryDat&, QString const& myCall, QString const& myGrid);
 
 /* CE3TSK: the points tag the message window puts in front of the country name while a
-   contest runs: " 1p" .. " 7p", and " --" of the same width when nothing is scored (no grid
+   contest runs: " 1p" .. " 7p" (" 8734p" where a point is a kilometre), and " --" of the same width when nothing is scored (no grid
    in the message, so the distance is unknown; in the FT Challenge, which scores a station with
    no grid at 1 point, a line with no call) - the country column stays aligned instead
    of shifting left on those lines, and the dash says "not scored" at a glance. Only meaningful during a contest; the caller

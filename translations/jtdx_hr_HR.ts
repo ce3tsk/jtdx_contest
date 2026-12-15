@@ -12726,6 +12726,26 @@ Samo QSO-i upisani od sada: starije potpišite u samom TQSL-u s „Sign a log“
         <source>Station Location:</source>
         <translation>Lokacija postaje:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International natjecanje</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International natjecanje, samo FT4, na 160, 80, 40, 20, 15 i 10 m. Uobičajeni QSO: vaš lokator u Tx1, zatim izvješća o signalu, stoga je Preskoči TX1 isključeno i ne može se uključiti. QSO vrijedi 1 bod za svaki km između središta dvaju kvadrata lokatora od 4 znaka, a u istom kvadratu 10 bodova. Stanica se računa jednom po pojasu. Množitelja nema: rezultat je zbroj bodova.&lt;/p&gt;&lt;p&gt;Dok je ovo odabrano, isticanje lokatora ispod je isključeno, novi pozivni znakovi ističu se po pojasu i ništa od toga ne može se mijenjati ručno. Vaše vlastite postavke vraćaju se kada se vratite na Ništa.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International natjecanje</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International natjecanje, samo FT8, na 160 m. Uobičajeni QSO: vaš lokator u Tx1, zatim izvješća o signalu, stoga je Preskoči TX1 isključeno i ne može se uključiti. QSO vrijedi 1 bod za svaki km između središta dvaju kvadrata lokatora od 4 znaka, a u istom kvadratu 10 bodova. Stanica se računa jednom u cijelom natjecanju. Množitelj je kvadrat lokatora od 4 znaka, svaki jednom u cijelom natjecanju.&lt;/p&gt;&lt;p&gt;Dok je ovo odabrano, isticanje lokatora ispod postavljeno je po pojasu na kvadrat lokatora od 4 znaka i ne može se mijenjati ručno. Vaše vlastite postavke vraćaju se kada se vratite na Ništa.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

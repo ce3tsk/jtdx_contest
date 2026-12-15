@@ -12734,6 +12734,26 @@ Només els QSO registrats a partir d'ara: signeu els més antics a TQSL mateix a
         <source>Station Location:</source>
         <translation>Ubicació de l'estació:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>Concurs FT4 Field Day International</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concurs FT4 Field Day International, només FT4, a 160, 80, 40, 20, 15 i 10 m. El QSO normal: el vostre localitzador al Tx1 i després els informes de senyal, per això Ometre TX 1 està desactivat i no es pot activar. Un QSO val 1 punt per cada km entre els centres dels dos quadrats de localitzador de 4 caràcters, i 10 punts en el mateix quadrat. Una estació compta una vegada per banda. No hi ha multiplicadors: la puntuació és la suma dels punts.&lt;/p&gt;&lt;p&gt;Mentre això estigui seleccionat, el ressaltat de localitzadors de sota està desactivat, els indicatius nous es ressalten per banda i res d'això es pot canviar a mà. La vostra configuració es restaura quan torneu a Cap.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>Concurs 160m FT8 International</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concurs 160m FT8 International, només FT8, a 160 m. El QSO normal: el vostre localitzador al Tx1 i després els informes de senyal, per això Ometre TX 1 està desactivat i no es pot activar. Un QSO val 1 punt per cada km entre els centres dels dos quadrats de localitzador de 4 caràcters, i 10 punts en el mateix quadrat. Una estació compta una vegada en tot el concurs. El multiplicador és el quadrat de localitzador de 4 caràcters, cadascun una vegada en tot el concurs.&lt;/p&gt;&lt;p&gt;Mentre això estigui seleccionat, el ressaltat de localitzadors de sota es fixa per banda sobre el quadrat de localitzador de 4 caràcters i no es pot canviar a mà. La vostra configuració es restaura quan torneu a Cap.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

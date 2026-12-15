@@ -2090,7 +2090,7 @@ void MainWindow::readSettings()
      ungated, so an ini left in FT2 or JT65 mid-contest (possible before FT2 was locked) came back
      in it, greyed and unparked. It starts in FT8 instead, as entering the contest would have. */
   auto const known = [this] (QString const& mode) { return modeAction (mode) != nullptr && modeOffered (mode); };   // (3.-277) and offered
-  auto const allowed = [this] (QString const& mode) { return !m_contest.running || contest_allows_mode (mode, m_contest.ft8Only); };
+  auto const allowed = [this] (QString const& mode) { return !m_contest.running || contest_allows_mode (mode, m_contest.ft8Only, m_contest.ft4Only); };
   QString const saved_mode {saved_mode_name (m_mode, known)};   // for a park at the end, below
   normalise_saved_mode (m_mode, m_modeTx, known, allowed);
   if(m_modeTx.startsWith("JT9")) ui->pbTxMode->setText("Tx JT9  @");
@@ -4591,7 +4591,7 @@ bool MainWindow::modeOffered (QString const& mode) const
    transmission's end enables the mode group again: QActionGroup::setEnabled passes over what was greyed by itself. */
 void MainWindow::modeEntriesEnable (bool contestLocked)
 {
-  for (auto const& m : modeTable ()) m.action->setEnabled (mode_entry_enabled (m.name, contestLocked, m_contest.ft8Only, modeOffered (m.name)));
+  for (auto const& m : modeTable ()) m.action->setEnabled (mode_entry_enabled (m.name, contestLocked, m_contest.ft8Only, modeOffered (m.name), m_contest.ft4Only));
 }
 
 void MainWindow::buildModeButtons ()
@@ -8052,7 +8052,7 @@ void MainWindow::parkContestState (QString const& mode)
   m_uiParked.rprtPriority = m_rprtPriority;
   m_uiParked.hideFTContest = ui->actionHide_FT_contest_messages->isChecked ();
   m_uiParked.answerWorkedB4 = ui->actionAnswerWorkedB4->isChecked ();
-  m_uiParked.mode = contest_parked_mode (mode, m_contest.ft8Only);   // contestmode.h
+  m_uiParked.mode = contest_parked_mode (mode, m_contest.ft8Only, m_contest.ft4Only);   // contestmode.h
   m_uiParkedValid = true;
 }
 
@@ -8429,9 +8429,10 @@ void MainWindow::refreshSpecialOp (bool initial)
   if (m_contest.running)
     {
       if (!m_uiParkedValid) parkContestState (m_mode);
-      else m_uiParked.mode = contest_parked_on_switch (m_uiParked.mode, m_mode, m_contest.ft8Only);
-      /* (2026-11-04) the second: from WW Digi in FT4 directly to a contest in FT8 alone, with nothing parked the first time */
-      if (!m_uiParked.mode.isEmpty () || !contest_allows_mode (m_mode, m_contest.ft8Only)) on_actionFT8_triggered ();
+      else m_uiParked.mode = contest_parked_on_switch (m_uiParked.mode, m_mode, m_contest.ft8Only, m_contest.ft4Only);
+      /* (2026-11-04) the second: from WW Digi in FT4 directly to a contest in FT8 alone, with nothing parked the first time.
+         (2026-12-15, TODO.md 3.-392) FT4 for a contest in FT4 alone, the FT4 Field Day - from the 160m FT8 directly too, and back */
+      if (!m_uiParked.mode.isEmpty () || !contest_allows_mode (m_mode, m_contest.ft8Only, m_contest.ft4Only)) runModeSlot (contest_entry_mode (m_contest.ft4Only));
       forceContestControls ();      /* only now, with the operator's own values safely parked */
       applyContestLock (true);
     }
@@ -9782,7 +9783,9 @@ void MainWindow::process_Auto()
         namespace dp = decode_priority;
         if (m_contest.prefixCountryMultipliers && prio >= dp::ContestCountry) StrPriority = " New DXCC on band ";   /* (TODO.md 3.-232) */
         else if (m_contest.prefixCountryMultipliers && prio >= dp::ContestPrefix) StrPriority = " New prefix on band ";
+        else if (prio >= dp::NewField && m_contest.squareMultipliers) StrPriority = " New Grid Square ";   /* (2026-12-15) the 160m FT8's multiplier */
         else if (prio >= dp::NewField && (m_contest.fieldMultipliers || !m_contest.running)) StrPriority = " New Grid Field "; /* CE3TSK: WW Digi multiplier; ARRL Digi's points go past it */
+        /* (2026-12-15) where a point is a kilometre, the rank's step (contest_rank_points ()), not the points */
         else if (prio > dp::ContestPointsBase + 1) StrPriority = QString {" Contest points %1 "}.arg ((prio - dp::ContestPointsBase) / 2);
         else if (prio >= dp::NewCQZBand) StrPriority = " New CQZ ";
         else if (prio >= dp::NewITUZBand) StrPriority = " New ITUZ ";

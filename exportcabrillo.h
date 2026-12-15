@@ -37,6 +37,7 @@ public:
   ~ExportCabrillo ();
 
   QString fileText () const;   // what Save writes
+  bool locationMissing () const;   // (2026-12-15) LOCATION wanted and not given
   QString summary () const;    // what is saved, what is left out and why
   QString suggestedName () const;
   bool saveTo (QString const& path);   // whole or not at all; says how it went in the summary
@@ -96,6 +97,7 @@ private:
   QComboBox * categoryTransmitter_;
   QComboBox * categoryStation_;
   QComboBox * categoryOverlay_;   // CE3TSK 2026-11-07
+  QComboBox * categoryTime_;      // CE3TSK 2026-12-15 (TODO.md 3.-392)
   QLineEdit * claimed_;
   QLineEdit * operators_;
   QLineEdit * name_;

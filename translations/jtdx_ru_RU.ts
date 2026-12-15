@@ -12783,6 +12783,26 @@ Only QSOs logged from now on: sign older ones in TQSL with its Sign a log.</sour
         <source>Station Location:</source>
         <translation>Местоположение станции:</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>Соревнование FT4 Field Day International</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Соревнование FT4 Field Day International, только FT4, на 160, 80, 40, 20, 15 и 10 м. Обычная связь: ваш квадрат в Tx1, затем рапорты о сигнале, поэтому «Проп. TX 1» выключен и не может быть включён. QSO даёт 1 очко за каждый километр между центрами двух квадратов из 4 символов, а в том же квадрате 10 очков. Станция засчитывается один раз на диапазоне. Множителей нет: результат — сумма очков.&lt;/p&gt;&lt;p&gt;Пока это выбрано, выделение квадратов ниже выключено, новые позывные выделяются по диапазонам, и вручную это изменить нельзя. Ваши собственные настройки восстанавливаются при возврате к «Нет».&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>Соревнование 160m FT8 International</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Соревнование 160m FT8 International, только FT8, на 160 м. Обычная связь: ваш квадрат в Tx1, затем рапорты о сигнале, поэтому «Проп. TX 1» выключен и не может быть включён. QSO даёт 1 очко за каждый километр между центрами двух квадратов из 4 символов, а в том же квадрате 10 очков. Станция засчитывается один раз за всё соревнование. Множителем является квадрат из 4 символов, каждый один раз за всё соревнование.&lt;/p&gt;&lt;p&gt;Пока это выбрано, выделение квадратов ниже устанавливается по диапазону по квадрату из 4 символов и не может быть изменено вручную. Ваши собственные настройки восстанавливаются при возврате к «Нет».&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

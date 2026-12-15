@@ -535,6 +535,8 @@ private:
       case SpecialOperatingActivity::ARRL_DIGI: return ui_->rbSpecialOpARRLDigi;
       case SpecialOperatingActivity::YBDXPI: return ui_->rbSpecialOpYBDXPI;
       case SpecialOperatingActivity::FT_CHALLENGE: return ui_->rbSpecialOpFTChallenge;
+      case SpecialOperatingActivity::FT4_FIELD_DAY: return ui_->rbSpecialOpFT4FieldDay;   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+      case SpecialOperatingActivity::FT8_160M: return ui_->rbSpecialOpFT8160m;
       default: return ui_->rbSpecialOpWWDigi;
       }
   }
@@ -604,7 +606,7 @@ private:
   void save_contest_frequencies ();
   void merge_contest_frequencies ();
   void reset_contest_frequencies ();
-  static FrequencyList_v2::FrequencyItems ft_only (FrequencyList_v2::FrequencyItems const&, bool ft8Only = false);
+  static FrequencyList_v2::FrequencyItems ft_only (FrequencyList_v2::FrequencyItems const&, contest_rules::Rules const&);   // (2026-12-15) the contest's modes
   static FrequencyList_v2::FrequencyItems contest_default_frequencies (SpecialOperatingActivity);
   /* CE3TSK 2026-11-04 (TODO.md 3.-227): each contest keeps its own working frequencies - ARRL Digi has 6 m and another 160 m, and one
      list edited for one contest would be wrong for the next. contest_frequencies_ is the list of the contest running, or of the first
@@ -804,6 +806,8 @@ private:
   Q_SLOT void on_rbSpecialOpARRLDigi_toggled(bool checked); /* CE3TSK 2026-11-04 */
   Q_SLOT void on_rbSpecialOpYBDXPI_toggled(bool checked);   /* CE3TSK 2026-11-04 */
   Q_SLOT void on_rbSpecialOpFTChallenge_toggled(bool checked);   /* CE3TSK 2026-11-07 */
+  Q_SLOT void on_rbSpecialOpFT4FieldDay_toggled(bool checked);   /* CE3TSK 2026-12-15 (TODO.md 3.-392) */
+  Q_SLOT void on_rbSpecialOpFT8160m_toggled(bool checked);
   Q_SLOT void on_newPotential_check_box_clicked(bool checked);
 
   Q_SLOT void on_eqsluser_edit_textEdited(const QString &arg1);
@@ -1387,7 +1391,10 @@ private:
      as it is, like WW Digi's: accept () keeps it, see there. */
   Forced forced (Tier const& t, TierBox const& o, SpecialOperatingActivity activity) const
   {
-    if (&Ui::configuration_dialog::newGrid_check_box == t.self.box && Forced::Free != o.contest && !contest_rules_of (activity).fieldMultipliers)
+    /* (2026-12-15, TODO.md 3.-392) a contest whose multiplier is the 4 character square, the 160m FT8: the tier as WW Digi forces it - the box
+       then asks the square, not the field (matchGrid's last argument is fieldMultipliers) */
+    if (&Ui::configuration_dialog::newGrid_check_box == t.self.box && Forced::Free != o.contest
+        && !contest_rules_of (activity).fieldMultipliers && !contest_rules_of (activity).squareMultipliers)
       return Forced::Off;
     /* a contest whose multipliers are the prefix and the country: those tiers on with per band, new on the band being the multiplier; per
        band and mode off, FT8 alone; their beeps stay off and parked, as in the other contests */
@@ -1855,6 +1862,8 @@ QString Configuration::special_op_name () const
     case SpecialOperatingActivity::ARRL_DIGI: return QString {"ARRL-Digi"};
     case SpecialOperatingActivity::YBDXPI: return QString {"YBDXPI-FT8"};
     case SpecialOperatingActivity::FT_CHALLENGE: return QString {"FT-Challenge"};
+    case SpecialOperatingActivity::FT4_FIELD_DAY: return QString {"FT4-Field-Day"};   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+    case SpecialOperatingActivity::FT8_160M: return QString {"160m-FT8"};
     case SpecialOperatingActivity::NONE:
     case SpecialOperatingActivity::NA_VHF:
     case SpecialOperatingActivity::EU_VHF:
@@ -1876,6 +1885,10 @@ QString Configuration::special_op_cq_direction () const
     case SpecialOperatingActivity::YBDXPI: return QString {"WW"};   // the rules name no word; their guide puts participants in WSJT-X's WW Digi mode
     /* CE3TSK 2026-11-07, the operator: plain CQ, as WSJT-X runs it for this contest; it draws the stations outside the contest, who count */
     case SpecialOperatingActivity::FT_CHALLENGE: return QString {};
+    /* CE3TSK 2026-12-15 (TODO.md 3.-392, decision 1): plain CQ in both - their rules name no word, and every station counts; not "FD",
+       the ARRL Field Day's, whose own messages WSJT-X sends in that mode */
+    case SpecialOperatingActivity::FT4_FIELD_DAY:
+    case SpecialOperatingActivity::FT8_160M: return QString {};
     case SpecialOperatingActivity::NONE:
     case SpecialOperatingActivity::NA_VHF:
     case SpecialOperatingActivity::EU_VHF:
@@ -1895,6 +1908,8 @@ contest_rules::Rules contest_rules_of (Configuration::SpecialOperatingActivity a
     case Configuration::SpecialOperatingActivity::ARRL_DIGI: return contest_rules::arrl_digi ();
     case Configuration::SpecialOperatingActivity::YBDXPI: return contest_rules::ybdxpi ();
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return contest_rules::ft_challenge ();
+    case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY: return contest_rules::ft4_field_day ();   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+    case Configuration::SpecialOperatingActivity::FT8_160M: return contest_rules::ft8_160m ();
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -1922,6 +1937,12 @@ int contest_points (Configuration::SpecialOperatingActivity activity, int distan
     /* CE3TSK 2026-11-07: its rules, "1 point plus 1 additional point for each 3000 km" between the grid square centres, WW Digi's: 5541 km is 2.
        A missing grid is 1 point (its FAQ), and so is an unknown distance: -1 counts as 0 km. */
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return 1 + qMax (0, distanceKm) / 3000;
+    /* CE3TSK 2026-12-15 (TODO.md 3.-392): both rules, "1 point per kilometre" between the centres of the two 4 character squares, "10 points" in
+       the same square. The program's own distance (the operator: "just reuse the existing JTDX calculation"), not their sphere of 6378.16 km:
+       up to about half a percent apart. Two squares the same are 0 km apart and two different ones about 111 km or more (near the poles
+       less, never 0), so 0 km is the same square. */
+    case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY:
+    case Configuration::SpecialOperatingActivity::FT8_160M: return 0 == distanceKm ? 10 : distanceKm;
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -1929,6 +1950,39 @@ int contest_points (Configuration::SpecialOperatingActivity activity, int distan
     case Configuration::SpecialOperatingActivity::RTTY: break;
     }
   return 0;
+}
+
+/* CE3TSK 2026-12-15 (TODO.md 3.-392): the rank's scale. The rank is ContestPointsBase + 2 x this (priorities.h), so this must stay small: in
+   the four contests before these two it is the points themselves, unchanged. Where a point is a kilometre:
+     the FT4 Field Day (decision 3): ARRL Digi's points of the distance, 1 + one for each 500 km started, at least 2 - 2 to 42, ranked
+       36 to 119 as ARRL Digi has been since 2026-11-04; no multiplier tier stands above them in this contest.
+     the 160m FT8 (decision 2): 1 + one for each full 1000 km, at most 8 - so 51 with LoTW, under the new square's 52 (NewField): a
+       new square heads the chain, then the distance, finer than WW Digi's 3000 km steps, under which nearly every 160 m QSO would rank
+       alike. */
+int contest_rank_points (Configuration::SpecialOperatingActivity activity, int distanceKm)
+{
+  switch (activity)
+    {
+    case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY:
+      return distanceKm < 0 ? 0 : contest_points (Configuration::SpecialOperatingActivity::ARRL_DIGI, distanceKm);
+    case Configuration::SpecialOperatingActivity::FT8_160M: return distanceKm < 0 ? 0 : qMin (8, 1 + distanceKm / 1000);
+    case Configuration::SpecialOperatingActivity::WW_DIGI:
+    case Configuration::SpecialOperatingActivity::ARRL_DIGI:
+    case Configuration::SpecialOperatingActivity::YBDXPI:
+    case Configuration::SpecialOperatingActivity::FT_CHALLENGE:
+    case Configuration::SpecialOperatingActivity::NONE:
+    case Configuration::SpecialOperatingActivity::NA_VHF:
+    case Configuration::SpecialOperatingActivity::EU_VHF:
+    case Configuration::SpecialOperatingActivity::FIELD_DAY:
+    case Configuration::SpecialOperatingActivity::RTTY: break;
+    }
+  return contest_points (activity, distanceKm);
+}
+
+/* (2026-12-15) the largest is the antipodes': azdist says 20400 km for them (contest_points () above) - 7 in WW Digi, 42 in ARRL Digi, 20400 here */
+int contest_points_digits (Configuration::SpecialOperatingActivity activity)
+{
+  return QString::number (contest_points (activity, 20400)).size ();
 }
 
 QString contest_points_tag (int points, int digits)
@@ -1962,7 +2016,8 @@ QString contest_grid (QString const& grid, bool fourCharOnly)
 
 std::vector<Configuration::SpecialOperatingActivity> contests_offered ()
 {
-  return {Configuration::SpecialOperatingActivity::WW_DIGI, Configuration::SpecialOperatingActivity::ARRL_DIGI, Configuration::SpecialOperatingActivity::YBDXPI, Configuration::SpecialOperatingActivity::FT_CHALLENGE};
+  return {Configuration::SpecialOperatingActivity::WW_DIGI, Configuration::SpecialOperatingActivity::ARRL_DIGI, Configuration::SpecialOperatingActivity::YBDXPI, Configuration::SpecialOperatingActivity::FT_CHALLENGE
+          , Configuration::SpecialOperatingActivity::FT4_FIELD_DAY, Configuration::SpecialOperatingActivity::FT8_160M};   // CE3TSK 2026-12-15 (TODO.md 3.-392)
 }
 
 /* CE3TSK 2026-11-05 (TODO.md 3.-235): what a contest's Cabrillo file says. Exhaustive switch, no default. */
@@ -1974,6 +2029,8 @@ cabrillo::Contest contest_cabrillo (Configuration::SpecialOperatingActivity acti
     case Configuration::SpecialOperatingActivity::ARRL_DIGI: return cabrillo::arrl_digi ();
     case Configuration::SpecialOperatingActivity::YBDXPI: return cabrillo::ybdxpi ();
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return cabrillo::ft_challenge ();   // CE3TSK 2026-11-07: its exchange has the report too
+    case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY: return cabrillo::ft4_field_day ();   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+    case Configuration::SpecialOperatingActivity::FT8_160M: return cabrillo::ft8_160m ();
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -1990,7 +2047,7 @@ contest_score::Score contest_log_score (contest_rules::Rules const& rules, Confi
     ? contest_qso::ybdxpi_score (qsos, countries, myCall)
     : contest_score::sum (qsos, [&] (QString const& g) {
       return contest_points (activity, grid_distance_km (myGrid, g, true));
-    }, rules.fieldMultipliers, rules.missingGridScores);
+    }, rules.fieldMultipliers, rules.missingGridScores, rules.squareMultipliers);   // (2026-12-15) or the square
 }
 
 /* CE3TSK: filename stem for the contest's own log. Exhaustive switch, no default. */
@@ -2002,6 +2059,8 @@ QString contest_log_slug (Configuration::SpecialOperatingActivity activity)
     case Configuration::SpecialOperatingActivity::ARRL_DIGI: return QString {"arrl-digi"};
     case Configuration::SpecialOperatingActivity::YBDXPI: return QString {"ybdxpi"};
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return QString {"ft-challenge"};
+    case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY: return QString {"ft4-field-day"};   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+    case Configuration::SpecialOperatingActivity::FT8_160M: return QString {"160m-ft8"};
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -3378,6 +3437,8 @@ Radio::convert_dark("#fafbfe",useDarkStyle_),Radio::convert_dark("#dcdef1",useDa
     case SpecialOperatingActivity::ARRL_DIGI: ui_->rbSpecialOpARRLDigi->setChecked (true); break;
     case SpecialOperatingActivity::YBDXPI: ui_->rbSpecialOpYBDXPI->setChecked (true); break;
     case SpecialOperatingActivity::FT_CHALLENGE: ui_->rbSpecialOpFTChallenge->setChecked (true); break;
+    case SpecialOperatingActivity::FT4_FIELD_DAY: ui_->rbSpecialOpFT4FieldDay->setChecked (true); break;   // CE3TSK 2026-12-15
+    case SpecialOperatingActivity::FT8_160M: ui_->rbSpecialOpFT8160m->setChecked (true); break;
     default: ui_->rbSpecialOpNone->setChecked (true); break;
   }
   next_specialOp_ = specialOp_;
@@ -3866,7 +3927,7 @@ void Configuration::impl::read_settings ()
       else
         {
           auto seed = contest_default_frequencies (activity);
-          if (seed.isEmpty ()) seed = ft_only (frequencies_.frequency_list ());
+          if (seed.isEmpty ()) seed = ft_only (frequencies_.frequency_list (), contest_rules_of (activity));   // (2026-12-15) the modes it allows
           contest_lists_[int (activity)] = seed;
         }
     }
@@ -3958,7 +4019,7 @@ void Configuration::impl::read_settings ()
       stored = legacy ? static_cast<int> (SpecialOperatingActivity::WW_DIGI)
                       : static_cast<int> (SpecialOperatingActivity::NONE);
     }
-    if (stored < 0 || stored > static_cast<int> (SpecialOperatingActivity::FT_CHALLENGE)) stored = 0;
+    if (stored < 0 || stored > static_cast<int> (SpecialOperatingActivity::FT8_160M)) stored = 0;   // (2026-12-15) the last one offered
     specialOp_ = static_cast<SpecialOperatingActivity> (stored);
   }
   /* CE3TSK: SpecialOpGridSaved was the flag of the first interlock, which parked only the
@@ -7687,12 +7748,30 @@ void Configuration::impl::on_rbSpecialOpFTChallenge_toggled(bool checked)
   apply_special_op_lock (true);
 }
 
+void Configuration::impl::on_rbSpecialOpFT4FieldDay_toggled(bool checked)   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+{
+  if (!checked) return;
+  next_specialOp_ = SpecialOperatingActivity::FT4_FIELD_DAY;
+  show_contest_frequencies (next_specialOp_);
+  show_colors_of (next_specialOp_);
+  apply_special_op_lock (true);
+}
+
+void Configuration::impl::on_rbSpecialOpFT8160m_toggled(bool checked)
+{
+  if (!checked) return;
+  next_specialOp_ = SpecialOperatingActivity::FT8_160M;
+  show_contest_frequencies (next_specialOp_);
+  show_colors_of (next_specialOp_);
+  apply_special_op_lock (true);
+}
+
 /* CE3TSK 2026-11-04 (TODO.md 3.-227): the dialog's table shows the list of the contest chosen in it; the one it showed stays staged */
 void Configuration::impl::show_contest_frequencies (SpecialOperatingActivity activity)
 {
   /* (TODO.md 3.-232) the modes the Insert dialog and the table's mode column offer follow the contest too: before the return below,
      the radio button coming back to the contest already shown */
-  contest_modes_.setFilterRegularExpression (QRegularExpression {contest_rules_of (activity).ft8Only ? "^FT8$" : "^(FT8|FT4)$"});
+  contest_modes_.setFilterRegularExpression (QRegularExpression {contest_rules_of (activity).ft8Only ? "^FT8$" : contest_rules_of (activity).ft4Only ? "^FT4$" : "^(FT8|FT4)$"});
   if (activity == next_contest_shown_) return;
   next_contest_lists_[int (next_contest_shown_)] = next_contest_frequencies_.frequency_list ();
   next_contest_shown_ = activity;
@@ -9054,11 +9133,11 @@ void Configuration::impl::on_add_macro_push_button_clicked (bool /* checked */)
 /* CE3TSK: keep only the two modes a digital contest runs. Applied wherever items can enter
    the contest list other than through the restricted editor. */
 FrequencyList_v2::FrequencyItems
-Configuration::impl::ft_only (FrequencyList_v2::FrequencyItems const& in, bool ft8Only)
+Configuration::impl::ft_only (FrequencyList_v2::FrequencyItems const& in, contest_rules::Rules const& rules)
 {
   FrequencyList_v2::FrequencyItems out;
   for (auto const& item : in)
-    if (Modes::FT8 == item.mode_ || (Modes::FT4 == item.mode_ && !ft8Only)) out << item;
+    if ((Modes::FT8 == item.mode_ && !rules.ft4Only) || (Modes::FT4 == item.mode_ && !rules.ft8Only)) out << item;
   return out;
 }
 
@@ -9099,6 +9178,18 @@ Configuration::impl::contest_default_frequencies (SpecialOperatingActivity activ
         list << FrequencyList_v2::Item {Frequency {f}, Modes::FT4, IARURegions::ALL, true};
       for (auto f : {3590000ull, 7090000ull, 14090000ull, 21090000ull, 28090000ull})
         list << FrequencyList_v2::Item {Frequency {f}, Modes::FT8, IARURegions::ALL, true};
+      break;
+    case SpecialOperatingActivity::FT4_FIELD_DAY:
+      /* CE3TSK 2026-12-15 (TODO.md 3.-392): FT4 alone, the frequencies its rules designate, on its six bands */
+      for (auto f : {1843000ull, 3575000ull, 7047500ull, 14080000ull, 21140000ull, 28180000ull})
+        list << FrequencyList_v2::Item {Frequency {f}, Modes::FT4, IARURegions::ALL, true};
+      break;
+    case SpecialOperatingActivity::FT8_160M:
+      /* (2026-12-15) FT8 alone on 160 m: 1.840 is its main frequency, the default; 1.841 and 1.842 its rules keep for heavy activity, rows
+         of the list but not defaults - best_working_frequency () and the band buttons go by the default row, so the band stays one */
+      list << FrequencyList_v2::Item {Frequency {1840000ull}, Modes::FT8, IARURegions::ALL, true};
+      for (auto f : {1841000ull, 1842000ull})
+        list << FrequencyList_v2::Item {Frequency {f}, Modes::FT8, IARURegions::ALL, false};
       break;
     case SpecialOperatingActivity::NONE:
     case SpecialOperatingActivity::NA_VHF:
@@ -9167,7 +9258,7 @@ void Configuration::impl::load_contest_frequencies ()
   delete fileDlg;
   if (!file_name.isEmpty ())
     {
-      auto const list = ft_only (read_frequencies_file (file_name), contest_rules_of (next_contest_shown_).ft8Only);
+      auto const list = ft_only (read_frequencies_file (file_name), contest_rules_of (next_contest_shown_));
       if (list.size ()
           && (!next_contest_frequencies_.frequency_list ().size ()
               || JTDXMessageBox::Yes == JTDXMessageBox::query_message (this
@@ -9207,7 +9298,7 @@ void Configuration::impl::merge_contest_frequencies ()
   delete fileDlg;
   if (!file_name.isEmpty ())
     {
-      next_contest_frequencies_.frequency_list_merge (ft_only (read_frequencies_file (file_name), contest_rules_of (next_contest_shown_).ft8Only));
+      next_contest_frequencies_.frequency_list_merge (ft_only (read_frequencies_file (file_name), contest_rules_of (next_contest_shown_)));
     }
 }
 
@@ -9225,7 +9316,7 @@ void Configuration::impl::reset_contest_frequencies ()
   msgbox.translate_buttons ();
   if (JTDXMessageBox::Yes == msgbox.exec ())
     {
-      next_contest_frequencies_.frequency_list (ft_only (next_frequencies_.frequency_list (), contest_rules_of (next_contest_shown_).ft8Only));
+      next_contest_frequencies_.frequency_list (ft_only (next_frequencies_.frequency_list (), contest_rules_of (next_contest_shown_)));
     }
 }
 

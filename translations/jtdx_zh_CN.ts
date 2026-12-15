@@ -12720,6 +12720,26 @@ Only QSOs logged from now on: sign older ones in TQSL with its Sign a log.</sour
         <source>Station Location:</source>
         <translation>台站位置：</translation>
     </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>FT4 Field Day International contest</source>
+        <translation>FT4 Field Day International 竞赛</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International contest, FT4 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once per band. There are no multipliers: the score is the sum of the points.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is off, new calls are highlighted per band, and neither can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT4 Field Day International 竞赛。仅限 FT4，160、80、40、20、15 和 10 m 波段。普通 QSO：在 Tx1 中发送你的网格，然后交换信号报告，因此“跳过 Tx 1”关闭且无法打开。每个 QSO 按两个 4 字符网格方块中心之间的距离每 1 km 得 1 分，同一方块内得 10 分。同一电台每个波段只计一次。没有乘数：总分是各 QSO 得分之和。&lt;/p&gt;&lt;p&gt;选中此项期间，下面的网格高亮关闭，新呼号按波段高亮，且无法手动更改。切换回“无”时会恢复你自己的设置。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>160m FT8 International contest</source>
+        <translation>160m FT8 International 竞赛</translation>
+    </message>
+    <message>
+        <location filename="../Configuration.ui"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International 竞赛。仅限 FT8，160 m 波段。普通 QSO：在 Tx1 中发送你的网格，然后交换信号报告，因此“跳过 Tx 1”关闭且无法打开。每个 QSO 按两个 4 字符网格方块中心之间的距离每 1 km 得 1 分，同一方块内得 10 分。同一电台在整个竞赛中只计一次。乘数是 4 字符网格方块，每个方块在整个竞赛中计一次。&lt;/p&gt;&lt;p&gt;选中此项期间，下面的网格高亮将按波段固定作用于 4 字符网格方块，且无法手动更改。切换回“无”时会恢复你自己的设置。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
