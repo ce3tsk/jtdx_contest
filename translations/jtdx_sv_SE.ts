@@ -8275,6 +8275,31 @@ Fortsätta denna logg eller börja en ny?</translation>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>Ingen säkerhetskopia av loggen kunde göras: %1. Radera den ändå?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup-anropare</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Radera listan över Q65-anropare</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup som i WSJT-X: för en DX-station som många svaga stationer anropar, och för stationerna som anropar den. Lokatorn är utbytet i stället för en rapport, och Tx1 hoppas över. Avkodaren för en lista över stationer som hörts anropa med en lokator och avkodar mot allt som var och en av dem kan sända. Varje sändning som följer på ett meddelande från stationen i DX Anrop talar om för den att dess senaste sändning togs emot (visas där som # efter q-märket).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Vill du verkligen radera listan över Q65-anropare?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8291,6 +8316,49 @@ Fortsätta denna logg eller börja en ny?</translation>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Oväntat Rigfel</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Visa anropare där månen står under horisonten</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup-anropare</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Klicka på en anropare för att köra den stationen: anropssignal och lokator går till DX Anrop och DX Grid, med TX 1st, Tx3 och Aktivera Tx. Håll Ctrl nedtryckt och klicka för att ta bort en anropare från listan. # efter en anropare: det senaste meddelandet från den stationen sa att den tog emot din senaste sändning.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X utelämnar en anropare vars måne står mer än 5 grader under horisonten: Pileup är gjort för EME. För en väg som inte går via månen - 6 m via jonosfären - visa alla.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Uppdatera</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup är inte aktivt: Avkoda &gt; Q65 avkodning &gt; Pileup, i Q65.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Inga anropare.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Anropare: %1</translation>
     </message>
 </context>
 <context>

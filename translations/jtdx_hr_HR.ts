@@ -8277,6 +8277,31 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>Sigurnosna kopija loga nije se mogla napraviti: %1. Svejedno ga izbrisati?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup pozivatelji</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Obriši popis Q65 pozivatelja</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup kao u WSJT-X: za DX stanicu koju zove mnogo slabih stanica i za stanice koje je zovu. Lokator je razmjena umjesto raporta, a Tx1 se preskače. Dekoder vodi popis stanica koje su se čule kako zovu s lokatorom i dekodira prema svemu što svaka od njih može poslati. Svako emitiranje koje slijedi poruku stanice iz DX Znaka javlja joj da je njezino zadnje emitiranje primljeno (ondje prikazano kao # iza oznake q).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Jeste li sigurni da želite obrisati popis Q65 pozivatelja?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8293,6 +8318,49 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Neočekivana greška uređaja</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Prikaži pozivatelje kojima je Mjesec ispod obzora</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup pozivatelji</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Klik na pozivatelja radi tu stanicu: znak i lokator idu u DX Znak i DX Lokator, uz TX 1st, Tx3 i Pokreni Tx. Klik uz pritisnutu tipku Ctrl uklanja pozivatelja s popisa. # iza pozivatelja: zadnja poruka te stanice kaže da je primila vaše zadnje emitiranje.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X izostavlja pozivatelja kojemu je Mjesec više od 5 stupnjeva ispod obzora: Pileup je napravljen za EME. Za put koji ne ide preko Mjeseca - 6 m preko ionosfere - prikaži sve.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Osvježi</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup nije aktivan: Dekodiranje &gt; Q65 dekodiranje &gt; Pileup, u Q65.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Nema pozivatelja.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Pozivatelji: %1</translation>
     </message>
 </context>
 <context>

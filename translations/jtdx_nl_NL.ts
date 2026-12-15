@@ -8273,6 +8273,31 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>Er kon geen back-up van het log worden gemaakt: %1. Toch wissen?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup-aanroepers</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Lijst van Q65-aanroepers wissen</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup, zoals in WSJT-X: voor een DX-station dat door veel zwakke stations wordt aangeroepen, en voor de stations die het aanroepen. De locator is de uitwisseling in plaats van een rapport, en Tx1 wordt overgeslagen. De decoder houdt een lijst bij van de stations die met een locator roepend zijn gehoord en decodeert tegen alles wat elk van hen kan zenden. Elke uitzending die volgt op een bericht van het station in DX-roepnaam meldt dat zijn laatste uitzending is ontvangen (daar getoond als # achter het q-teken).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Weet u zeker dat u de lijst van Q65-aanroepers wilt wissen?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8289,6 +8314,49 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Onverwachte fout van de set</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Aanroepers tonen bij wie de maan onder de horizon staat</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup-aanroepers</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Klik op een aanroeper om dat station te werken: roepnaam en locator gaan naar DX-roepnaam en DX-locator, met TX 1st, Tx3 en Tx inschakelen. Houd Ctrl ingedrukt en klik om een aanroeper van de lijst te halen. # achter een aanroeper: het laatste bericht van dat station meldde dat het uw laatste uitzending heeft ontvangen.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X laat een aanroeper weg bij wie de maan meer dan 5 graden onder de horizon staat: Pileup is gemaakt voor EME. Voor een pad dat niet via de maan loopt - 6 m via de ionosfeer - toon ze allemaal.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup is niet actief: Decoderen &gt; Q65-decodering &gt; Pileup, in Q65.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Geen aanroepers.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Aanroepers: %1</translation>
     </message>
 </context>
 <context>

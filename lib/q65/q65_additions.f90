@@ -67,6 +67,20 @@
 !          whether a priori is for CQ alone, when M5 makes no pass, and whether this is Q65 Pileup, when its
 !          passes leave the 78th bit free (q65_ap_flags_set), as WSJT-X's fine search is told both.
 !
+!   P (512) (2026-12-14, Q65_PLAN.md 8h, decision 36) Q65 Pileup's new caller: WSJT-X's a priori pass "MyCall ? ?"
+!          keeps the 78th bit at nought in Pileup too (lib/q65/q65_ap.f90, iaptype 2), so a caller never heard who
+!          sets the flag - he decoded the DX's CQ - has no pass that fits his first call, and is read WORSE than
+!          one who does not set it, until the callers' list holds him. With P, and only in Pileup, that pass
+!          leaves the bit open, as WSJT-X's pass for both calls does. Measured in file mode first, then (the
+!          operator: "Yes, P goes") made by the running program while Pileup is in force (q65_program_threads ()).
+!
+!   Q (1024) (2026-12-14, the review of 8h, finding 4) Q65 Pileup's CQ: Pileup tells the decoder the NA VHF contest's
+!          number, and with it WSJT-X's a priori pass for a CQ (iaptype 1) expects "CQ TEST" - but the Pileup DX
+!          calls a plain CQ (WSJT-X's too), so a station waiting for his CQ in Pileup had no pass that fits it and
+!          read it about a dB worse than with Pileup off (Q65-30A, forty periods: -25 dB 20 against 29, -26 dB 3
+!          against 12). With Q, and only in Pileup, that pass expects the plain CQ. Made by the running program
+!          in Pileup with P; file mode: add=1024.
+!
 !   H (256) a station that began late (lib/q65/q65_late.f90): where the first step read nothing from a single
 !          period, it is made again for K = 24, 36, 48 and 60 of the 85 symbols, each time taking everything
 !          before symbol K+1 for not received. WSJT-X's sync searches are made on the period's spectra with
@@ -90,6 +104,7 @@ module q65_additions
   public :: Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
   public :: Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
   public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
+  public :: Q65_ADD_P,Q65_ADD_Q
 
   integer, parameter :: Q65_ADD_B=1            !the list decode at every signal of the period
   integer, parameter :: Q65_ADD_A=2            !... against the list of the station last heard there
@@ -100,7 +115,10 @@ module q65_additions
   integer, parameter :: Q65_ADD_M1=64          !a time step whose level stands apart is brought to the period's
   integer, parameter :: Q65_ADD_M5=128         !on the averages, the a priori passes of the QSO's progress as well
   integer, parameter :: Q65_ADD_H=256          !the first step again with the period's beginning taken for not received
-  integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E+Q65_ADD_M2+Q65_ADD_M1+Q65_ADD_M5+Q65_ADD_H  !every addition there is
+  integer, parameter :: Q65_ADD_P=512          !(2026-12-14) Pileup: "MyCall ? ?" with the 78th bit open
+  integer, parameter :: Q65_ADD_Q=1024         !(2026-12-14) Pileup: the a priori CQ pass for a plain CQ, not "CQ TEST"
+  integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E+Q65_ADD_M2+Q65_ADD_M1+Q65_ADD_M5+Q65_ADD_H &
+       +Q65_ADD_P+Q65_ADD_Q  !every addition there is
 
   integer, save :: additions=0
   integer, save :: progress=0                  !the QSO's progress of the period being decoded (M5), 0 to 5

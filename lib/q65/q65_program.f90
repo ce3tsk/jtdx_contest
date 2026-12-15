@@ -35,7 +35,16 @@
 !      by side (this program's addition D, q65_side.f90) on that many threads - 0, Auto, a thread for every
 !      processor of the machine and eight at most; 1 one search after the other, as WSJT-X makes them and with
 !      no addition at all. The lines are the same at every count; the time a period takes is not. No other
-!      addition is the running program's (q65_program_threads).
+!      addition is the running program's (q65_program_threads) - but P, item 9.
+!   9. (2026-12-14, Q65_PLAN.md 8h) PILEUP. Decode > Q65 decoding > Pileup is the block's lq65pileup: the decoder is
+!      told what WSJT-X's Pileup tells it, the NA VHF contest's number and the Pileup bit (nexp_decode 1 + 128) -
+!      the callers' list (kept in tsil.3q by the host, decode_q65.f90), the list decode of all each caller can
+!      send, the 78th bit left open in the a priori pass for both calls, the second pass at 60A. Off, no contest
+!      and no Pileup, as before. And (the operator, 2026-12-14: "Yes, P goes" - decision 36's addition P, measured
+!      first in file mode) while Pileup is on the decoder makes the a priori pass for my call with that bit open too
+!      (q65_additions.f90, P): a caller never heard whose first call carries the flag; and (the review of 8h, finding
+!      4) its a priori pass for a CQ expects the Pileup DX's plain CQ (Q). Off, neither is set - they do nothing
+!      outside Pileup in any case (test/decode/q65add2.sh rows 62 and 64).
 ! Tests: test/q65_wiring.sh (the fields, one by one), tools/ui-check/q65rx.sh (the program's lines against the
 ! file mode's for the same recordings)
 module q65_program_mod
@@ -44,7 +53,7 @@ module q65_program_mod
   use q65_host, only: decode_q65,q65_options,q65_option_problem,q65_host_reset,q65_host_clear_averages,   &
        q65_program_lines,q65_host_curves,Q65_OPTION_REFUSED
   use prog_args, only: temp_dir
-  use q65_additions, only: q65_additions_set,Q65_ADD_D
+  use q65_additions, only: q65_additions_set,Q65_ADD_D,Q65_ADD_P,Q65_ADD_Q
   use q65_side, only: q65_side_threads
 
   implicit none
@@ -90,11 +99,13 @@ contains
   end subroutine q65_program_forget
 
 ! The parameter block's fields as the decoder's options - WSJT-X's params_to_request, field for field, with the
-! names this program's block has (commons.h). No contest and no Pileup in Q65 here (Q65_PLAN.md, decisions 7, 8).
+! names this program's block has (commons.h). No contest in Q65 here (Q65_PLAN.md, decisions 7, 8) - but Pileup
+! (8h, decisions 32 and 33) is WSJT-X's special activity Q65_PILEUP, which hands the decoder the NA VHF contest's
+! number and the Pileup bit: contest 1 and pileup while lpileup is on, 0 and off while it is not.
   subroutine q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
-       laverage,lautoclear,lsingle,leme,lcqonly,mycall,hiscall,hisgrid,options)
+       laverage,lautoclear,lsingle,leme,lcqonly,lpileup,mycall,hiscall,hisgrid,options)
     integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress
-    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly
+    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lpileup
     character(len=12), intent(in) :: mycall,hiscall
     character(len=6), intent(in) :: hisgrid
     type(q65_options), intent(out) :: options
@@ -110,11 +121,12 @@ contains
     options%max_drift=maxdrift
     options%qso_progress=nqsoprogress
     options%contest=0
+    if(lpileup) options%contest=1
     options%average=laverage
     options%auto_clear=lautoclear
     options%single_decode=lsingle
     options%eme=leme
-    options%pileup=.false.
+    options%pileup=lpileup
     options%ap_cq_only=lcqonly
     options%now=time()
     options%mycall=mycall
@@ -125,27 +137,30 @@ contains
 
 ! Decode > Q65 decoding > Threads, as the block carries it: 1 - one search after the other, no addition; any other
 ! count - the fine search side by side (D) on that many threads, 0 for as many as the machine has processors, eight
-! at most (q65_side.f90). What is no count of the menu's is Auto.
-  subroutine q65_program_threads(nthreads)
+! at most (q65_side.f90). What is no count of the menu's is Auto. (2026-12-14) And P while Pileup is on (item 9).
+  subroutine q65_program_threads(nthreads,lpileup)
     integer, intent(in) :: nthreads
-    integer :: n
+    logical, intent(in) :: lpileup
+    integer :: n,p
 
     n=nthreads
     if(n.lt.0 .or. n.gt.Q65_PROGRAM_MAX_THREADS) n=0
+    p=0
+    if(lpileup) p=Q65_ADD_P+Q65_ADD_Q   ! (the review of 8h, finding 4) and Q: Pileup's CQ pass for a plain CQ
     if(n.eq.1) then
-       call q65_additions_set(0)
+       call q65_additions_set(p)
     else
-       call q65_additions_set(Q65_ADD_D)
+       call q65_additions_set(Q65_ADD_D+p)
     endif
     call q65_side_threads(n)
   end subroutine q65_program_threads
 
 ! One decode asked by the program: the lines, and the line that ends them.
   subroutine q65_program(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
-       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,mycall,hiscall,hisgrid)
+       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,lpileup,mycall,hiscall,hisgrid)
     !$ use omp_lib
     integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,nthreads
-    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat
+    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,lpileup
     character(len=12), intent(in) :: mycall,hiscall
     character(len=6), intent(in) :: hisgrid
     type(q65_options) :: options
@@ -159,8 +174,8 @@ contains
     seconds=0.d0
     !$ t0=omp_get_wtime()
     call q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
-         laverage,lautoclear,lsingle,leme,lcqonly,mycall,hiscall,hisgrid,options)
-    call q65_program_threads(nthreads)
+         laverage,lautoclear,lsingle,leme,lcqonly,lpileup,mycall,hiscall,hisgrid,options)
+    call q65_program_threads(nthreads,lpileup)
     ndecoded=0
     navg=0
     status=0

@@ -136,11 +136,14 @@ namespace q65
   constexpr int max_threads = 8;
   inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
   /* the setting in the words of the decoder's file mode, for the request's line in ALL.TXT ("jtdxjt9 --q65" with
-     these options prints the lines the decode gave): nothing for one thread */
-  inline QString threads_keys (int threads)
+     these options prints the lines the decode gave): nothing for one thread. (2026-12-14) In Q65 Pileup the decoder
+     makes additions P and Q too (lib/q65/q65_program.f90): 512 and 1024 more */
+  inline QString threads_keys (int threads, bool pileup = false)
   {
     int const n {threads_setting (threads)};
-    return 1 == n ? QString {} : QStringLiteral (",add=8,threads=%1").arg (n);
+    int const p {pileup ? 512 + 1024 : 0};
+    if (1 == n) return p ? QStringLiteral (",add=%1").arg (p) : QString {};
+    return QStringLiteral (",add=%1,threads=%2").arg (8 + p).arg (n);
   }
 
   /* The block of the period's audio at whose end the period is decoded. The audio comes in blocks of 3456 samples

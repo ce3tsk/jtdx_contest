@@ -8273,6 +8273,31 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>A logról nem sikerült biztonsági mentést készíteni: %1. Mégis törli?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup hívók</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>A Q65 hívók listájának törlése</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup, ahogy a WSJT-X-ben: olyan DX-állomásnak, amelyet sok gyenge állomás hív, és az őt hívó állomásoknak. A csere a lokátor a riport helyett, és a Tx1 kimarad. A dekóder listát vezet a lokátorral hívó, hallott állomásokról, és mindarra dekódol, amit bármelyikük küldhet. Minden adás, amely a DX hívójel mezőben lévő állomás üzenetét követi, jelzi neki, hogy az utolsó adását vették (ott # jelzi a q jel után).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Biztosan törli a Q65 hívók listáját?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8289,6 +8314,49 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Váratlan rig hiba</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Azon hívók mutatása, akiknél a Hold a horizont alatt van</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup hívók</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Kattintson egy hívóra az állomással való összeköttetéshez: a hívójel és a lokátor a DX hívójel és a DX QRA mezőbe kerül, TX 1st, Tx3 és Engedélyez Tx mellett. Ctrl lenyomva kattintva a hívó lekerül a listáról. # a hívó után: az állomás utolsó üzenete szerint vette az Ön utolsó adását.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>A WSJT-X kihagyja azt a hívót, akinél a Hold több mint 5 fokkal a horizont alatt van: a Pileup EME-re készült. Nem a Holdon át vezető útra - 6 m az ionoszférán át - mindet mutassa.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Frissítés</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>A Q65 Pileup nincs bekapcsolva: Dekódolás &gt; Q65 dekódolás &gt; Pileup, Q65-ben.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Nincs hívó.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Hívók: %1</translation>
     </message>
 </context>
 <context>

@@ -8272,6 +8272,31 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>Žurnāla dublējumu neizdevās izveidot: %1. Vai tomēr dzēst?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup izsaucēji</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Dzēst Q65 izsaucēju sarakstu</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup kā WSJT-X: DX stacijai, kuru izsauc daudzas vājas stacijas, un stacijām, kas to izsauc. Lokators ir apmaiņa raporta vietā, un Tx1 tiek izlaists. Dekoderis uztur sarakstu ar stacijām, kas dzirdētas izsaucam ar lokatoru, un dekodē pret visu, ko katra no tām var nosūtīt. Katra pārraide, kas seko DX izsauk. stacijas ziņojumam, tai paziņo, ka tās pēdējā pārraide ir uztverta (tur parādīts kā # aiz q zīmes).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Vai tiešām vēlaties dzēst Q65 izsaucēju sarakstu?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8288,6 +8313,49 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Negaidīta transīvera kļūda</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Rādīt izsaucējus, kuriem Mēness ir zem horizonta</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup izsaucēji</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Noklikšķiniet uz izsaucēja, lai strādātu ar šo staciju: izsaukuma signāls un lokators nonāk laukos DX izsauk. un QTH Lokātors, kopā ar TX 1st, Tx3 un Ieslēgt Tx. Turiet Ctrl un noklikšķiniet, lai noņemtu izsaucēju no saraksta. # aiz izsaucēja: šīs stacijas pēdējā ziņojumā teikts, ka tā uztvēra jūsu pēdējo pārraidi.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X izlaiž izsaucēju, kura Mēness ir vairāk nekā 5 grādus zem horizonta: Pileup ir veidots EME. Ceļam, kas neiet caur Mēnesi - 6 m caur jonosfēru - rādīt visus.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Atsvaidzināt</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup nav ieslēgts: Dekodēšana &gt; Q65 dekodēšana &gt; Pileup, Q65 režīmā.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Nav izsaucēju.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Izsaucēji: %1</translation>
     </message>
 </context>
 <context>

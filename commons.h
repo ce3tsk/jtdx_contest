@@ -170,6 +170,8 @@ typedef struct dec_data {
     bool lq65clearavg;  //   the averages emptied before this decode: Clear Avg [nclearave]
     int nq65threads;    //   (2026-12-03) Decode > Q65 decoding > Threads: the threads of the fine search - 0 Auto,
                         //   1 one search after the other (WSJT-X's), 2 to 8 [none: lib/q65/q65_side.f90 is ours]
+    bool lq65pileup;    //   (2026-12-14, Q65_PLAN.md 8h) Decode > Q65 decoding > Pileup: the NA VHF contest's number
+                        //   and the Pileup bit, the callers' list kept in tsil.3q [nexp_decode's 1 + 128]
     } params;
 } dec_data_t;
 

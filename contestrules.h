@@ -65,6 +65,24 @@ namespace contest_rules
     r.forbidsSkipTx1 = r.missingGridScores = true;
     return r;
   }
+
+  /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h, decision 34): Q65 Pileup - no contest, but WSJT-X's grid exchange: the 4 character grid in Tx2
+     ("HIS MY GRID") and Tx3 ("HIS MY R GRID"), Tx1 skipped and its row greyed, a plain CQ; his call with a grid answered with Tx3. Not
+     running: no contest log, score, lamp or lock, and the automatic answers and priorities of any Q65 QSO. In force while the mode is Q65
+     and Decode > Q65 decoding > Pileup is on (q65pileup.h; MainWindow::q65PileupApply ()), and only when no contest runs - a running
+     contest keeps Q65 out (decision 8). */
+  inline Rules q65_pileup ()
+  {
+    Rules r;
+    r.gridExchange = r.forcesSkipTx1 = true;
+    return r;
+  }
+
+  /* the rules in force: the activity's, or Pileup's while it is in force and the activity runs no contest */
+  inline Rules in_force (Rules const& activity, bool q65PileupOn)
+  {
+    return !activity.running && q65PileupOn ? q65_pileup () : activity;
+  }
 }
 
 #endif

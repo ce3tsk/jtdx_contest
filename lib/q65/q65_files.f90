@@ -28,6 +28,11 @@
 !        eme=0|1          Decode after EME delay: the start of the signal is looked for up to 5.5 s late and not 1 s.
 !                         Not given: on for a period of 60 s and off otherwise - what WSJT-X's jt9 does
 !        pileup           Q65 Pileup: the spare 78th bit is not taken for known in the a priori passes
+!        contest=N        (2026-12-14, Q65_PLAN.md 8h) WSJT-X's contest number, 0 to 7 (default 0; WSJT-X's jt9 takes
+!                         -X's low three bits). With 1, the NA VHF contest's, the callers' list is kept in tsil.3q in
+!                         the data folder (-a; the working folder when not given) from file to file and from run to
+!                         run, and the list decode is made of it - WSJT-X's jt9 -X 1. Q65 Pileup is contest=1,pileup:
+!                         jt9 -X 129. Delete the file for a run that begins with no callers
 !        cqonly           a priori "CQ" only (the program hands it over when nothing was transmitted for a while)
 !        again            each file is decoded a second time as the Decode button decodes it: Deep, the target alone,
 !                         the period's spectra kept and the period not counted into the average a second time
@@ -45,8 +50,10 @@
 !                         with a line on the error output - the time steps and the symbols it scaled); 128 on
 !                         the averaged spectra the a priori passes of the QSO's progress (qso=N) are tried as well
 !                         (M5); 256 where a single period's first step read nothing it is made again with the
-!                         period's beginning taken for not received - a station that began late (H). Not given,
-!                         or 0: none - WSJT-X's decoder as it is
+!                         period's beginning taken for not received - a station that began late (H); 512 in Q65
+!                         Pileup the a priori pass "my call ? ?" with the 78th bit, the flag, left open (P); 1024 in
+!                         Q65 Pileup the a priori CQ pass for a plain CQ, as the Pileup DX calls, not "CQ TEST" (Q).
+!                         Not given, or 0: none - WSJT-X's decoder as it is
 !        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: the machine's, eight
 !                         at most. With D the run ends with a line on the error output: how often searches were made
 !                         ahead, how many, how many of them the ladder used and how many it was refused - and, at
@@ -356,6 +363,9 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
         case('autoclear'); opt%auto_clear=n.ne.0
         case('eme');       neme=min(1,abs(n))
         case('pileup');    opt%pileup=n.ne.0
+        case('contest')                           ! CE3TSK 2026-12-14 (Q65_PLAN.md 8h): Pileup's number is 1
+           if(n.lt.0 .or. n.gt.7) go to 900
+           opt%contest=n
         case('cqonly');    opt%ap_cq_only=n.ne.0
         case('again');     lagain=n.ne.0
         case('add')                               ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3): the additions, all off
@@ -368,7 +378,8 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
            if(n.lt.0 .or. (n.gt.17 .and. n.ne.99)) go to 900
            call q65_side_test(n)
         case default
-           print*,'jtdxjt9: -0 takes qso= drift= single avg autoclear eme= pileup cqonly again add= threads= sidetest= - not '//  &
+           print*,'jtdxjt9: -0 takes qso= drift= single avg autoclear eme= pileup contest= cqonly again add= threads= '//  &
+                'sidetest= - not '//  &
                 list(i1:i2)
            lok=.false.
            return
@@ -378,7 +389,8 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   enddo
   return
 
-900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, add 0 to 511, threads 0 to 32, sidetest 0 to 17 or 99'
+900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, contest 0 to 7, '//  &
+         'add 0 to 2047, threads 0 to 32, sidetest 0 to 17 or 99'
   lok=.false.
   return
 end subroutine q65_settings

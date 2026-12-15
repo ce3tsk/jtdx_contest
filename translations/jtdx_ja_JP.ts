@@ -8272,6 +8272,31 @@ QSO 数：%3
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>ログのバックアップを作成できませんでした: %1。それでも消去しますか?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup 呼び出し局</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Q65 呼び出し局リストを消去</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>WSJT-X と同じ Q65 Pileup:多くの弱い局から呼ばれる DX 局と、その局を呼ぶ局のためのものです。レポートの代わりにロケータを交換し、Tx1 は飛ばします。デコーダはロケータ付きで呼んでいるのが聞こえた局のリストを保持し、各局が送り得るすべてのメッセージに対してデコードします。DX コールの局からのメッセージに続く送信はすべて、その局の最後の送信を受信したことを伝えます(相手側では q マークの後の # で表示)。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Q65 呼び出し局のリストを消去してもよろしいですか?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8288,6 +8313,49 @@ QSO 数：%3
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>予期しないリグエラー</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>月が地平線下にある呼び出し局も表示</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup 呼び出し局</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>呼び出し局をクリックするとその局と交信します:コールとロケータが DX コールと DX グリッドに入り、TX 1st、Tx3、送信開始となります。Ctrl を押しながらクリックするとリストから外します。呼び出し局の後の #:その局の最後のメッセージが、あなたの最後の送信を受信したと伝えています。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X は月が地平線下 5 度を超える呼び出し局を表示しません:Pileup は EME 用です。月を経由しない伝搬(電離層による 6 m など)では、すべて表示します。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup は無効です:デコード &gt; Q65デコード &gt; Pileup(Q65 で)。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>呼び出し局はありません。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>呼び出し局:%1</translation>
     </message>
 </context>
 <context>

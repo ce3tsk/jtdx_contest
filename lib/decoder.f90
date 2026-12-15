@@ -240,7 +240,7 @@ subroutine multimode_decoder(params)
           params%nfb,params%nq65depth,params%nq65maxdrift,params%nQSOProgress,logical(params%lq65average),   &
           logical(params%lq65autoclear),logical(params%lq65single),logical(params%lq65eme),                  &
           logical(params%lq65cqonly),logical(params%lq65clearavg),logical(params%newdat),params%nq65threads,     &
-          mycall,hiscall,hisgrid)
+          logical(params%lq65pileup),mycall,hiscall,hisgrid)
      go to 810
   endif
 

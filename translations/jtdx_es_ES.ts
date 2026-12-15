@@ -8281,6 +8281,31 @@ QSO que contiene: %3
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>No se pudo hacer ninguna copia de seguridad del log: %1. ¿Borrarlo de todos modos?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Llamantes de Q65 Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Borrar la lista de llamantes Q65</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup, como en WSJT-X: para una estación DX a la que llaman muchas estaciones débiles, y para las estaciones que la llaman. El locator es el intercambio en lugar de un reporte, y se omite Tx1. El decodificador mantiene una lista de las estaciones oídas llamando con un locator y decodifica contra todo lo que cada una de ellas puede enviar. Cada transmisión que sigue a un mensaje de la estación en Llamada DX le indica que su última transmisión fue copiada (allí se muestra como # detrás de la marca q).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>¿Seguro que desea borrar la lista de llamantes Q65?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8297,6 +8322,49 @@ QSO que contiene: %3
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Error inesperado del equipo</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Mostrar llamantes con la Luna bajo el horizonte</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Llamantes de Q65 Pileup</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Haga clic en un llamante para trabajar esa estación: el indicativo y el locator pasan a Llamada DX y Locator DX, con TX 1st, Tx3 y Activar Tx. Mantenga Ctrl y haga clic para quitar un llamante de la lista. # detrás de un llamante: el último mensaje de esa estación indicaba que copió su última transmisión.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X omite a un llamante cuya Luna está más de 5 grados bajo el horizonte: Pileup está hecho para EME. Para un trayecto que no pasa por la Luna - 6 m por la ionosfera - mostrarlos todos.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Actualizar</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup no está activo: Decodificar &gt; Decodificación Q65 &gt; Pileup, en Q65.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Sin llamantes.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Llamantes: %1</translation>
     </message>
 </context>
 <context>

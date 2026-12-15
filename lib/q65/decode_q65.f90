@@ -18,9 +18,10 @@
 !                 them when the sender set the spare 78th bit (Q65 Pileup: "I copied your last transmission").
 !
 ! What WSJT-X's two routines do beside that and this file does not: the files WSJT-X's decoder process writes beside
-! its lines (red.dat, q65_decodes.txt, decoded.txt), the callers list of the NA VHF contest and its file, the
-! streaming program's lines. The sync curves (red.dat's content) are fetched from the decoder object by the program
-! when it shows them (step 1 of the plan).
+! its lines (red.dat, q65_decodes.txt, decoded.txt), the streaming program's lines. [2026-12-14, Q65_PLAN.md 8h:
+! the callers' list of the NA VHF contest's number and its file ARE kept now, as WSJT-X's engine host keeps them -
+! see decode_q65: Q65 Pileup hands the decoder that number.] The sync curves (red.dat's content) are fetched from
+! the decoder object by the program when it shows them (step 1 of the plan).
 !
 ! The ":" behind the frequency is WSJT-X's character for Q65. It is FT4's in this program's own lines; which
 ! character Q65 gets in the running program is decided with step 1 (Q65_PLAN.md section 9, decision 5). File mode
@@ -55,6 +56,9 @@ module q65_host
   use q65_additions, only: q65_ap_flags_set   ! CE3TSK 2026-12-03 (the review of 818104d): and what the fine search is told about its a priori passes
   use q65_subtract, only: q65_take_out
   use q65_tx, only: genq65_for_state
+  use q65_callers, only: Q65_MAX_CALLERS,q65_load_callers,q65_save_callers   ! CE3TSK 2026-12-14 (Q65_PLAN.md 8h): Pileup's callers
+  use types, only: q3list
+  use prog_args, only: data_dir
 
   implicit none
   private
@@ -134,6 +138,13 @@ contains
 1000 format(i6.6,i4,f5.1,i5,1x,a1,1x,a26,a1,1x,a4)
   end subroutine q65_program_line
 
+! CE3TSK 2026-12-14 (Q65_PLAN.md 8h): WITH THE NA VHF CONTEST'S NUMBER (options%contest 1 - Q65 Pileup hands it over)
+! the callers' list is the file tsil.3q in the data folder, as WSJT-X's engine host keeps it (lib/q65_host_support.f90,
+! load_q65_history and save_q65_history, called by decoder_engine.f90 around the decode): read before the decode and
+! handed to the decoder, which expires, records and uses it; written back behind the decode - and behind this
+! program's looks C and E, which may record callers too - when the decode did not fail and the file was read (a
+! file that could not be read is not overwritten; one that is not there or is empty reads as an empty list). With
+! any other number the file is neither read nor written, and the decoder's own list is not used.
 ! id2        the period's audio at 12000 samples a second: options%period*12000 samples, of which the first
 !            nsamples were received and the rest is zero
 ! input_id   a number that is another for every period and the same for a repeat of a period (options%repeat)
@@ -150,6 +161,8 @@ contains
     integer, intent(out) :: ndecoded,navg,status
     integer :: even_count,odd_count,count,status2
     type(q65_options) :: look
+    type(q3list) :: callers(Q65_MAX_CALLERS)
+    integer :: ncallers,history_status,save_status
     real :: df,dt,empty_current(0),empty_average(0)
     character(len=24) :: field
     character(len=48) :: limit
@@ -162,6 +175,11 @@ contains
        return
     endif
     dec%decoded=0
+    history_status=0
+    if(options%contest.eq.1) then   ! (8h) WSJT-X's load_q65_history
+       call q65_load_callers(trim(data_dir)//'/tsil.3q',callers,ncallers,history_status)
+       call dec%set_callers(callers,ncallers)
+    endif
     call q65_heard_period(options%utc,options%period,options%mycall)   ! (step 3, A) the period whose messages are kept
     call q65_progress_set(options%qso_progress)   ! (step 3, M5) the QSO's progress - asked on the averages when M5 is on
     call q65_ap_flags_set(options%ap_cq_only,options%pileup)   ! (M5) a priori for CQ alone: no pass of the progress; Q65 Pileup: the 78th bit left free
@@ -186,6 +204,10 @@ contains
        call look_under(id2,nsamples,options,input_id)
     endif
     ngot=0
+    if(options%contest.eq.1 .and. status.eq.0 .and. history_status.eq.0) then   ! (8h) WSJT-X's save_q65_history
+       call dec%get_callers(callers,ncallers)
+       call q65_save_callers(trim(data_dir)//'/tsil.3q',callers,ncallers,save_status)
+    endif
     call dec%get_curves(even_count,odd_count,df,dt,empty_current,empty_average,count)
     ndecoded=dec%decoded
     navg=1000*even_count+odd_count

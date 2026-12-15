@@ -4747,6 +4747,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="separator"/>
     <addaction name="actionDelete_all_wav_files_in_SaveDir"/>
     <addaction name="actionErase_ALL_TXT"/>
+    <addaction name="actionErase_list_of_Q65_callers"/>
     <addaction name="actionErase_wsjtx_log_adi"/>
     <addaction name="actionOpen_wsjtx_log_adi"/>
     <addaction name="actionOpen_log_directory"/>
@@ -4763,6 +4764,7 @@ list. The list can be maintained in Settings (F2).</string>
     </property>
     <addaction name="actionWide_Waterfall"/>
     <addaction name="actionReception_map"/>
+    <addaction name="actionQ65_Pileup_callers"/>
     <addaction name="actionMode_buttons"/>
     <addaction name="actionBand_buttons"/>
     <addaction name="actionBand_mode_buttons"/>
@@ -5247,6 +5249,7 @@ list. The list can be maintained in Settings (F2).</string>
      <addaction name="menuQ65_Threads"/>
      <addaction name="separator"/>
      <addaction name="actionQ65_Repeat73"/>
+     <addaction name="actionQ65_Pileup"/>
     </widget>
     <widget class="QMenu" name="menuJTTY_decoding">
      <property name="title">
@@ -5497,6 +5500,11 @@ list. The list can be maintained in Settings (F2).</string>
   <action name="actionReception_map">
    <property name="text">
     <string>Reception map</string>
+   </property>
+  </action>
+  <action name="actionQ65_Pileup_callers">
+   <property name="text">
+    <string>Q65 Pileup callers</string>
    </property>
   </action>
   <action name="actionMode_buttons">
@@ -5807,6 +5815,11 @@ list. The list can be maintained in Settings (F2).</string>
   <action name="actionErase_ALL_TXT">
    <property name="text">
     <string>Erase ALL.TXT</string>
+   </property>
+  </action>
+  <action name="actionErase_list_of_Q65_callers">
+   <property name="text">
+    <string>Erase list of Q65 callers</string>
    </property>
   </action>
   <action name="actionErase_wsjtx_log_adi">
@@ -7840,6 +7853,17 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="toolTip">
     <string>Q65: the 73 that answers an RRR or RR73 is sent again in the periods that follow, until it has gone out as often as the count &quot;sent RR73(73) answering to incoming RRR(RR73)&quot; of the Settings says. A station that averages can then read it where one transmission is too weak. With that count switched off it is sent once.</string>
+   </property>
+  </action>
+  <action name="actionQ65_Pileup">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Pileup</string>
+   </property>
+   <property name="toolTip">
+    <string>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</string>
    </property>
   </action>
   <action name="actionMSK144_Fast">

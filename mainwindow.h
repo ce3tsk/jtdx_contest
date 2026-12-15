@@ -55,6 +55,7 @@
 #include "thread_shutdown.hpp"   // CE3TSK: m_audioThread's deleter
 #include "msk144decoder.h"       // CE3TSK 2026-11-17: MSK144's decoder, in its own thread (MSK144_PLAN.md step 1a)
 #include "q65mode.h"             // CE3TSK 2026-12-01: Q65's numbers and rules (Q65_PLAN.md step 1a)
+#include "q65pileup.h"           // CE3TSK 2026-12-14: Q65 Pileup's rules (Q65_PLAN.md 8h)
 #include "jttyreceiver.h"        // CE3TSK 2026-12-07: JTTY's receiver, in its own thread (JTTY_PLAN.md step 1a)
 #include "jttylines.h"           //   its lines in the two windows
 #include "jttymode.h"            //   and the mode's numbers and rules
@@ -110,6 +111,7 @@ class Detector;
 class DecodedText;
 class AltLayout;   // CE3TSK 2026-10-20: View > Alternative layout
 class ReceptionMap;   // CE3TSK 2026-11-16: View > Reception map (TODO.md 3.-260)
+class Q65CallersWindow;   // CE3TSK 2026-12-14: View > Q65 Pileup callers (Q65_PLAN.md 8h, P3)
 class MainWindow : public QMainWindow
 {
   Q_OBJECT;
@@ -193,6 +195,8 @@ private slots:
   void on_actionWide_Waterfall_triggered();
   void on_actionFast_Graph_triggered();   // CE3TSK 2026-11-17
   void on_actionReception_map_triggered ();   // CE3TSK 2026-11-16 (TODO.md 3.-260)
+  void on_actionQ65_Pileup_callers_triggered ();          // CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3)
+  void on_actionErase_list_of_Q65_callers_triggered ();   //   and File > Erase list of Q65 callers
   void on_actionUse_dark_style_triggered (bool checked);   // CE3TSK
   void on_actionMode_buttons_toggled (bool checked);   // CE3TSK
   void on_actionBand_buttons_toggled (bool checked);   // CE3TSK
@@ -632,6 +636,7 @@ private:
   QScopedPointer<WideGraph> m_wideGraph;
   QScopedPointer<FastGraph> m_fastGraph;   // CE3TSK 2026-11-17: MSK144's picture of the period (step 1b)
   QScopedPointer<ReceptionMap> m_receptionMap;   // CE3TSK 2026-11-16 (TODO.md 3.-260): made when first opened
+  QPointer<Q65CallersWindow> m_q65CallersWindow;   // CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3): made when first opened
   reception_spots::HeardLog m_heardLog;          // (stage 3) the stations WE hear, from our own decodes - kept from the start, window or no window
   long long m_heardPruned {0};                   //   the minute it was last pruned in
   call3_file::Index m_call3Index;                //   CALL3.TXT by call (3.-261), read when the map first asks where a call is
@@ -949,6 +954,20 @@ private:
   bool m_q65Eme = false;         // Decode after EME delay: a signal up to 2.5 s late more is looked for
   bool m_q65Repeat73 = false;    // (2026-12-13) Repeat 73: the 73 that answers his RRR or RR73 goes out again, to the Settings' count (autoseqstep.h run_of_73 ())
   bool m_q65RunBroken = false;   //   the T/R period or the sub-mode changed since the DX call's entry last stood below S73: no run of 73s goes on
+  /* (2026-12-14, Q65_PLAN.md 8h) Pileup: [Common] Q65Pileup, off unless stored - in force in Q65 alone (q65pileup.h) */
+  bool m_q65Pileup = false;
+  bool m_q65PileupInForce = false;           //   as q65PileupApply () last found it
+  q65_pileup::CopiedFlag m_q65PileupFlag;    //   the flag of our next transmission: a decode from the DX Call box's station
+  struct { bool valid = false; bool skipTx1 = false; } m_q65PileupParked;   //   the operator's Skip Tx1 while Pileup holds it on ([Common] Q65PileupParked...)
+  bool q65Pileup () const {return q65_pileup::on (m_mode == "Q65", m_q65Pileup);}
+  q65_pileup::CopiedCallers m_q65PileupCopied;   //   (P3) the callers whose last line carried the flag: "#" in the callers window
+  q65_pileup::CallersEdits m_q65CallersEdits;     //   (the review's finding 2) edits of tsil.3q made during a decode: made again at its end
+  bool m_q65PileupMoonDown = false;          //   (P3, decision 35) [Common] Q65PileupMoonDown: callers whose Moon is down shown too
+  QString q65CallersFile () const;           //   tsil.3q in the decoder's data folder
+  void q65CallersRefresh ();                 //   the window's rows, when it is open
+  void q65CallerWork (QString const& call, QString const& grid);   // a click on a caller
+  void q65CallerRemove (QString const& call);                      // Ctrl+click, and a QSO logged
+  void q65CallersRedo ();                                           // a decode's end: its write undid the edits made meanwhile
   int m_q65Threads = 0;          // (2026-12-03) Threads: the decoder's fine search - 0 Auto, 1 to 8 (q65mode.h threads_setting ())
   bool m_q65ClearAvg = true;     // Clear Avg asked: the next decode empties the averages first (true at the start, as WSJT-X)
   int m_q65Averages = 0;         // 1000 x the even periods + the odd periods in the decoder's averages, as it last said
@@ -968,6 +987,7 @@ private:
   void q65MenuSetup ();
   void q65MenuMark ();
   void q65Apply ();
+  void q65PileupApply ();   // (2026-12-14) Pileup in force or not: the rules, Skip Tx1, the Tx1 row, the label, the flag
   void q65SaveRecording (QDateTime const& now);
   /* (2026-11-29, MSK144_PLAN.md step 3 and section 21) this program's additions to WSJT-X's decoder that are switched
      on: [Common] MSK144Additions, the letters F A C B D E or ALL, no control in the GUI. None - the key not there -

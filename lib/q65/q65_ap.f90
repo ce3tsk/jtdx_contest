@@ -2,6 +2,7 @@ subroutine q65_ap(nQSOprogress,ipass,ncontest,lq65pileup,lapcqonly,iaptype, &
      apsym0,apmask,apsymbols)
 
   use q65_pack77, only: PACK77_TYPE1_RR73_TAIL
+  use q65_additions, only: q65_addition,Q65_ADD_P,Q65_ADD_Q   ! CE3TSK 2026-12-14 (Q65_PLAN.md 8h, decision 36): additions P and Q
 
   integer apsym0(58),aph10(10)
   integer apmask(78),apsymbols(78)
@@ -76,6 +77,7 @@ subroutine q65_ap(nQSOprogress,ipass,ncontest,lq65pileup,lapcqonly,iaptype, &
      apmask(1:29)=1  
      if(ncontest.eq.0) apsymbols(1:29)=mcq
      if(ncontest.eq.1) apsymbols(1:29)=mcqtest
+     if(ncontest.eq.1 .and. lq65pileup .and. q65_addition(Q65_ADD_Q)) apsymbols(1:29)=mcq   ! CE3TSK 2026-12-14 (Q): Pileup's plain CQ
      if(ncontest.eq.2) apsymbols(1:29)=mcqtest
      if(ncontest.eq.3) apsymbols(1:29)=mcqfd
      if(ncontest.eq.4) apsymbols(1:29)=mcqru
@@ -92,6 +94,7 @@ subroutine q65_ap(nQSOprogress,ipass,ncontest,lq65pileup,lapcqonly,iaptype, &
         apsymbols(1:29)=apsym0(1:29)
         apmask(75:78)=1
         apsymbols(75:78)=(/0,0,1,0/)
+        if(lq65pileup .and. q65_addition(Q65_ADD_P)) apmask(78)=0   ! CE3TSK 2026-12-14 (decision 36, P): nothing until asked for
      else if(ncontest.eq.2) then
         apmask(1:28)=1  
         apsymbols(1:28)=apsym0(1:28)

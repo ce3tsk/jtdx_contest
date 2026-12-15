@@ -8272,6 +8272,31 @@ Continue this log, or start a new one?</source>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>无法为日志创建备份: %1。仍然要擦除吗?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup 呼叫者</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>擦除 Q65 呼叫者列表</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>与 WSJT-X 相同的 Q65 Pileup:用于被许多弱信号电台呼叫的 DX 电台,以及呼叫它的电台。以网格定位代替信号报告作为交换,并跳过 Tx1。解码器保存一份听到带网格呼叫的电台列表,并按每个电台可能发送的所有消息进行解码。在 DX 呼号电台的消息之后的每次发射都会告诉对方已抄收其上一次发射(对方显示为 q 标记后的 #)。</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>确定要擦除 Q65 呼叫者列表吗?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8288,6 +8313,49 @@ Continue this log, or start a new one?</source>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>无线电设备意外错误</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>显示月亮在地平线以下的呼叫者</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup 呼叫者</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>单击呼叫者即与该电台通联:呼号和网格进入 DX 呼号和 DX 网格,并选 TX 1st、Tx3 和启用发射。按住 Ctrl 单击可将呼叫者从列表中删除。呼叫者后的 #:该电台的上一条消息表示已抄收您的上一次发射。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X 不显示月亮低于地平线 5 度以上的呼叫者:Pileup 是为 EME 设计的。对于不经月亮的路径(经电离层的 6 m),全部显示。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup 未启用:解码 &gt; Q65 解码 &gt; Pileup,在 Q65 中。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>没有呼叫者。</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>呼叫者:%1</translation>
     </message>
 </context>
 <context>

@@ -8286,6 +8286,31 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>Logist ei õnnestunud varukoopiat teha: %1. Kas kustutada see siiski?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup kutsujad</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Kustuta Q65 kutsujate nimekiri</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>Q65 Pileup nagu WSJT-X-is: DX-jaamale, keda kutsuvad paljud nõrgad jaamad, ja jaamadele, kes teda kutsuvad. Lokaator on vahetus raporti asemel ja Tx1 jäetakse vahele. Dekooder peab nimekirja jaamadest, keda on kuuldud lokaatoriga kutsumas, ja dekodeerib kõige vastu, mida igaüks neist saata võib. Iga saade, mis järgneb DX Kutsungi jaama sõnumile, annab talle teada, et tema viimane saade võeti vastu (seal näidatakse # q-märgi järel).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Kas oled kindel, et soovid Q65 kutsujate nimekirja kustutada?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8302,6 +8327,49 @@ Kas jätkata seda logi või alustada uut?</translation>
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>Ootamatu rigi viga</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>Näita kutsujaid, kelle Kuu on horisondi all</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup kutsujad</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>Klõpsa kutsujal, et selle jaamaga side pidada: kutsung ja lokaator lähevad DX Kutsungisse ja DX Ruutu, koos TX 1st, Tx3 ja Luba Tx-ga. Hoia Ctrl all ja klõpsa, et kutsuja nimekirjast eemaldada. # kutsuja järel: selle jaama viimane sõnum ütles, et ta võttis vastu sinu viimase saate.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X jätab välja kutsuja, kelle Kuu on rohkem kui 5 kraadi horisondi all: Pileup on tehtud EME jaoks. Tee jaoks, mis ei käi üle Kuu - 6 m ionosfääri kaudu - näita kõiki.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>Värskenda</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup ei ole sees: Dekodeerimine &gt; Q65 dekodeerimine &gt; Pileup, Q65-s.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>Kutsujaid pole.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>Kutsujad: %1</translation>
     </message>
 </context>
 <context>

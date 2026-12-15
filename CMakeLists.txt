@@ -283,6 +283,7 @@ set (wsjtx_CXXSRCS
   altlayout.cpp   # CE3TSK 2026-10-20: View > Alternative layout
   worldmapview.cpp   # CE3TSK 2026-11-16 (TODO.md 3.-260): View > Reception map, the map
   receptionmap.cpp   # and its window
+  q65callerswindow.cpp   # CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3): View > Q65 Pileup callers
   spotfeed.cpp   # (stage 2) the feed of mqtt.pskreporter.info, listened to
   sequencer_hooks.cpp
   Configuration.cpp
@@ -458,6 +459,17 @@ set (wsjt_FSRCS
   lib/q65/decode_q65.f90
   lib/q65/q65_program.f90
   lib/q65/q65_files.f90
+  # CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3; decision 35): Q65 Pileup's callers - WSJT-X 3.3.0-beta11's list as its window shows
+  # it (get_q3list.f90: the callers of the last 24 hours, the Moon's elevation at each one's grid, rm_q3list, jpl_setup), and
+  # the Moon routine it asks (moondopjpl.f90, ephem.f90, libration.f90, slasubs.f, and its JPL ephemeris reader jplsubs.f -
+  # beta11's, with the status jpl_ephemeris_status.f90 carries; it replaces lib/jplsubs.f, an older copy nothing called)
+  lib/q65/jpl_ephemeris_status.f90
+  lib/q65/jplsubs.f
+  lib/q65/slasubs.f
+  lib/q65/libration.f90
+  lib/q65/ephem.f90
+  lib/q65/moondopjpl.f90
+  lib/q65/get_q3list.f90
   # CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): JTTY - WSJT-X 3.3.0-beta11's receiver, its packer of a frame's text and
   # its waveform, as they are: test/jtty_verbatim.sh holds every line of them that is not WSJT-X's. In the library for
   # the four tools below; neither the program nor jtdxjt9 calls any of it before step 1. This program's own:
@@ -591,7 +603,6 @@ set (wsjt_FSRCS
   lib/interleave9.f90
   lib/inter_wspr.f90
   lib/iso_c_utilities.f90
-  lib/jplsubs.f
   lib/jt65_decode.f90
   lib/jt65_mod2.f90
   lib/jt65_mod4.f90

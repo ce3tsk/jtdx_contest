@@ -83,6 +83,7 @@
 #include "geometryrestore.h"  // CE3TSK 2026-09-26: one restore rule for the main window, Wide Graph, Log QSO
 #include "altlayout.h"        // CE3TSK 2026-10-20: View > Alternative layout
 #include "receptionmap.h"     // CE3TSK 2026-11-16: View > Reception map (TODO.md 3.-260)
+#include "q65callerswindow.h" // CE3TSK 2026-12-14: View > Q65 Pileup callers (Q65_PLAN.md 8h, P3)
 #include "worldmapview.h"     // (stage 4) its map is handed the DXCC entities (dxccplaces.h)
 #include "deletedlog.h"    // CE3TSK 2026-10-12: the decodes the prefix-to-grid table deleted, into a file
 #include "stdcall.h"      // CE3TSK 2026-11-13: a standard callsign (stdCall ())
@@ -145,6 +146,11 @@ extern "C" {
   // CE3TSK 2026-12-01 (Q65_PLAN.md step 2): lib/q65/genq65.f90, WSJT-X 3.3.0-beta11's - a message's 85 tones; iflag is
   // the spare 78th bit (Q65 Pileup's, nought here)
   void genq65_(char* msg, int* ichk, char* msgsent, int itone[], int* i3, int* n3, int* iflag, fortran_charlen_t, fortran_charlen_t);
+  /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3): WSJT-X 3.3.0-beta11's lib/get_q3list.f90 - the callers of tsil.3q as rows (q65pileup.h),
+     a caller taken off, and the JPL ephemeris file the Moon's elevation is read from (its name ended by a nought, in 256 characters) */
+  void get_q3list_(char* fname, bool* bDiskData, int* capacity, int* nlist, char* list, fortran_charlen_t, fortran_charlen_t);
+  void rm_q3list_(char* fname, char* dxcall, fortran_charlen_t, fortran_charlen_t);
+  void jpl_setup_(char* fname, fortran_charlen_t);
 
   // CE3TSK 2026-11-17 (MSK144_PLAN.md step 2): lib/msk144/genmsk_128_90.f90 - the frame's tones, the transmit pair
   void genmsk_128_90_(char* msg, int* ichk, char* msgsent, int itone[], int* itype, fortran_charlen_t, fortran_charlen_t);
@@ -1508,6 +1514,13 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   on_actionWide_Waterfall_triggered();
   /* CE3TSK 2026-11-16 (TODO.md 3.-260): the Reception map comes back when it was open at the last exit */
   if (ReceptionMap::wasOpen (m_settings)) on_actionReception_map_triggered ();
+  { /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3): the JPL ephemeris the Moon of the Q65 Pileup callers is read from, installed beside
+       the program's other data (CMakeLists.txt) - as WSJT-X tells its reader at its start, the name ended by a nought */
+    QByteArray path {QDir::toNativeSeparators (m_config.data_dir ().absoluteFilePath ("JPLEPH")).toLocal8Bit ()};
+    path.append ('\0');
+    path = path.leftJustified (256, ' ', true);
+    jpl_setup_ (path.data (), 256);
+  }
   m_wideGraph->setTol(500);
   syncTxLock ();   // CE3TSK: the wide graph's copy of the lock, out of effect under a SuperFox
   m_wideGraph->setMode(m_mode);
@@ -1778,6 +1791,10 @@ void MainWindow::writeSettings()
   m_settings->setValue("Q65SingleDecode",m_q65Single);
   m_settings->setValue("Q65EmeDelay",m_q65Eme);
   m_settings->setValue("Q65Repeat73",m_q65Repeat73);   // (2026-12-13) the closing 73 sent again, to the Settings' count
+  m_settings->setValue("Q65Pileup",m_q65Pileup);       // (2026-12-14, Q65_PLAN.md 8h) Q65 Pileup
+  m_settings->setValue("Q65PileupParked",m_q65PileupParked.valid);     //   the operator's Skip Tx1 while Pileup holds it on
+  m_settings->setValue("Q65PileupSkipTx1",m_q65PileupParked.skipTx1);
+  m_settings->setValue("Q65PileupMoonDown",m_q65PileupMoonDown);   //   (P3, decision 35) the callers window's switch
   m_settings->setValue("Q65threads",m_q65Threads);   // (2026-12-03) the threads of the decoder's fine search, 0 Auto
   /* CE3TSK step 5: FT2's own values, one key per field of the recipe. They are written under
      their own names rather than shared with FT4 because the two modes want different answers:
@@ -2252,6 +2269,10 @@ void MainWindow::readSettings()
   m_q65Single=m_settings->value("Q65SingleDecode",false).toBool();
   m_q65Eme=m_settings->value("Q65EmeDelay",false).toBool();
   m_q65Repeat73=m_settings->value("Q65Repeat73",false).toBool();   // (2026-12-13) off unless stored
+  m_q65Pileup=m_settings->value("Q65Pileup",false).toBool();       // (2026-12-14) off unless stored (decision 33)
+  m_q65PileupParked.valid=m_settings->value("Q65PileupParked",false).toBool();
+  m_q65PileupParked.skipTx1=m_settings->value("Q65PileupSkipTx1",false).toBool();
+  m_q65PileupMoonDown=m_settings->value("Q65PileupMoonDown",false).toBool();   // (P3) off unless stored
   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): Decode > JTTY decoding - WSJT-X's values of F Tol and its default, 20 Hz (jttymode.h)
   m_jttyFTol=jtty::valid_ftol (m_settings->value("JTTYFTol",jtty::default_ftol).toInt());
   m_jttyLowerCase=m_settings->value("JTTYLowerCase",false).toBool();
@@ -5421,6 +5442,8 @@ void MainWindow::darkStyleChanged ()
   // the windows colour each new line from the style flag they copied in setConfiguration ()
   ui->decodedTextBrowser->setConfiguration (&m_config);
   ui->decodedTextBrowser2->setConfiguration (&m_config);
+  ui->decodedTextBrowser->setContest (m_contest);    // (2026-12-14) and the rules in force, Q65 Pileup's (refreshSpecialOp ())
+  ui->decodedTextBrowser2->setContest (m_contest);
   ui->actionUse_dark_style->setChecked (m_useDarkStyle);
   ui->decodedTextBrowser->clear(); ui->decodedTextBrowser2->clear();
   styleChanged();
@@ -7074,6 +7097,19 @@ void MainWindow::q65MenuSetup ()
   connect (ui->actionQ65_Eme, &QAction::triggered, this, [this] (bool on) {m_q65Eme = on; q65Apply ();});
   /* (2026-12-13, Q65_PLAN.md 8g) Repeat 73: the sequencer's, not the decoder's - asked at its next pass (process_Auto ()) */
   connect (ui->actionQ65_Repeat73, &QAction::triggered, this, [this] (bool on) {m_q65Repeat73 = on;});
+  /* (2026-12-14, Q65_PLAN.md 8h) Pileup. In Q65 the switch changes the messages' shape - a report or the grid - so, as a change
+     of the special operating activity (refreshSpecialOp ()), nothing generated is safe to send and a QSO under way cannot go on:
+     the DX call and the messages are cleared and a transmission is halted. In another mode it waits for Q65. */
+  connect (ui->actionQ65_Pileup, &QAction::triggered, this, [this] (bool on) {
+      if (on == m_q65Pileup) return;
+      m_q65Pileup = on;
+      q65PileupApply ();
+      if (m_mode != "Q65") return;
+      if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"Q65 Pileup switched %1, TX halted and messages cleared"}.arg (on ? "on" : "off"));
+      onQsoAbandoned ();
+      clearDX (" cleared, Q65 Pileup switched");
+      if (m_enableTx || m_transmitting || m_btxok || g_iptt==1) haltTx ("Q65 Pileup switched ");
+    });
   /* Clear Avg: the next decode empties the decoder's averages before it begins (WSJT-X's nclearave), and the two
      counts read nought from now. */
   connect (ui->actionQ65_ClearAvg, &QAction::triggered, this, [this] () {m_q65ClearAvg = true; m_q65Averages = 0; q65MenuMark ();});
@@ -7108,8 +7144,146 @@ void MainWindow::q65MenuMark ()
   ui->actionQ65_Single->setChecked (m_q65Single);
   ui->actionQ65_Eme->setChecked (m_q65Eme);
   ui->actionQ65_Repeat73->setChecked (m_q65Repeat73);
+  ui->actionQ65_Pileup->setChecked (m_q65Pileup);
   for (auto a : m_q65ThreadsGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65Threads);
   ui->actionQ65_ClearAvg->setText (tr ("Clear Avg") + QString {"   %1  %2"}.arg (m_q65Averages / 1000).arg (m_q65Averages % 1000));
+}
+
+/* CE3TSK 2026-12-14 (Q65_PLAN.md 8h, decisions 33 and 34): Pileup in force (q65pileup.h) or not, as the mode and the switch are now -
+   asked by every mode change (switch_mode ()), the switch, and the Settings' accept (refreshSpecialOp () asks the rules alone).
+   The rules in force are Pileup's row of contestrules.h - the grid exchange and Skip Tx1 - while no contest runs. Coming into force
+   the operator's Skip Tx1 is parked ([Common] Q65PileupParked, Q65PileupSkipTx1: kept over a restart in force) and Skip Tx1 put on;
+   applyContestLock () greys it and the Tx1 row. Going out of force the two are free again and Skip Tx1 is the operator's - unless a
+   contest that holds it has come in, which has parked it (parkContestState ()). The flag of our next transmission is forgotten. */
+void MainWindow::q65PileupApply ()
+{
+  bool const now {q65Pileup ()};
+  m_contest = contest_rules::in_force (m_config.contest (), now);
+  m_qsoHistory.contest (m_contest);
+  m_qsoHistory2.contest (m_contest);
+  ui->decodedTextBrowser->setContest (m_contest);    // the windows classify a line by them (refreshSpecialOp () says why)
+  ui->decodedTextBrowser2->setContest (m_contest);
+  if (m_mode == "Q65") mode_label->setText (q65_pileup::label (q65::label (m_q65TR, m_q65Submode), now));
+  bool const changed {now != m_q65PileupInForce};
+  m_q65PileupInForce = now;
+  if (changed) { m_q65PileupFlag.forget (); m_q65PileupCopied.forget (); }
+  if (now)
+    {
+      if (!m_q65PileupParked.valid) { m_q65PileupParked.skipTx1 = m_skipTx1; m_q65PileupParked.valid = true; }
+      if (!ui->skipTx1->isChecked ()) { ui->skipTx1->setChecked (true); on_skipTx1_clicked (true); }
+    }
+  if (changed) applyContestLock (m_contest.running);
+  if (!now && m_q65PileupParked.valid)
+    {
+      if (!m_contest.running && m_skipTx1 != m_q65PileupParked.skipTx1 && ui->skipTx1->isEnabled ())
+        { ui->skipTx1->setChecked (m_q65PileupParked.skipTx1); on_skipTx1_clicked (m_q65PileupParked.skipTx1); }
+      m_q65PileupParked.valid = false;
+    }
+  if (changed && m_config.write_decoded_debug ()) writeToALLTXT (QString {"Q65 Pileup %1"}.arg (now ? "in force" : "not in force"));
+  if (changed) q65CallersRefresh ();
+}
+
+/* CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3): the callers window (q65callerswindow.h). The list is the decoder's file, read by WSJT-X's
+   get_q3list; the window shows it in Q65 Pileup and says so otherwise. */
+QString MainWindow::q65CallersFile () const
+{
+  return QDir::toNativeSeparators (m_dataDir.absoluteFilePath ("tsil.3q"));
+}
+
+void MainWindow::on_actionQ65_Pileup_callers_triggered ()
+{
+  if (!m_q65CallersWindow)
+    {
+      m_q65CallersWindow = new Q65CallersWindow {m_settings, this};
+      m_q65CallersWindow->setMoonDown (m_q65PileupMoonDown);
+      connect (m_q65CallersWindow, &Q65CallersWindow::work, this, &MainWindow::q65CallerWork);
+      connect (m_q65CallersWindow, &Q65CallersWindow::remove, this, &MainWindow::q65CallerRemove);
+      connect (m_q65CallersWindow, &Q65CallersWindow::refreshWanted, this, &MainWindow::q65CallersRefresh);
+      connect (m_q65CallersWindow, &Q65CallersWindow::moonDownChanged, this, [this] (bool show) {m_q65PileupMoonDown = show; q65CallersRefresh ();});
+      connect (this, &MainWindow::finished, m_q65CallersWindow.data (), &QWidget::close);
+    }
+  if (m_q65CallersWindow->isMinimized ()) m_q65CallersWindow->showNormal (); else m_q65CallersWindow->show ();
+  m_q65CallersWindow->raise ();
+  m_q65CallersWindow->activateWindow ();
+}
+
+/* WSJT-X's refreshPileupList (): get_q3list with the Moon's rule - not for a recording played (bDiskData), and not with "Show callers
+   whose Moon is down" (decision 35) - and "#" behind each caller whose last line carried the flag */
+void MainWindow::q65CallersRefresh ()
+{
+  if (!m_q65CallersWindow || !m_q65CallersWindow->isVisible ()) return;
+  QStringList rows;
+  if (q65Pileup ())
+    {
+      QByteArray fname {q65CallersFile ().toLocal8Bit ()};
+      bool noMoonRule {m_diskData || m_q65PileupMoonDown};
+      int capacity {q65_pileup::max_callers};
+      int nlist {0};
+      QByteArray list (capacity * q65_pileup::row_width, '\0');
+      get_q3list_ (fname.data (), &noMoonRule, &capacity, &nlist, list.data (), fname.size (), q65_pileup::row_width);
+      for (int i = 0; i < qMin (nlist, capacity); ++i)
+        {
+          QString const row {QString::fromLatin1 (list.constData () + i * q65_pileup::row_width, q65_pileup::row_width)};
+          rows << q65_pileup::shown_row (row, m_q65PileupCopied.contains (q65_pileup::row_call (row)));
+        }
+    }
+  m_q65CallersWindow->setRows (rows, q65Pileup ());
+}
+
+/* WSJT-X's callSandP2 () in Pileup: his call and grid into the DX boxes, Tx first, the messages made, Tx3 ("R" and my grid - his grid
+   is in hand), Enable Tx; a transmission under way begun anew (on_txb3_clicked ()) */
+void MainWindow::q65CallerWork (QString const& call, QString const& grid)
+{
+  if (!q65Pileup () || call.isEmpty ()) return;
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Q65 Pileup: " + call + " " + grid + " worked from the callers window");
+  /* (the review of 8h, finding 1) Tx 1st set as WSJT-X sets it - the value and the button, not through the button's click: its
+     handler clears the DX call when Enable Tx and AutoSeq are on and the messages were made for the other period, and wiped
+     the call put in here */
+  if (!m_txFirst && setTxFirst (true, true)) setMinButton ();
+  ui->dxCallEntry->setText (call);
+  ui->dxGridEntry->setText (grid);
+  genStdMsgs (QString {"-22"});
+  on_txb3_clicked ();
+  if (!m_enableTx) ui->enableTxButton->click ();
+}
+
+void MainWindow::q65CallerRemove (QString const& call)
+{
+  if (call.isEmpty ()) return;
+  QByteArray fname {q65CallersFile ().toLocal8Bit ()};
+  QByteArray dxcall {call.toLatin1 ()};
+  rm_q3list_ (fname.data (), dxcall.data (), fname.size (), dxcall.size ());
+  m_q65CallersEdits.removed (call, m_decoderBusy);   // (the review of 8h, finding 2) during a decode: again at its end
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Q65 Pileup: " + call + " taken off the callers' list");
+  q65CallersRefresh ();
+}
+
+/* (the review of 8h, finding 2) a decode has ended - the decoder wrote tsil.3q as it had read it at the decode's beginning, with the
+   callers it heard: an erase or a removal made meanwhile is made again (q65pileup.h CallersEdits), the decoder's own routine directly */
+void MainWindow::q65CallersRedo ()
+{
+  QByteArray fname {q65CallersFile ().toLocal8Bit ()};
+  if (m_q65CallersEdits.takeErased ())
+    {
+      QFile::remove (q65CallersFile ());
+      if (m_config.write_decoded_debug ()) writeToALLTXT ("Q65 Pileup: the list of callers erased again - a decode was under way");
+    }
+  for (auto const& call : m_q65CallersEdits.takeRemoved ())
+    {
+      QByteArray dxcall {call.toLatin1 ()};
+      rm_q3list_ (fname.data (), dxcall.data (), fname.size (), dxcall.size ());
+      if (m_config.write_decoded_debug ()) writeToALLTXT ("Q65 Pileup: " + call + " taken off the callers' list again - a decode was under way");
+    }
+}
+
+void MainWindow::on_actionErase_list_of_Q65_callers_triggered ()
+{
+  int const ret {JTDXMessageBox::warning_message (this, "", tr ("Confirm Erase"), tr ("Are you sure you want to erase the list of Q65 callers?"),
+                                                  "", JTDXMessageBox::Yes | JTDXMessageBox::No, JTDXMessageBox::Yes)};
+  if (ret != JTDXMessageBox::Yes) return;
+  QFile::remove (q65CallersFile ());
+  m_q65CallersEdits.erased (m_decoderBusy);   // (the review of 8h, finding 2) during a decode: again at its end
+  q65CallersRefresh ();
 }
 
 /* a period, a sub-mode, F Tol or the EME delay picked: what commonActions () does with the period and no more - the
@@ -7131,7 +7305,7 @@ void MainWindow::q65Apply ()
   m_TRperiod = m_q65TR;
   m_logDlg->setQ65Period (m_TRperiod);
   m_hsymStop = q65::hsym_stop (m_q65TR, m_q65Eme);
-  mode_label->setText (q65::label (m_q65TR, m_q65Submode));
+  mode_label->setText (q65_pileup::label (q65::label (m_q65TR, m_q65Submode), q65Pileup ()));
   m_wideGraph->setSubMode (m_q65Submode);   // (step 1b) the marks' width and F Tol's bar
   m_wideGraph->setTol (m_q65FTol);
   if (!period_changed) return;
@@ -7864,7 +8038,7 @@ void MainWindow::on_actionDisableTx73_toggled(bool checked) { m_disable_TX_on_73
 void MainWindow::parkContestState (QString const& mode)
 {
   m_uiParked.autoTx = ui->AutoTxButton->isChecked ();
-  m_uiParked.skipTx1 = m_skipTx1;
+  m_uiParked.skipTx1 = m_q65PileupParked.valid ? m_q65PileupParked.skipTx1 : m_skipTx1;   // (2026-12-14) not the value Q65 Pileup holds
   m_uiParked.rrr = m_rrr;
   m_uiParked.maxDistance = m_maxDistance;
   m_uiParked.rprtPriority = m_rprtPriority;
@@ -7952,8 +8126,10 @@ void MainWindow::applyContestLock (bool locked)
      toggle_skipTx1(), which re-tests what legitimately forbids them - a non standard
      callsign, hound mode - rather than enabling them blindly.
      CE3TSK 2026-11-07: greyed in a contest that holds them either way, on (forced) or off (forbidden, the FT Challenge) */
-  bool const skipTx1Forced {locked && m_contest.forcesSkipTx1};
-  if (locked && contestHoldsSkipTx1 ()) { ui->skipTx1->setEnabled (false); ui->skipGrid->setEnabled (false); }
+  /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h): and Q65 Pileup, no contest, holds Skip Tx1 on and greys the Tx1 row as WW Digi (q65PileupApply ()) */
+  bool const holds {locked || q65Pileup ()};
+  bool const skipTx1Forced {holds && m_contest.forcesSkipTx1};
+  if (holds && contestHoldsSkipTx1 ()) { ui->skipTx1->setEnabled (false); ui->skipGrid->setEnabled (false); }
   else toggle_skipTx1 ();
 
   /* CE3TSK: in WW Digi the grid is the exchange, so Tx1 (HISCALL MYCALL GRID) says exactly
@@ -8193,9 +8369,13 @@ void MainWindow::refreshSpecialOp (bool initial)
 {
   auto const was = m_contestActivity;
   m_contestActivity = m_config.special_op_id ();
-  m_contest = m_config.contest ();
+  m_contest = contest_rules::in_force (m_config.contest (), q65Pileup ());   // CE3TSK 2026-12-14: Pileup's rules while it is in force
   m_qsoHistory.contest (m_contest);
   m_qsoHistory2.contest (m_contest);
+  /* (2026-12-14) and the two decode windows: setConfiguration () gave them the settings' rules, and they classify a line by
+     them - Pileup's grid exchange takes "MYCALL HIS R GRID" for his roger, the settings' without it for a fresh call */
+  ui->decodedTextBrowser->setContest (m_contest);
+  ui->decodedTextBrowser2->setContest (m_contest);
   refreshContestLog (false);   /* CE3TSK: follow the activity */
   /* CE3TSK: rebuilt whenever this runs rather than only on a transition - cheap. It names no contest since 2026-09-09: JTAlert
      reads it (test_title). */
@@ -8261,7 +8441,11 @@ void MainWindow::refreshSpecialOp (bool initial)
       if (back != m_mode && !runModeSlot (back)) on_actionFT8_triggered ();
       if (ui->AutoTxButton->isChecked () != m_uiParked.autoTx)
         { ui->AutoTxButton->setChecked (m_uiParked.autoTx); on_AutoTxButton_clicked (m_uiParked.autoTx); }
-      if (m_skipTx1 != m_uiParked.skipTx1)
+      /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h; found by tools/ui-check/q65qso.sh case 26): the mode put back may be Q65 with Pileup in force,
+         which holds Skip Tx1 on - and came into force with the contest's forced value in the box, which it took for the operator's.
+         Then the operator's own goes to Pileup's park, given back when Pileup goes out of force (q65PileupApply ()); not into the box */
+      if (q65Pileup ()) { m_q65PileupParked.valid = true; m_q65PileupParked.skipTx1 = m_uiParked.skipTx1; }
+      else if (m_skipTx1 != m_uiParked.skipTx1)
         { ui->skipTx1->setChecked (m_uiParked.skipTx1); on_skipTx1_clicked (m_uiParked.skipTx1); }
       /* CE3TSK: the two are mutually exclusive and never both parked true; report priority
          first (it clears max distance if it goes on), then max distance to its parked value. */
@@ -9184,8 +9368,10 @@ void MainWindow::decode()                                       //decode()
     isec=isec - fmod(double(isec),m_TRperiod);
     dec_data.params.nutc=10000*ihr + 100*imin + isec;
   }
-  if(dec_data.params.newdat==1 && (!m_diskData) && m_mode=="Q65")
+  if(dec_data.params.newdat==1 && (!m_diskData) && m_mode=="Q65") {
     dec_data.params.nutc=q65::period_utc (m_jtdxtime->currentDateTimeUtc2 (), m_q65TR);
+    m_q65PileupFlag.periodBegins ();   // CE3TSK 2026-12-14 (Q65_PLAN.md 8h): a decode of fresh audio begins - the mark goes, what was sent stays (q65pileup.h)
+  }
   /* CE3TSK: is this period the Fox's, to be decoded by the SuperFox receiver? The decoder applies
      the same test to the same nutc (decoder.f90). Known here because two parameters depend on it:
      the search frequency below, and a Sync request, which the SuperFox path cannot serve. */
@@ -9336,6 +9522,7 @@ void MainWindow::decode()                                       //decode()
     dec_data.params.lq65clearavg=m_q65ClearAvg;
     m_q65ClearAvg=false;
     dec_data.params.nq65threads=m_q65Threads;   // (2026-12-03) Decode > Q65 decoding > Threads
+    dec_data.params.lq65pileup=q65Pileup ();    // (2026-12-14, Q65_PLAN.md 8h) Decode > Q65 decoding > Pileup
   }
   if(dec_data.params.nutc < m_nutc0) m_RxLog = 1;       //Date and Time to all.txt
   m_nutc0=dec_data.params.nutc;
@@ -9363,13 +9550,14 @@ void MainWindow::decode()                                       //decode()
      mode - "jtdxjt9 --q65" with these options and the period's recording prints the lines this decode gives
      (tools/ui-check/q65rx.sh does exactly that) */
   if(m_mode=="Q65" && m_config.write_decoded_debug())
-    writeToALLTXT (QString {"Q65 decode: -p %1 -b %2 -d %3 -f %4 -i %5 -L %6 -H %7 -0 qso=%8,drift=%9,eme=%10%11%12%13%14 utc=%15 kin=%16"}
+    writeToALLTXT (QString {"Q65 decode: -p %1 -b %2 -d %3 -f %4 -i %5 -L %6 -H %7 -0 qso=%8,drift=%9,eme=%10%11%12%13%14%15 utc=%16 kin=%17"}
                    .arg (int (m_TRperiod)).arg (q65::submode_letter (dec_data.params.nq65submode))
                    .arg (dec_data.params.nq65depth + (dec_data.params.lq65average ? 16 : 0) + (dec_data.params.lq65autoclear ? 128 : 0))
                    .arg (dec_data.params.nfqso).arg (dec_data.params.ntol).arg (dec_data.params.nfa).arg (qMin (dec_data.params.nfb, 5000))
                    .arg (dec_data.params.nQSOProgress).arg (dec_data.params.nq65maxdrift).arg (dec_data.params.lq65eme ? 1 : 0)
                    .arg (dec_data.params.lq65single ? ",single" : "").arg (dec_data.params.lq65cqonly ? ",cqonly" : "")
-                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads))
+                   .arg (dec_data.params.lq65pileup ? ",contest=1,pileup" : "")   // (2026-12-14) Pileup: the NA VHF number and the bit
+                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads, dec_data.params.lq65pileup))
                    .arg (dec_data.params.nutc, 6, 10, QChar {'0'}).arg (dec_data.params.kin));
 
 //  strncpy(dec_data.params.datetime, m_dateTime.toLatin1(), 20);
@@ -9738,6 +9926,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
          beside Clear Avg (q65mode.h) */
       if (q65::decodes_of (QString::fromLatin1 (t)) >= 0) m_bDecoded = q65::decodes_of (QString::fromLatin1 (t)) > 0;
       if (q65::averages_of (QString::fromLatin1 (t)) >= 0) { m_q65Averages = q65::averages_of (QString::fromLatin1 (t)); q65MenuMark (); }
+      if (q65::averages_of (QString::fromLatin1 (t)) >= 0) { q65CallersRedo (); q65CallersRefresh (); }   // CE3TSK 2026-12-14 (Q65_PLAN.md 8h, P3): the decoder has written tsil.3q - (the review's finding 2) over what was edited meanwhile
       // (step 1b) and the decoder's sync curves of this decode are in their file: the Wide Graph's plot "Q65_Sync"
       if (q65::averages_of (QString::fromLatin1 (t)) >= 0)
         {
@@ -9882,6 +10071,17 @@ void MainWindow::readFromStdout()                             //readFromStdout
                                                       , decodedtext.timeInSeconds (), decodedtext.isHint () || decodedtext.isPipeline ()
                                                       , phantomDecodeSettings (), [this] (QString const& call) {return dxccOf (call);}
                                                       , decodedtext.snr ()));
+      /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h): Q65 Pileup - a line FROM the station in the DX Call box marks the flag of our next
+         transmission, whoever it was sent to (q65pileup.h; WSJT-X's m_q65PileupCopiedLastRxCall) - and not a line the program
+         judges a likely phantom (the review of 8h, finding 3): ALL.TXT's spots, the notes and the sequencer pass it over, and
+         the flag would tell the DX we copied him when we did not */
+      if (q65Pileup () && !decodedtext.isDebug () && !decodedtext.isWrong () && !decodedtext.verdict ().marked ())
+        {
+          QString sender, senderGrid;
+          decodedtext.deCallAndGrid (sender, senderGrid);
+          m_q65PileupFlag.decoded (sender, Radio::base_callsign (ui->dxCallEntry->text ()));
+          m_q65PileupCopied.decoded (sender, q65_pileup::copied (q65::flags (decodedtext.string ())));   // (P3) "#" in the callers window
+        }
       if(t.indexOf(m_baseCall.toLatin1()) >= 0 || m_config.write_decoded() || m_config.write_decoded_debug()) {
         QFile f;
         if (openAllTxt (f)) {
@@ -10592,7 +10792,12 @@ void MainWindow::guiUpdate()
           for (int i = 0; i < q65::symbols (); ++i) itone[i] = 0;
           std::memcpy (msgsent, "*** bad message ***                  ", 37);
         } else {
+          /* (2026-12-14, Q65_PLAN.md 8h) Q65 Pileup: the spare 78th bit says "I copied your last transmission" - set when the
+             station in DX Call was decoded in the period just received; one transmission takes it; and (decision 37) a
+             repeat of the message sent last to him carries that one's flag, so his average adds up one codeword (q65pileup.h) */
+          iflag = m_q65PileupFlag.take (q65Pileup (), Radio::base_callsign (ui->dxCallEntry->text ()), QString::fromLatin1 (message, 37).trimmed ());
           genq65_(message, &ichk, msgsent, const_cast<int *> (itone), &i3, &n3, &iflag, 37, 37);
+          if (iflag && m_config.write_decoded_debug ()) writeToALLTXT ("Q65 Pileup: the flag sent to " + ui->dxCallEntry->text ());
         }
       }
       else if(m_modeTx=="JT65") { gen65_(message, &ichk, msgsent, const_cast<int *> (itone), &m_currentMessageType, len1, len1); }
@@ -12538,6 +12743,7 @@ void MainWindow::on_dxCallEntry_textChanged(const QString &t) //dxCall changed
       if (m_hisCall.isEmpty()) { m_hisCallCompound=false; return; }
       else m_hisCall.clear();
   } else m_hisCall=t.toUpper().trimmed();
+  m_q65PileupFlag.forget ();   // CE3TSK 2026-12-14 (Q65_PLAN.md 8h): the flag is the DX call's (q65pileup.h)
   mskShLabel ();   // CE3TSK 2026-11-19 (TODO.md 3.-275, the review's P8): what Tx4 will say hangs on the pair of calls
   /* CE3TSK 2026-10-21: Wait and Reply - a hold lasts while the call is the one it was taken for; Enable Tx yellow or not */
   m_waitReplyHeld = wait_reply::held_after_change (m_waitReplyHeld, m_hisCall);
@@ -12765,12 +12971,16 @@ void MainWindow::acceptQSO2(QDateTime const& QSO_date_off, QString const& call, 
      highlighting would not reflect a QSO until the next restart. */
   if (m_contest.running) m_contestLog.addAsWorked (call, m_config.bands ()->find (dial_freq), mode, date, grid, name);
   if (m_contest.running) updateContestScore ();   /* CE3TSK */
+  /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h, decision 34): in Q65 Pileup the call logged is taken off the callers' list, as WSJT-X takes it off
+     (WSJT-X only while its window is open; here whether the window is open or not) */
+  if (q65Pileup () && mode == "Q65") q65CallerRemove (call);
   QString operator_call = m_config.my_callsign(); QString my_call = m_config.my_callsign(); QString my_grid = m_config.my_grid();
   /* CE3TSK 2026-10-14 (review 3.-67): the DX grid as ADIF's GRIDSQUARE takes it, 8 at most - loggers put this field there */
   /* CE3TSK 2026-11-13 (TODO.md 3.-247): WSJT-X's fields after My grid - exchange sent and received (logfields.h
      udp_exchange: in a contest the grids where the grid is the exchange, else the reports; none outside one, as WSJT-X),
      then the satellite's four */
-  UdpExchange const exchange {udp_exchange (m_contest.running, m_contest.gridExchange, my_grid, grid, rpt_sent, rpt_received)};
+  /* (2026-12-14, Q65_PLAN.md 8h) and in Q65 Pileup - the grid exchange of no contest - the two grids, as WSJT-X's Pileup sends them */
+  UdpExchange const exchange {udp_exchange (m_contest.running || m_contest.gridExchange, m_contest.gridExchange, my_grid, grid, rpt_sent, rpt_received)};
   m_messageClient->qso_logged (QSO_date_off, call, adif_gridsquare (grid), dial_freq, mode, rpt_sent, rpt_received, tx_power, comments, name, QSO_date_on, operator_call, my_call, my_grid,
                                exchange.sent, exchange.received, prop_mode, satellite, sat_mode, freq_rx);
   if(m_config.enable_udp1_adif_sending()) m_messageClient->logged_ADIF(myadif2);
@@ -12970,7 +13180,7 @@ void MainWindow::on_actionQ65_triggered()
   enableHoundAccess(false);
   commonActions();
   enableHoundAccess(false);
-  mode_label->setText (q65::label (m_q65TR, m_q65Submode));   // "Q65-30A", as WSJT-X names it
+  mode_label->setText (q65_pileup::label (q65::label (m_q65TR, m_q65Submode), q65Pileup ()));   // "Q65-30A", as WSJT-X names it; "Q65-30A Pileup"
   m_q65ClearAvg=true;            // the averages the decoder may still hold are another mode's time ago
   q65MenuMark ();
   // (step 1b) the Wide Graph: the signal's width at the marks, F Tol's bar, and where the decoder's sync curves stand
@@ -13928,6 +14138,11 @@ void MainWindow::switch_mode (Mode mode)
      band_changed (), which a mode with no row near the dial (FT4 on 160 m) never reaches */
   if (hopping () && !m_ownChange) stopHopping (tr ("the band or mode was changed"));
   mskNewRun ();   // CE3TSK 2026-11-17: into MSK144, out of it, or its T/R period changed - what waits is of before
+  /* CE3TSK 2026-12-14 (Q65_PLAN.md 8h): the flag is a mode's (q65pileup.h), and so are the callers' "#" - forgotten when the mode
+     changes; not when the Settings' OK runs the same mode's slot again (the review of 8h, finding 5: a repeat in a QSO went without
+     its flag after an OK), as WSJT-X forgets them only at a change of mode */
+  if (m_lastMode != m_mode) { m_q65PileupFlag.forget (); m_q65PileupCopied.forget (); }
+  q65PileupApply ();           //   and Pileup in force in Q65 alone - its rules before the new mode's messages are made
 // m_lastMode value is deliberately not assigned in constructor to let qsohistory init at SW startup 
   if(m_lastMode!=m_mode) {
      if (m_lastMode == "FT4") Q_EMIT m_config.transceiver_ft4_mode (false);

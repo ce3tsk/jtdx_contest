@@ -8273,6 +8273,31 @@ QSO 수: %3
         <source>No backup of the log could be made: %1. Erase it all the same?</source>
         <translation>로그의 백업을 만들 수 없습니다: %1. 그래도 지우시겠습니까?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup 호출국</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Erase list of Q65 callers</source>
+        <translation>Q65 호출국 목록 지우기</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Pileup</source>
+        <translation>Pileup</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Q65 Pileup, as in WSJT-X: for a DX station that many weak stations call, and for the stations that call it. The locator is the exchange in place of a report, and Tx1 is skipped. The decoder keeps a list of the stations heard calling with a locator and decodes against everything each of them can send. Every transmission that follows a message from the station in DX Call tells it that its last transmission was copied (shown there as # behind the q mark).</source>
+        <translation>WSJT-X와 같은 Q65 Pileup: 많은 약한 국이 부르는 DX 국과 그 국을 부르는 국을 위한 것입니다. 리포트 대신 로케이터를 교환하며 Tx1은 건너뜁니다. 디코더는 로케이터와 함께 부르는 것이 들린 국의 목록을 유지하고 각 국이 보낼 수 있는 모든 메시지에 대해 디코딩합니다. DX 호출부호 국의 메시지에 이어지는 모든 송신은 그 국의 마지막 송신을 수신했음을 알립니다(상대 쪽에서 q 표시 뒤의 #로 표시).</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Are you sure you want to erase the list of Q65 callers?</source>
+        <translation>Q65 호출국 목록을 지우시겠습니까?</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
@@ -8289,6 +8314,49 @@ QSO 수: %3
         <location filename="../PollingTransceiver.cpp" line="296"/>
         <source>Unexpected rig error</source>
         <translation>예기치 않은 무전기 오류</translation>
+    </message>
+</context>
+<context>
+    <name>Q65CallersWindow</name>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Show callers whose Moon is down</source>
+        <translation>달이 지평선 아래에 있는 호출국 표시</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup callers</source>
+        <translation>Q65 Pileup 호출국</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Click a caller to work that station: the call and locator go to DX Call and DX Grid, with Tx 1st, Tx3 and Enable Tx. Hold Ctrl and click to take a caller off the list. # behind a caller: the last message from that station said it copied your last transmission.</source>
+        <translation>호출국을 클릭하면 그 국과 교신합니다: 호출부호와 로케이터가 DX 호출부호와 DX 그리드로 들어가고 TX 1st, Tx3, 송신 사용이 됩니다. Ctrl을 누른 채 클릭하면 목록에서 뺍니다. 호출국 뒤의 #: 그 국의 마지막 메시지가 당신의 마지막 송신을 수신했다고 알렸습니다.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>WSJT-X leaves out a caller whose Moon is more than 5 degrees below the horizon: Pileup is made for EME. For a path that is not the Moon's - 6 m by the ionosphere - show them all.</source>
+        <translation>WSJT-X는 달이 지평선 아래 5도를 넘는 호출국을 표시하지 않습니다: Pileup은 EME용입니다. 달을 거치지 않는 경로(전리층을 통한 6 m)에서는 모두 표시합니다.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Refresh</source>
+        <translation>새로 고침</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Q65 Pileup is not in force: Decode &gt; Q65 decoding &gt; Pileup, in Q65.</source>
+        <translation>Q65 Pileup이 꺼져 있습니다: 디코드 &gt; Q65 디코딩 &gt; Pileup, Q65에서.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>No callers.</source>
+        <translation>호출국이 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../q65callerswindow.cpp"/>
+        <source>Callers: %1</source>
+        <translation>호출국: %1</translation>
     </message>
 </context>
 <context>
