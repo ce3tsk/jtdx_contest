@@ -22,6 +22,7 @@ subroutine msk40spd(cbig,n,ntol,mycall,hiscall,bswl,nhasharray,   &
   integer, dimension(1) :: iloc
   integer indices(MAXSTEPS)
   integer npkloc(10)
+  integer msk40_try_start           !CE3TSK 2026-12-16: msk144_tries.f90
   integer navpatterns(3,NPATTERNS)
   integer navmask(3)
   integer nstart(MAXCAND)
@@ -191,9 +192,7 @@ subroutine msk40spd(cbig,n,ntol,mycall,hiscall,bswl,nhasharray,   &
 
       do ipk=1,npeaks
         do is=1,3
-          ic0=npkloc(ipk)
-          if( is.eq.2) ic0=max(1,ic0-1)
-          if( is.eq.3) ic0=min(NSPM,ic0+1)
+          ic0=msk40_try_start(npkloc(ipk),is)   !CE3TSK 2026-12-16: 3.0.2's tries (msk144_tries.f90)
           ct=cshift(c,ic0-1)
           call msk40decodeframe(ct,mycall,hiscall,xsnr,bswl,nhasharray,        &
                                 msgreceived,ndecodesuccess)   

@@ -29,6 +29,7 @@ subroutine mskrtd(id2,nutc0,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,      &
   integer iavmask(8)
   integer iavpatterns(8,NPATTERNS)
   integer npkloc(10)
+  integer msk144_try_start           !CE3TSK 2026-12-16: msk144_tries.f90
   integer nhasharray(MAXRECENT,MAXRECENT)
   integer nsnrlast,nsnrlastswl
 
@@ -157,9 +158,7 @@ subroutine mskrtd(id2,nutc0,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,      &
 
      do ipk=1,npeaks
         do is=1,3   
-           ic0=npkloc(ipk)
-           if(is.eq.2) ic0=max(1,ic0-1)
-           if(is.eq.3) ic0=min(NSPM,ic0+1)
+           ic0=msk144_try_start(npkloc(ipk),is)   !CE3TSK 2026-12-16: 3.0.2's tries (msk144_tries.f90)
            ct=cshift(c,ic0-1)
            call msk144decodeframe(ct,softbits,msgreceived,ndecodesuccess)
            if(ndecodesuccess .gt. 0) then

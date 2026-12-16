@@ -78,6 +78,8 @@ subroutine msk144sync(cdat,nframes,ntol,delf,navmask,npeaks,fc,fest,   &
 ! was reported one sample after the sync word - the callers' three tries (the peak, one before, one after) were
 ! one after, the peak and two after. WSJT-X c7df4aced (2026-02-19, "Fix a bug in msk144sync.f90. Thanks to WA6BEV!"); 3.0.2 has the fault.
 ! test/fortran/msk144_sync_peak.f90
+! (2026-12-16, MSK144_PLAN.md 23) The correction stays; the callers' tries are 3.0.2's again - on real audio the frame
+! that decodes starts later than the peak: msk144_tries.f90.
 ! CE3TSK 2026-11-30 (TODO.md 3.-320, MSK144_PLAN.md 5e): msk144_fast_search, not msk144_freq_search - the same search,
 ! the same numbers back bit for bit, in less time (msk144_fast_search.f90, where it is told how). WSJT-X's routine
 ! stays in the library: test/fortran/msk_fast_search.f90 holds the fast one to it.

@@ -78,6 +78,8 @@ subroutine msk40sync(cdat,nframes,ntol,delf,navmask,npeaks,fc,fest,   &
 ! was reported one sample after the sync word - the callers' three tries (the peak, one before, one after) were
 ! one after, the peak and two after. WSJT-X 591214b05 (2026-08-18, "Correct MSK40 correlation storage"); 3.0.2 has the fault.
 ! test/fortran/msk144_sync_peak.f90
+! (2026-12-16, MSK144_PLAN.md 23j) The correction stays; msk40spd's tries are 3.0.2's again, as msk144's callers' are:
+! msk144_tries.f90 (msk40_try_start).
 ! CE3TSK 2026-11-30 (TODO.md 3.-320, MSK144_PLAN.md 5e): msk40_fast_search, not msk40_freq_search - the same search,
 ! the same numbers back bit for bit, in less time (msk40_fast_search.f90). WSJT-X's routine stays in the library:
 ! test/fortran/msk_fast_search.f90 holds the fast one to it.

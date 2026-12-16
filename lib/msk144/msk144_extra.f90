@@ -1151,6 +1151,7 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
   complex :: c3(3*NSPM),c8(8*NSPM),c(NSPM),ct(NSPM)
   integer :: ncmax,ndet,nstart(2*MXCAND),icand,ib,ie,iav,navmask(3),iavmask(8),npkloc(10),nsync,ipk,is,ic0,npeaks
   integer :: nfirst,nleft,ileft(2*MXCAND),ndet2,nstart2(MXCAND),i,j
+  integer, external :: msk144_try_start   ! (2026-12-16) where a frame is tried around a sync peak: msk144_tries.f90
   real :: ferrs2(MXCAND)
   logical :: lmore
   integer :: nbad,candbad,winbad,syncbad,npat,navg,ntol0
@@ -1221,9 +1222,7 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
         syncbad=99; synceye=0.0
         do ipk=1,npeaks
            do is=1,3
-              ic0=npkloc(ipk)
-              if(is.eq.2) ic0=max(1,ic0-1)
-              if(is.eq.3) ic0=min(NSPM,ic0+1)
+              ic0=msk144_try_start(npkloc(ipk),is)   !CE3TSK 2026-12-16: 3.0.2's tries (msk144_tries.f90)
               ct=cshift(c,ic0-1)
               call msk144_extra_frame(ct,fest,msg,how,nok,soft,nbad,eye)
               if(nok.gt.0) then
@@ -1286,9 +1285,7 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
      candbad=99; candeye=0.0; candhz=fest
      do ipk=1,npeaks
         do is=1,3
-           ic0=npkloc(ipk)
-           if(is.eq.2) ic0=max(1,ic0-1)
-           if(is.eq.3) ic0=min(NSPM,ic0+1)
+           ic0=msk144_try_start(npkloc(ipk),is)   !CE3TSK 2026-12-16: 3.0.2's tries (msk144_tries.f90)
            ct=cshift(c,ic0-1)
            call msk144_extra_frame(ct,fest,msg,how,nok,soft,nbad,eye)
            if(nok.gt.0) then

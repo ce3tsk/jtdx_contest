@@ -524,6 +524,7 @@ set (wsjt_FSRCS
   lib/msk144/msk144_freq_search.f90
   lib/msk144/msk144_hash.f90
   lib/msk144/msk144_threads.f90
+  lib/msk144/msk144_tries.f90
   lib/msk144/msk144_window.f90
   lib/msk144/hspec.f90
   lib/msk144/msk144decodeframe.f90
