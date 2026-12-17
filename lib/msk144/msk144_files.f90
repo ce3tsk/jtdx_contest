@@ -19,7 +19,8 @@
 !   -3 LETTERS            (2026-11-29, MSK144_PLAN.md step 3) this program's additions to WSJT-X's decoder that are
 !                         switched on: F A C B D E or ALL (msk144_extra.f90 says what each is). Not given: none,
 !                         and the lines are WSJT-X's. A line of an addition carries its mark in the column behind
-!                         the message; with D the second look's lines follow the period's own.
+!                         the message; with D each of D's lines follows the line of the first look's window it
+!                         ends in (2026-12-16: D in the period, decode_msk144.f90).
 !   -5 N                  what we are sending, for A and C: 0 CQ, 1 to 5 Tx1 to Tx5; not given: everything is tried
 !                         JTDX_MSK144_TRACE=1 writes behind each line of an addition how it was found, =2 also a
 !                         line of counts after the last file

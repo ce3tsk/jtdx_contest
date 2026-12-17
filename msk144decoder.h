@@ -80,12 +80,11 @@ private:
   int m_extraRun;            // (2026-11-29) the run the additions' memory is of
   bool m_started;
   int m_testLagMs;            // JTDX_TEST_MSK144_LAG_MS: see the constructor
-  /* (2026-12-16, MSK144_PLAN.md 23m) the window before: its run, period, end and late start, and its samples from a
+  /* (2026-12-16, MSK144_PLAN.md 23m) the window before: its run, period and end, and its samples from a
      quarter of a window to a half - the start of D's window, which ends in the next window (secondWindow ()) */
   int m_prevRun;
   int m_prevUtc;
   int m_prevK;
-  float m_prevLate;
   QVector<qint16> m_prevHead;
 };
 #endif

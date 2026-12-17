@@ -43,7 +43,6 @@ Msk144Decoder::Msk144Decoder (QString const& data_dir, QObject * parent)
   , m_prevRun {-1}
   , m_prevUtc {-1}
   , m_prevK {-1}
-  , m_prevLate {0.f}
 {
 }
 
@@ -117,12 +116,15 @@ void Msk144Decoder::decode (Msk144Window const& w)
    period's last window, none across a window that was passed over (silent) or a new run. Its line is a line of the
    period like any other - it counts for Save decoded and goes to the sequencer - and carries D's mark '|'. Until
    2026-12-16 D looked at the whole period once more when our transmission began (secondLook, msk144_second): the
-   same messages in every one of 4,507 test periods (runs/decision_dlive2_20261216), and none while only listening. */
+   same messages in every one of 4,507 test periods (runs/decision_dlive2_20261216), and none while only listening.
+   (2026-12-17, MSK144_PLAN.md 23n R1) The two windows are not asked for the same late start: mskPost () works it out
+   anew for every window from the clock, and it moves by a millisecond or two from one window to the next - asked to
+   the bit, as at first, a period whose audio began late (Monitor on inside it, a band change, after Tune or a halted
+   Tx) got no D window at all. A new count of the feed is told by k: it begins at one window, never one block on. */
 void Msk144Decoder::secondWindow (Msk144Window const& w, Msk144Window const& of)
 {
   bool const due {(w.additions & msk144::add_D) && m_prevRun == w.run && m_prevUtc == w.utc
-                  && m_prevK + msk144::block == w.k && m_prevLate == w.lateStart
-                  && m_prevHead.size () == msk144::window / 4};
+                  && m_prevK + msk144::block == w.k && m_prevHead.size () == msk144::window / 4};
   if (due)
     {
       QVector<qint16> id2 (msk144::window);
@@ -153,7 +155,6 @@ void Msk144Decoder::secondWindow (Msk144Window const& w, Msk144Window const& of)
   m_prevRun = w.run;
   m_prevUtc = w.utc;
   m_prevK = w.k;
-  m_prevLate = w.lateStart;
   m_prevHead = w.samples.mid (msk144::window / 4, msk144::window / 4);
 }
 
