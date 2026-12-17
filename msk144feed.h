@@ -345,15 +345,5 @@ namespace msk144
     return additions_readable (asRead) ? additions_letters (mask) : asRead;
   }
 
-  /* The second look (D): a period that our own transmission ends is given to the decoder once more, whole, when its
-     windows and its end have been handed over - the decoder's thread has nothing to do while we transmit. Due when D
-     is switched on, the period is being received on the air (not a recording), it gave the decoder a window, and
-     the feed's count stands: its audio lies in the buffer from k0 to lastK, at least a window and a quarter of it
-     (the second look's first window begins a quarter of a window in). */
-  inline bool second_look_due (int additions, bool replay, bool gaveWindow, int k0, int lastK)
-  {
-    return (additions & add_D) && !replay && gaveWindow && k0 >= 0 && lastK - k0 >= window + window / 4
-           && lastK - k0 <= last_sample;
-  }
 }
 #endif

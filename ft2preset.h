@@ -13,7 +13,7 @@
  * transmission - about 3.0 s of a 3.75 s period - to spend.
  *
  * The figures in the comments come from test/decode/ft2_presets_sweep.py on the 240-period set
- * (wav_save/ft2_night, 1575 signals) and seven noise realisations of the crowded period, with the
+ * (wav/files/ft2_night, 1575 signals) and seven noise realisations of the crowded period, with the
  * RX budget lifted so each tier's true cost is visible. RX mean is the <DecodeFinished><rxs> mean.
  */
 

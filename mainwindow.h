@@ -836,8 +836,6 @@ private:
   QVector<qint16> m_mskSaveAudio;
   int m_mskSaveUtc = -1;
   QString m_mskSaveName;
-  int m_mskLookUtc = -1;         // (2026-11-30) the period whose second look is awaited: its recording waits with it
-  int m_mskShownUtc = -1;        // (2026-11-30) the period whose separator has been drawn in Band Activity
   int m_mskFtol = 50;            // F Tol, Hz
   int m_mskDepth = 3;            // 1 Fast, 2 Normal, 3 Deep (WSJT-X's default)
   /* (2026-11-18, MSK144_PLAN.md section 17) short messages, WSJT-X's "Sh": Decode > MSK144 decoding > Short messages
@@ -998,7 +996,6 @@ private:
      searches run on - 0 Auto, 1 to 8 (msk144feed.h threads_setting (), lib/msk144/msk144_threads.f90). [Common]
      MSK144threads. */
   int m_mskThreads = 0;
-  bool mskSecondLook (Msk144Window& w);   // the period our transmission ends, for the decoder's second look (D)
   bool modeOffered (QString const& mode) const;
   void modeEntriesEnable (bool contestLocked);   // which entries of the Mode menu can be picked
   bool mskShInEffect () const;
@@ -1030,7 +1027,6 @@ private:
   void mskPlayRecording ();
   void mskDecoded (QString const& line, Msk144Window const& of);
   void mskPeriodEnd (Msk144Window const& of, int lines);
-  void mskSecondLookDone (Msk144Window const& of, int lines);   // (2026-11-30) a recording that waited for the second look
   void mskSaveRecording (Msk144Window const& of);
   void mskMenuSetup ();
   void mskApplyPeriod ();

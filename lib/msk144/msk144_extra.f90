@@ -18,10 +18,13 @@
 !   B  OSD                ordered-statistics decoding (WSJT-X's own osd128_90.f90, which its decoder never calls)
 !                         of the best frame of a candidate that synchronised well and did not decode
 !   E  pings added        the soft bits of frames that synchronised and did not decode, of different moments of
-!                         one period on one frequency, added: a station sends the same frame all through its period
-!   D  second look        the period searched once more when it is over - windows a quarter of a window off the
-!                         first ones, more candidates, a lower threshold - knowing what the period gave
-!                         (msk144_second, called while we transmit)
+!                         one period on one frequency, added: a station sends the same frame all through its period;
+!                         the first look's frames and D's are kept apart (2026-12-17): the first look adds only its
+!                         own, as when D came after the period, D both
+!   D  second look        the period's windows a quarter of a window off the first ones, more candidates, a lower
+!                         threshold - since 2026-12-16 in the period itself, each a step behind the first look
+!                         (msk144_second_window), knowing what the period has given so far; until then the period
+!                         was searched once more when it was over, while we transmitted (msk144_second)
 !   G  the checks         always, for every line that comes from here and was READ from the signal: the message
 !                         screen of the FT8 decoder (chkfalse8) and no call out of an unresolved hash; each message
 !                         once a period; and a mark where more than the signal was used - '*' a priori, '^' a known
@@ -49,7 +52,7 @@ module msk144_extra_mod
   integer, parameter :: MXPING=12                !frames kept of one period
   integer, parameter :: MXPRT=60                 !messages printed in one period
   integer, parameter :: NCHK1=78                 !a codeword's bits 78 to 128: the CRC's 13 and the parity's 38
-  integer, parameter :: MXTOLD=20                !lines of one second look
+  integer, parameter :: MXTOLD=20                !D's lines of one period
 
 ! ---- what the operator asks for (msk144_extra_set, before every window)
   integer :: mx_on=0                             !the additions switched on, MX_F + MX_A + ...
@@ -113,12 +116,12 @@ module msk144_extra_mod
 ! ---- of the period being received
   integer :: nprt=0
   character(len=37) :: prtmsg(MXPRT)=''
-  integer :: nping=0
-  real :: pingsoft(144,MXPING)=0.0
-  real :: pinghz(MXPING)=0.0, pingt(MXPING)=0.0, pingeye(MXPING)=0.0
-  integer :: pingbad(MXPING)=0
+  integer :: nping(2)=0                          !E's frames kept: (1) the first look's, (2) D's (2026-12-17)
+  real :: pingsoft(144,MXPING,2)=0.0
+  real :: pinghz(MXPING,2)=0.0, pingt(MXPING,2)=0.0, pingeye(MXPING,2)=0.0
+  integer :: pingbad(MXPING,2)=0
 
-! ---- of the second look under way: what it has told (msk144_second, msk144_extra_skip)
+! ---- D's lines of the period so far: what it has told (msk144_second_window, msk144_extra_skip)
   integer :: n_told=0
   character(len=37) :: s_told(MXTOLD)=''
   logical :: s_skipped=.false.                   !the pass just made went on behind a message the period had told
@@ -412,6 +415,7 @@ subroutine msk144_extra_period(nutc,tsec)
      enddo
      nmem=k
      s_memdirty=.true.
+     n_told=0                                    !(2026-12-16) D's lines are the period's: they begin with it
   endif
   s_utc=nutc
   s_tsec=tsec
@@ -1059,30 +1063,57 @@ end subroutine msk144_extra_osd
 ! moment and of the same frequency - to each alone, then to all of them - and the sum through WSJT-X's belief
 ! propagation with WSJT-X's own limit. Then the frame is kept (in the place of one of the same moment that was
 ! worse).
-subroutine msk144_extra_sum(softbits,nbad,eye,hz,t,msg,nok)
+! (2026-12-17, MSK144_PLAN.md 23m) Each look keeps its frames apart (lwide: D's window). The first look adds only
+! its own: with D in the period D's frames came into one store between the first look's windows - they took places,
+! won "the better one stays" and joined the sum of all, and the first look lost 2 lines on the decision set that it
+! read when D came after the period (KB1HY N8CLZ EN82, CQ N4JP FM14). D adds both looks' frames, of one moment and
+! frequency the better one (a tie: the first look's), as one store gave it.
+subroutine msk144_extra_sum(softbits,nbad,eye,hz,t,lwide,msg,nok)
 
   use msk144_extra_mod
   implicit none
   real, intent(in) :: softbits(144),eye,hz,t
   integer, intent(in) :: nbad
+  logical, intent(in) :: lwide
   character(len=37), intent(out) :: msg
   integer, intent(out) :: nok
   real :: s(144),sall(144),llr(128)
   integer*1 :: apmask(128),cw(128),dec77(77)
-  integer :: j,n,k,nhard,niter,ntry
-  logical :: lok
+  integer :: i,j,jj,n,k,nhard,niter,ntry,me,L,Lo,nuse,useL(2*MXPING),usej(2*MXPING)
+  logical :: lok,lskip
 
   nok=0
   msg=' '
   if(nbad.gt.sum_sync) return
+  me=1                                           !the look's own store
+  if(lwide) me=2
+  nuse=0                                         !the frames to add to: the first look its own, D both
+  do L=1,me
+     do j=1,nping(L)
+        if(abs(pinghz(j,L)-hz).gt.sum_hz .or. abs(pingt(j,L)-t).lt.sum_dt) cycle
+        if(me.eq.2) then                         !of one moment and frequency in both stores: the better one
+           Lo=3-L
+           lskip=.false.
+           do jj=1,nping(Lo)
+              if(abs(pinghz(jj,Lo)-pinghz(j,L)).gt.sum_hz .or. abs(pingt(jj,Lo)-pingt(j,L)).ge.sum_dt) cycle
+              if(pingbad(jj,Lo).lt.pingbad(j,L)) lskip=.true.
+              if(pingbad(jj,Lo).eq.pingbad(j,L) .and. pingeye(jj,Lo).gt.pingeye(j,L)) lskip=.true.
+              if(pingbad(jj,Lo).eq.pingbad(j,L) .and. pingeye(jj,Lo).eq.pingeye(j,L) .and. L.eq.2) lskip=.true.
+           enddo
+           if(lskip) cycle
+        endif
+        nuse=nuse+1
+        useL(nuse)=L
+        usej(nuse)=j
+     enddo
+  enddo
   sall=softbits
   n=1
   ntry=0
-  do j=1,nping+1
-     if(j.le.nping) then
-        if(abs(pinghz(j)-hz).gt.sum_hz .or. abs(pingt(j)-t).lt.sum_dt) cycle
-        s=(softbits+pingsoft(:,j))/sqrt(2.0)
-        sall=sall+pingsoft(:,j)
+  do i=1,nuse+1
+     if(i.le.nuse) then
+        s=(softbits+pingsoft(:,usej(i),useL(i)))/sqrt(2.0)
+        sall=sall+pingsoft(:,usej(i),useL(i))
         n=n+1
      else
         if(n.lt.3) exit                          !all of them: only when there are more than two
@@ -1102,27 +1133,28 @@ subroutine msk144_extra_sum(softbits,nbad,eye,hz,t,msg,nok)
      endif
   enddo
 
-  k=0
-  do j=1,nping                                   !the same moment on the same frequency: the better one stays
-     if(abs(pinghz(j)-hz).le.sum_hz .and. abs(pingt(j)-t).lt.sum_dt) then
-        if(nbad.gt.pingbad(j) .or. (nbad.eq.pingbad(j) .and. eye.le.pingeye(j))) return
+  k=0                                            !kept in the look's own store
+  do j=1,nping(me)                               !the same moment on the same frequency: the better one stays
+     if(abs(pinghz(j,me)-hz).le.sum_hz .and. abs(pingt(j,me)-t).lt.sum_dt) then
+        if(nbad.gt.pingbad(j,me) .or. (nbad.eq.pingbad(j,me) .and. eye.le.pingeye(j,me))) return
         k=j
         exit
      endif
   enddo
   if(k.eq.0) then
-     if(nping.lt.MXPING) then
-        nping=nping+1
-        k=nping
+     if(nping(me).lt.MXPING) then
+        nping(me)=nping(me)+1
+        k=nping(me)
      else                                        !no room: the worst gives its place, if it is worse
         k=1
         do j=2,MXPING
-           if(pingbad(j).gt.pingbad(k) .or. (pingbad(j).eq.pingbad(k) .and. pingeye(j).lt.pingeye(k))) k=j
+           if(pingbad(j,me).gt.pingbad(k,me) .or.                                                            &
+                (pingbad(j,me).eq.pingbad(k,me) .and. pingeye(j,me).lt.pingeye(k,me))) k=j
         enddo
-        if(nbad.gt.pingbad(k) .or. (nbad.eq.pingbad(k) .and. eye.le.pingeye(k))) return
+        if(nbad.gt.pingbad(k,me) .or. (nbad.eq.pingbad(k,me) .and. eye.le.pingeye(k,me))) return
      endif
   endif
-  pingsoft(:,k)=softbits; pinghz(k)=hz; pingt(k)=t; pingbad(k)=nbad; pingeye(k)=eye
+  pingsoft(:,k,me)=softbits; pinghz(k,me)=hz; pingt(k,me)=t; pingbad(k,me)=nbad; pingeye(k,me)=eye
 
   return
 end subroutine msk144_extra_sum
@@ -1323,7 +1355,7 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
   enddo avg
 
   if(iand(mx_on,MX_E).ne.0 .and. winbad.le.4) then
-     call msk144_extra_sum(winsoft,winbad,wineye,winhz,wint,msg,nok)
+     call msk144_extra_sum(winsoft,winbad,wineye,winhz,wint,lwide,msg,nok)
      if(nok.gt.0) then
         how='E '
         if(.not.mx_told()) then
@@ -1510,71 +1542,8 @@ subroutine msk144_extra_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,
   return
 end subroutine msk144_extra_window
 
-! D, the second look: a period that is over, searched once more - while we transmit, when the decoder has nothing
-! else to do. The windows lie a quarter of a window off those of the first look, the search is the wide one, and
-! the additions that are switched on work as in the first look. Only what the period has not given yet is told,
-! each message once. (For the tests alone, JTDX_TEST_MSK144_SECOND_AGAIN=1: it tells once more what the period has
-! told - so that a strong signal, which the first look has read, gives a line of the second look, and the way of
-! such a line through the running program can be seen without a ping that the first look happens to miss.)
-!   id2(npts)        the period's samples
-!   nwatch, nwatch0  the look goes on while nwatch stands at nwatch0: another thread counts nwatch on when audio
-!                    arrives again, and the look ends at its next window (the file mode hands over 0 and 0)
-!   tlate            how late in its period the audio began, s: added to every moment
-!   lines            room for nmax lines of 80 characters, each ended by a NUL as mskrtd's
-!   nlines           how many were written
-subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch,nwatch0,tlate,nmax,lines,nlines)
-
-  use msk144_extra_mod
-  implicit none
-  integer, intent(in) :: npts,nutc,ntol,nrxfreq,ndepth,nmax,nwatch0
-  integer*2, intent(in) :: id2(npts)
-  character(len=*), intent(in) :: mycall,hiscall
-  integer, volatile :: nwatch              !read only; another thread counts it on
-  real, intent(in) :: tlate
-  character(len=80), intent(out) :: lines(nmax)
-  integer, intent(out) :: nlines
-  complex, save :: cdat(NFFT1)
-  character(len=12) :: mycall12,hiscall12
-  character(len=37) :: msg
-  character(len=2) :: how
-  real :: pmax,pavg,fest,tdec,tsec
-  integer :: k,nok
-  logical :: lsilent,lok
-  integer, external :: msk144_extra_keeps
-
-  nlines=0
-  n_told=0
-  if(iand(mx_on,MX_D).eq.0 .or. nmax.lt.1) return
-  if(nutc.ne.s_utc) return                       !what that period gave is not known here any more
-  mycall12=mycall
-  hiscall12=hiscall
-  call msk144_hash_begin(mycall12,hiscall12)
-  call msk144_extra_calls(mycall12,hiscall12)
-  do k=1+NZ/4,npts-NZ+1,NZ/2
-     if(nwatch.ne.nwatch0) exit
-     if(nlines.ge.nmax) exit
-     tsec=k/12000.0+tlate
-     call msk144_extra_signal(id2(k:k+NZ-1),cdat,pmax,pavg,lsilent)
-     if(lsilent) cycle
-     call msk144_extra_pass(cdat,ntol,real(nrxfreq),ndepth,.true.,tsec,msg,how,nok,fest,tdec)
-     if(nok.eq.0) cycle
-     if(how.eq.'F ') then                        !WSJT-X's own decoding, in a window that is not WSJT-X's
-        call msk144_extra_screen_text(msg,lok)
-        if(.not.lok) cycle
-     endif
-     if(n_told.lt.MXTOLD) then
-        n_told=n_told+1
-        s_told(n_told)=msg
-     endif
-     nlines=nlines+1
-     call msk144_extra_line(nutc,pmax,tsec+tdec,fest,msg,how,.true.,lines(nlines))
-     call msk144_extra_note(msg,fest,msk144_extra_keeps(how))
-     call msk144_extra_keep(msg)                 !its calls, for the hash tables (finding 7)
-  enddo
-  call msk144_hash_commit()
-
-  return
-end subroutine msk144_second
+! D, the second look: until 2026-12-16 a period that was over, searched once more while we transmitted (msk144_second);
+! since then each of D's windows in the period itself - msk144_second_window, at the end of this file (MSK144_PLAN.md 23m).
 
 ! JTDX_MSK144_TRACE=2: what the additions did, for the measurements (the file mode prints it after the last file)
 subroutine msk144_extra_counts()
@@ -1590,3 +1559,65 @@ subroutine msk144_extra_counts()
 
   return
 end subroutine msk144_extra_counts
+
+! CE3TSK 2026-12-16 (MSK144_PLAN.md 23m; the operator: "As D is contributing a lot together with B, please create a new
+! B+D option in the same period", then "D becomes in-period", "like the period's lines", "keep '|'"): D in the period
+! itself. One of D's windows - a quarter of a window after the first look's window j, searched as D searches (more
+! candidates, a lower threshold) - decoded after the first look's window j+1: it lies inside the first look's windows
+! j and j+1, so what the first look reads in it is told by then, and D looks behind those stations as it did after the
+! period. Measured on the decision set (runs/decision_dlive2_20261216): with B the same messages as D after the period
+! in every one of 4,507 files, in the same time. Decoded at once instead (D's window as soon as its audio is complete)
+! it read a station before the first look had told it, ended its window there and lost the one behind it, and WSJT-X's
+! repeat rule printed that station again - 1,477 lines twice (runs/decision_dlive_20261216).
+!   id2          D's window, NZ samples
+!   tsec         its start in the period, s - EARLIER than the first look's last window: no new period for that
+!                (msk144_extra_period takes a moment before the last for one); only a new period time begins one
+!   line         its line, as mskrtd's and msk144_extra_window's: a NUL in its first place when there is none
+! The line carries D's mark ('|', the cross where A or C found it) and counts as a line of the period.
+! test/fortran/msk144_extra_unit.f90, test/decode/msk144extra.sh, test/decode/msk144program.sh
+subroutine msk144_second_window(id2,nutc,tsec,ntol,nrxfreq,ndepth,mycall,hiscall,line)
+  use msk144_extra_mod
+  implicit none
+  integer*2, intent(in) :: id2(NZ)
+  integer, intent(in) :: nutc,ntol,nrxfreq,ndepth
+  real, intent(in) :: tsec
+  character(len=*), intent(in) :: mycall,hiscall
+  character(len=*), intent(inout) :: line
+  complex, save :: cdat(NFFT1)
+  character(len=12) :: mycall12,hiscall12
+  character(len=37) :: msg
+  character(len=2) :: how
+  real :: pmax,pavg,fest,tdec
+  integer :: nok
+  logical :: lsilent,lok
+  integer, external :: msk144_extra_keeps
+
+  line=' '
+  line(1:1)=char(0)
+  if(iand(mx_on,MX_D).eq.0) return
+  mycall12=mycall
+  hiscall12=hiscall
+  call msk144_hash_begin(mycall12,hiscall12)
+  call msk144_extra_calls(mycall12,hiscall12)
+  if(nutc.ne.s_utc) call msk144_extra_period(nutc,tsec)
+  call msk144_extra_signal(id2,cdat,pmax,pavg,lsilent)
+  if(.not.lsilent) then
+     call msk144_extra_pass(cdat,ntol,real(nrxfreq),ndepth,.true.,tsec,msg,how,nok,fest,tdec)
+     if(nok.gt.0 .and. how.eq.'F ') then         !WSJT-X's own decoding, in a window that is not WSJT-X's
+        call msk144_extra_screen_text(msg,lok)
+        if(.not.lok) nok=0
+     endif
+     if(nok.gt.0) then
+        if(n_told.lt.MXTOLD) then
+           n_told=n_told+1
+           s_told(n_told)=msg
+        endif
+        call msk144_extra_line(nutc,pmax,tsec+tdec,fest,msg,how,.true.,line)
+        call msk144_extra_note(msg,fest,msk144_extra_keeps(how))
+        call msk144_extra_keep(msg)                 !its calls, for the hash tables (finding 7)
+     endif
+  endif
+  call msk144_hash_commit()
+
+  return
+end subroutine msk144_second_window

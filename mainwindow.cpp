@@ -687,7 +687,6 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   connect (this, &MainWindow::mskWindow, m_mskDecoder, &Msk144Decoder::decode);
   connect (m_mskDecoder, &Msk144Decoder::decoded, this, &MainWindow::mskDecoded);
   connect (m_mskDecoder, &Msk144Decoder::periodEnd, this, &MainWindow::mskPeriodEnd);
-  connect (m_mskDecoder, &Msk144Decoder::secondLookDone, this, &MainWindow::mskSecondLookDone);   // (2026-11-30, finding 9)
   m_mskThread->start ();
   jttySetup ();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1a): JTTY's receiver in its thread, its lines, the Detector's feed
 
@@ -3349,13 +3348,9 @@ void MainWindow::monitor (bool state)
      at its start. */
   if (m_mskOwnTx && m_mskActive)
     {
-      if (!state)
-        {
-          Msk144Window second;             // (2026-11-29, step 3) the second look: asked before the close, handed over after it
-          bool const look {mskSecondLook (second)};
-          mskClosePeriod ();
-          if (look) Q_EMIT mskWindow (second);
-        }
+      /* (2026-12-16, MSK144_PLAN.md 23m) no second look of addition D any more: D looks in the period itself, its
+         windows between the first look's (Msk144Decoder::secondWindow ()) */
+      if (!state) mskClosePeriod ();
     }
   else mskNewRun ();
   if (state) {
@@ -6583,30 +6578,7 @@ void MainWindow::mskPost (int k)
   m_mskOpen = true;
   w.samples.resize (msk144::window);
   std::copy (newest - msk144::window, newest, w.samples.begin ());
-  if (m_mskDecoder) m_mskDecoder->receiving ();   // (2026-11-29) audio is arriving: a second look gives way to it
   Q_EMIT mskWindow (w);
-}
-
-/* CE3TSK 2026-11-29 (MSK144_PLAN.md step 3, addition D): the period that our own transmission is about to end, whole,
-   for the decoder's second look - asked BEFORE the period is closed (the feed's count is let go there) and handed
-   over AFTER it (monitor ()), so that it waits in the decoder's thread behind the period's last windows and its end.
-   False, and w left alone, when the second look is not switched on or not due (msk144feed.h).
-   (The review of step 3) It is told what the period's own windows were told - the calls AND what we were sending
-   while it was received. At first it got the calls of then with the QSO progress of now, which the sequencer's
-   pass at the period's end has usually moved on: after a CQ of ours was answered it was told "sending the report"
-   with no DX call, and no longer tried "CQ" on the very period we had called CQ in. */
-bool MainWindow::mskSecondLook (Msk144Window& w)
-{
-  m_mskLookUtc = -1;                   // (2026-11-30, finding 9) which period's second look is awaited: none, unless one is due
-  if (!m_mskDecoder || m_mskOf.run != m_mskRun
-      || !msk144::second_look_due (m_mskAdd, m_diskData, m_mskOpen || m_mskEndPosted, m_mskK0, m_mskLastK)) return false;
-  w = m_mskOf;                         // the period's time, dial, calls, additions and QSO progress, as its last window had them
-  w.samples.resize (m_mskLastK - m_mskK0);
-  std::copy (dec_data.d2 + m_mskK0, dec_data.d2 + m_mskLastK, w.samples.begin ());
-  w.second = true;
-  w.secondWatch = m_mskDecoder->watch ();
-  m_mskLookUtc = w.utc;                // its recording waits for what the look gives (mskPeriodEnd (), mskSecondLookDone ())
-  return true;
 }
 
 /* the period whose windows have been handed over is over: its end follows them to the decoder's thread, and comes
@@ -6658,11 +6630,6 @@ void MainWindow::mskNewRun ()
 {
   ++m_mskRun;
   if (m_mskDecoder) m_mskDecoder->setRun (m_mskRun);
-  /* (2026-11-30, the code review's finding 2) and a second look under way ends at its next window: it is of the run
-     that has ended. The run alone did not end it - its lines were passed over, but the look went on to the period's
-     last window, on a slow machine or a wide F Tol for seconds: through a band change, and through the program's
-     close, where the decoder's thread is waited for (five seconds) and its FFT plans are freed behind it. */
-  if (m_mskDecoder) m_mskDecoder->receiving ();   // (finding 2) the watch a second look reads at every window
   m_mskLines.clear ();
   m_mskOpen = false;                   // the period that was being received is of the run that has ended
   m_mskEndPosted = false;
@@ -6673,8 +6640,6 @@ void MainWindow::mskNewRun ()
   m_mskSeqOver = true;                 // (2026-11-19, 3.-275 P2) and the sequencer's flags are of what was received before
   m_mskAudio.clear ();                 // (step 1b) and so is its recording
   m_mskSaveAudio.clear (); m_mskSaveUtc = -1;
-  m_mskLookUtc = -1;                   // (2026-11-30) no second look is awaited, and no period has shown a line
-  m_mskShownUtc = -1;
 }
 
 // a recording that File > Open has read, through the decoder as if it were being received: every window it holds
@@ -6715,26 +6680,15 @@ void MainWindow::mskDecoded (QString const& line, Msk144Window const& of)
   bool const jt9Replay {m_decodeReplay};
   m_decodeOrigin = decode_origin::Origin {of.dial, QStringLiteral ("MSK144")};
   m_decodeReplay = of.replay;
-  /* CE3TSK 2026-11-29 (MSK144_PLAN.md step 3, addition D): a line of the second look is of a period whose end has been
-     told and whose pass the sequencer has had - it comes while we transmit. It is no first line of a period (the
-     flags stay: let go, the transmission under way would ask the sequencer once more, the review 3.-274's P2), it
-     moves no decode moment, and it stands under its period's lines with no separator before it and with the one
-     before the next period's first line still to come. Shown and filed as every line; what it says is on the
-     screen and in the QSO history for the next pass, as a line of FT8's background is. */
-  /* (2026-11-30, the code review's finding 10) "under its period's lines" - when the period has shown one. A period
-     that gave no line while it was received has drawn no separator: its second look's line stood under the block of
-     an older period. Such a line draws the separator itself (m_blankLine is as the period's end left it), and the
-     one before the next period's first line is still to come all the same. m_mskShownUtc: the period whose
-     separator has been drawn. */
-  bool const blank {m_blankLine};
-  if (of.second) { if (of.utc == m_mskShownUtc) m_blankLine = false; }
-  else mskSequencerPeriodBegin ();     // (2026-11-19) the first line of a period: the flags of the one before are let go
-  bool const toDraw {m_blankLine};     // (2026-11-30) shown, this line draws its period's separator
-  m_mskLines << (msk144::display_line (line) + '\n').toUtf8 ();   // UTF-8, as readFromStdout () reads: the cross of a known message found in the second look
-  if (!of.second) mskDecodeMoment (of.utc, of.replay);   // the sequencer may be asked on this line
+  /* (2026-12-16, MSK144_PLAN.md 23m; the operator: D's lines "like the period's lines") every line is of the period
+     it was received in - since D looks in the period itself (Msk144Decoder::secondWindow ()), its line with D's mark
+     '|' too: the first line of a period lets the flags of the one before go, and every line may ask the sequencer.
+     Until 2026-12-16 a line of D's second look came while we transmitted, after the period's pass, and stood apart
+     from that (the review 3.-274's P2, finding 10). */
+  mskSequencerPeriodBegin ();          // (2026-11-19) the first line of a period: the flags of the one before are let go
+  m_mskLines << (msk144::display_line (line) + '\n').toUtf8 ();   // UTF-8, as readFromStdout () reads: the cross of a known message D found
+  mskDecodeMoment (of.utc, of.replay);   // the sequencer may be asked on this line
   readFromStdout ();
-  if (toDraw && !m_blankLine) m_mskShownUtc = of.utc;   // this line drew its period's separator
-  if (of.second) m_blankLine = blank;
   m_decodeOrigin = jt9Origin;
   m_decodeReplay = jt9Replay;
 }
@@ -6810,30 +6764,7 @@ void MainWindow::mskPeriodEnd (Msk144Window const& of, int lines)
      unlike theirs not from the audio buffer, which the next period is already filling. */
   if (!of.replay && of.utc == m_mskSaveUtc && !m_mskSaveAudio.isEmpty ())
     {
-      /* (2026-11-30, the code review's finding 9) Save decoded, no line yet, and the period has gone to the decoder's
-         second look (mskSecondLook ()): the recording waits for what the look gives - mskSecondLookDone () decides.
-         At first it was decided here, before the look had run, and a period whose only line came from the second
-         look was thrown away with its decode on the screen. A look that never reports (it gave way before it
-         began) leaves the recording to the next period's, or to a new run: not kept, as a period without a line. */
-      bool const held {1 == m_saveWav && lines < 1 && of.utc == m_mskLookUtc};
-      if (!held)
-        {
-          if (m_saveWav == 2 || (m_saveWav == 1 && lines > 0)) mskSaveRecording (of);
-          m_mskSaveAudio.clear (); m_mskSaveUtc = -1;
-        }
-    }
-}
-
-/* (2026-11-30, finding 9) the decoder's second look of a period is done, with so many lines: a recording that
-   waited for it (mskPeriodEnd ()) is kept when the look gave one, and let go when not. */
-void MainWindow::mskSecondLookDone (Msk144Window const& of, int lines)
-{
-  if (of.run != m_mskRun) return;
-  if (of.utc == m_mskLookUtc) m_mskLookUtc = -1;
-  if (m_config.write_decoded_debug ())
-    writeToALLTXT (QString {"MSK144 period %1, the second look: %2 line(s)"}.arg (of.utc, 6, 10, QChar {'0'}).arg (lines));
-  if (!of.replay && of.utc == m_mskSaveUtc && !m_mskSaveAudio.isEmpty ())
-    {
+      /* (2026-12-16) D's lines are among the period's (lines counts them): no second look to wait for any more */
       if (m_saveWav == 2 || (m_saveWav == 1 && lines > 0)) mskSaveRecording (of);
       m_mskSaveAudio.clear (); m_mskSaveUtc = -1;
     }

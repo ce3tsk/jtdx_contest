@@ -16,6 +16,10 @@
 !   - 2026-11-29 (MSK144_PLAN.md step 3): when the caller has switched the second look on (msk144_extra_set), the
 !     period goes through it after its last window, as in the running program when our transmission follows, and
 !     its lines are printed after the period's own. Off: nothing is called.
+!   - 2026-12-16 (MSK144_PLAN.md 23m; the operator: "D becomes in-period"): D's windows - a quarter of a window after
+!     the first look's - in the period itself, each a step behind the first look: D's window j after the first look's
+!     window j+1 (msk144_second_window), its line after that window's. As in the running program (Msk144Decoder):
+!     a D window only between two windows of the first look, none after the last. The look after the period is gone.
 
 subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_in,hiscall_in,lshmsg,data_dir,   &
      message_count)
@@ -49,25 +53,9 @@ subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_i
   ! local variables
   integer :: sample_count
   integer :: position
-  integer, parameter :: MAXSECOND = 20
-  character(len = 80) :: second(MAXSECOND)
-  integer :: nsecond, isecond, nwatch
-
-  ! (2026-11-30, the code review's finding 12) msk144_second has a VOLATILE dummy - the program's decoder object hands
-  ! it a counter that another thread counts on - and Fortran asks for an explicit interface where such a routine is
-  ! called: this one called it through an implicit one, which gfortran let pass. The dummies as
-  ! lib/msk144/msk144_extra.f90 declares them (test/msk144_wiring.sh holds the two texts to each other).
-  interface
-    subroutine msk144_second(id2,npts,nutc,ntol,nrxfreq,ndepth,mycall,hiscall,nwatch,nwatch0,tlate,nmax,lines,nlines)
-      integer, intent(in) :: npts,nutc,ntol,nrxfreq,ndepth,nmax,nwatch0
-      integer*2, intent(in) :: id2(npts)
-      character(len=*), intent(in) :: mycall,hiscall
-      integer, volatile :: nwatch
-      real, intent(in) :: tlate
-      character(len=80), intent(out) :: lines(nmax)
-      integer, intent(out) :: nlines
-    end subroutine msk144_second
-  end interface
+  integer*2 :: dwin(BLOCK_SIZE)                   !(2026-12-16) D's window: a quarter of a window after the last but one
+  integer :: kd
+  external :: msk144_second_window
 
   bshmsg = lshmsg
   btrain = .false.
@@ -93,15 +81,17 @@ subroutine decode_msk144(audio_samples,ntrperiod,nutc,ntol,nfqso,ndepth,mycall_i
       1001 format(a80)
       message_count = message_count + 1
     end if
-  end do
-
-  nwatch = 0
-  call msk144_second(audio_samples, sample_count, nutc, ntol, nfqso, ndepth, mycall, hiscall, nwatch, 0, 0.0, &
-    MAXSECOND, second, nsecond)
-  do isecond = 1, nsecond
-    line = second(isecond)(1:index(second(isecond), char(0))-1)
-    write(*, 1001) line
-    message_count = message_count + 1
+    ! (2026-12-16) D's window that lies in this window and the one before it: what the first look reads there is told
+    kd = position - STEP_SIZE + BLOCK_SIZE / 4
+    if (kd .ge. 1) then
+      dwin = audio_samples(kd : kd + BLOCK_SIZE - 1)
+      call msk144_second_window(dwin, nutc, kd / REAL(SAMPLING_RATE), ntol, nfqso, ndepth, mycall, hiscall, line)
+      if (line(1:1) .ne. char(0)) then
+        line = line(1:index(line, char(0))-1)
+        write(*, 1001) line
+        message_count = message_count + 1
+      end if
+    end if
   end do
 
   return
