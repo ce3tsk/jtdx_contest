@@ -290,7 +290,8 @@ namespace msk144
      any count; the time is not, and the best count is the machine's: Auto takes a thread for every two processors,
      four where there are four, eight at most (lib/msk144/msk144_threads.f90, where the measurements are named).
      (2026-12-17, MSK144_PLAN.md 23p) The additions' candidate places scale with it: FT8's Auto for two processors a
-     thread of the searches - 12 for 8, 6 for 4, one for one (msk144_place_threads). */
+     thread of the searches - 12 for 8, 6 for 4, one for one -, never more than FT8's Auto for the machine
+     (msk144_place_rule, msk144_place_threads). */
   constexpr int max_threads = 8;
   inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
 

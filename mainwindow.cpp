@@ -1728,7 +1728,7 @@ void MainWindow::writeSettings()
   iniOnly ("SuperFoxTol", m_superFoxTol, 50);
   iniOnly ("SuperFoxFreq", m_superFoxBase, 750);
   iniOnly ("ShowOTP", m_showOTP, false);
-  iniOnly ("MSK144Enabled", m_mskEnabled, false);   // CE3TSK 2026-11-19 (TODO.md 3.-277): kept where it is on, never written off
+  iniOnly ("MSK144Enabled", m_mskEnabled, true);    // CE3TSK 2026-11-19 (TODO.md 3.-277); 2026-12-17: on by default - kept where it is off, never written on
   iniOnly ("Q65Enabled", m_q65Enabled, false);      // CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): the same
   iniOnly ("JTTYEnabled", m_jttyEnabled, false);    // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): the same
   m_settings->setValue("JTTYFTol",m_jttyFTol);      // Decode > JTTY decoding
@@ -2074,8 +2074,10 @@ void MainWindow::readSettings()
 
   /* CE3TSK 2026-11-19 (TODO.md 3.-277): MSK144 switched on in this profile? Read HERE, before the stored mode is
      judged: not offered, "MSK144" is a name the program does not have. The Mode menu's entries were set by
-     applyContestLock () in the constructor, before the key was known - set again now. */
-  m_mskEnabled=m_settings->value("MSK144Enabled",false).toBool();
+     applyContestLock () in the constructor, before the key was known - set again now. (2026-12-17, the operator:
+     "let's enable MSK144 by default, i.e. remove the grey out so that it can run without any ini setting") On when
+     the ini does not say: only a profile whose ini says MSK144Enabled=false has the mode greyed. */
+  m_mskEnabled=m_settings->value("MSK144Enabled",true).toBool();
   m_q65Enabled=m_settings->value("Q65Enabled",false).toBool();   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's key, the same way
   m_jttyEnabled=m_settings->value("JTTYEnabled",false).toBool();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): JTTY's key, the same way
   modeEntriesEnable (m_contest.running);

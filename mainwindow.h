@@ -843,8 +843,9 @@ private:
      short message has room for (msk144feed.h, sh_fits). */
   bool m_mskSh = false;
   /* (2026-11-19, TODO.md 3.-277) MSK144 switched on in this profile: [Common] MSK144Enabled, no control in the GUI.
-     Off, the mode is not offered (modetiming.h mode_offered ()): its entry and button greyed, no way into it. */
-  bool m_mskEnabled = false;
+     Off, the mode is not offered (modetiming.h mode_offered ()): its entry and button greyed, no way into it.
+     (2026-12-17, the operator) On when the ini does not say: MSK144 needs no key any more. */
+  bool m_mskEnabled = true;
   /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65 - WSJT-X 3.3.0-beta11's decoder in the decoder process (lib/q65/),
      entered at each period's end as FT8's. The period and the sub-mode are the operator's (Decode > Q65 decoding);
      q65mode.h holds the mode's numbers. [Common] Q65Enabled, no control in the GUI: off, the mode is not offered. */

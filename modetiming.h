@@ -185,7 +185,10 @@ inline bool messages_77bit (QString const& mode)
  * says [Common] MSK144Enabled=true (a key with no control in the GUI, off when it is not there). Not offered, the
  * Mode menu's entry and the mode row's button are greyed and the name is one the program does not have: a stored or
  * parked "MSK144" starts in FT8, a schedule's entry is skipped. Everything asks this one question
- * (MainWindow::modeOffered ()); with the key on the program is the one it was before the key. */
+ * (MainWindow::modeOffered ()); with the key on the program is the one it was before the key.
+ * (2026-12-17, the operator: "let's enable MSK144 by default, i.e. remove the grey out so that it can run without any
+ * ini setting") The key is ON when it is not there now (MainWindow::readSettings ()): MSK144 is offered in every
+ * profile but one whose ini says [Common] MSK144Enabled=false. The rule here is the same. */
 /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): Q65 the same way, behind [Common] Q65Enabled - the mode is
  * being built and has not been on the air. */
 /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): JTTY the same way, behind [Common] JTTYEnabled - WSJT-X has
