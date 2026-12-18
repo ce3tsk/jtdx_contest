@@ -38,7 +38,10 @@
 ! Every constant below is a SETTING, read once from the environment (JTDX_MSK144_*): nothing here has been measured
 ! on real meteor-scatter traffic, only on simulated pings and on audio without MSK144 (MSK144_PLAN.md section 21).
 !
-! One caller at a time, the windows in their order - as mskrtd (msk144_window.f90, msk144decoder.h).
+! One caller at a time, the windows in their order - as mskrtd (msk144_window.f90, msk144decoder.h). Inside a window
+! the candidate places are tried side by side since 2026-12-17, as many as the threads of the MSK144 searches
+! (msk144_extra_search, msk144_extra_place; MSK144_PLAN.md 23o), and taken in their order: the lines are those of
+! one thread.
 
 module msk144_extra_mod
 
@@ -131,6 +134,24 @@ module msk144_extra_mod
   integer :: c_odd=0                             !with F off: a message WSJT-X's own decoding gave HERE and not there
   real :: c_zmax=0.0, c_zmaxpart=0.0
   integer :: c_skip=0                            !a find the period had told already: the pass went on behind it
+! (2026-12-17, MSK144_PLAN.md 23o) the counts a candidate place adds to: each thread its own, for the places are tried
+! side by side; a place's share is handed back and the pass adds it when its order reaches the place
+!$omp threadprivate(c_frame,c_ap,c_osd,c_hint,c_bad,c_zmax,c_zmaxpart)
+  logical :: mx_warm=.false.                     !WSJT-X's routines that fill tables on their first call have had it
+
+! ---- what one candidate place of a window gave (msk144_extra_place)
+  type mx_place
+     integer :: kind=0                            !1 a find, 2 a message the period has told (the place is that
+                                                 !station's), 0 nothing
+     character(len=37) :: msg=' '
+     character(len=2) :: how='  '
+     real :: fest=0.0, tdec=0.0                   !a find's frequency and moment in the window
+     integer :: nbad=99                           !the place's best frame, for E: its wrong sync bits, eye, soft bits,
+     real :: eye=0.0, soft(144)=0.0, hz=0.0, t=0.0 !frequency and moment in the period
+     integer :: ntold=0                           !finds the period had told
+     integer :: cnt(13)=0                         !what it added to c_frame, c_ap, c_osd, c_hint, c_bad(0:8)
+     real :: zm(2)=0.0                            !its largest c_zmax and c_zmaxpart
+  end type mx_place
 
 contains
 
@@ -767,7 +788,6 @@ end subroutine msk144_extra_screen_text
 subroutine msk144_extra_frame(ct,hz,msg,how,nok,softbits,nbad,eye)
 
   use msk144_extra_mod
-  use packjt77, only : nlast_calls
   implicit none
   complex, intent(inout) :: ct(NSPM)
   real, intent(in) :: hz
@@ -777,15 +797,14 @@ subroutine msk144_extra_frame(ct,hz,msg,how,nok,softbits,nbad,eye)
   real, intent(out) :: softbits(144),eye
   integer, parameter :: s8(8)=(/-1,1,1,1,-1,-1,1,-1/)
   real :: sav,s2av,ssig
-  integer :: nsucc,hard(144),nsaved
+  integer :: nsucc,hard(144)
 
   nok=0
   how='  '
   msg=' '
   c_frame=c_frame+1
-  nsaved=nlast_calls(1)
-  call msk144decodeframe(ct,softbits,msg,nsucc)
-  nlast_calls(1)=nsaved                          !its calls are saved when its line is made (msk144_extra_keep), not here
+  call msk144decodeframe(ct,softbits,msg,nsucc)  !into slice 25 (msk144_extra_pass): its calls go in when its line is
+                                                 !made (msk144_extra_keep), not here
   if(nsucc.gt.0) then
      nok=1
      how='F '
@@ -1159,13 +1178,51 @@ subroutine msk144_extra_sum(softbits,nbad,eye,hz,t,lwide,msg,nok)
   return
 end subroutine msk144_extra_sum
 
-! One window - its analytic signal, eight frames - through the additions that are switched on. WSJT-X's own order:
-! the places of the squared-signal search first (three frames around each, six ways of adding them, two sync peaks,
-! three sample offsets), then the long averages over the window (depth 2: two, depth 3: four). lwide: the second
-! look's search (D). tabs is the window's moment in the period. Back: nok 1 and the message, its frequency, its
-! moment in the window, and how it was found.
+! One window - its analytic signal, eight frames - through the additions that are switched on (msk144_extra_search).
+! lwide: the second look's search (D). tabs is the window's moment in the period. Back: nok 1 and the message, its
+! frequency, its moment in the window, and how it was found.
+! (2026-12-17, MSK144_PLAN.md 23o) Around the search. Its candidate places are tried side by side, and WSJT-X's
+! frame decoder unpacks what it reads into slice 1 - the slice of the window's lines, whose list of calls the
+! window's end merges into the hash tables (msk144_hash.f90): threads at once would write it together. In the pass
+! it unpacks into slice 25 (msk_frame_slice), which keeps nothing, as the screen's unpacking always has
+! (msk144_extra_screen); the calls of a message that is printed go in with its line (msk144_extra_keep, finding 7).
+! And the recent calls - each thread's own list (packjt77), which MSK40's short messages are matched against
+! (msk40decodeframe, update_msk40_hasharray) - are left as the pass found them: every unpacking put the calls of
+! what it read there, of candidates the pass then refused (the judge, a priori's rules, a message the period had
+! told) too, and on threads the list would have depended on the thread a place ran on. Reproduced first, on the
+! build before: after a window of a message the period had told - no line - the list held its two calls
+! (test/fortran/msk144_extra_unit, section 9).
 subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tdec)
 
+  use msk144_extra_mod, only : NFFT1
+  use msk144_threads_mod, only : msk_frame_slice
+  use packjt77, only : recent_calls
+  implicit none
+  complex, intent(in) :: cdat(NFFT1)
+  integer, intent(in) :: ntol,ndepth
+  real, intent(in) :: fc,tabs
+  logical, intent(in) :: lwide
+  character(len=37), intent(out) :: msg
+  character(len=2), intent(out) :: how
+  integer, intent(out) :: nok
+  real, intent(out) :: fest,tdec
+  character(len=13) :: recent(size(recent_calls))
+
+  recent=recent_calls
+  msk_frame_slice=25
+  call msk144_extra_search(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tdec)
+  msk_frame_slice=1
+  recent_calls=recent
+
+  return
+end subroutine msk144_extra_pass
+
+! The pass itself, in WSJT-X's own order: the places of the squared-signal search first (three frames around each,
+! six ways of adding them, two sync peaks, three sample offsets: msk144_extra_place), then the long averages over the
+! window (depth 2: two, depth 3: four), then E.
+subroutine msk144_extra_search(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tdec)
+
+!$ use omp_lib
   use msk144_extra_mod
   implicit none
   complex, intent(in) :: cdat(NFFT1)
@@ -1176,20 +1233,23 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
   character(len=2), intent(out) :: how
   integer, intent(out) :: nok
   real, intent(out) :: fest,tdec
-  integer, parameter :: navpatterns(3,6)=reshape((/0,1,0, 1,0,0, 0,0,1, 1,1,0, 0,1,1, 1,1,1/),(/3,6/))
   integer, parameter :: iavpatterns(8,4)=reshape((/1,1,1,1,0,0,0,0, 0,0,1,1,1,1,0,0, 1,1,1,1,1,0,0,0,   &
        1,1,1,1,1,1,1,0/),(/8,4/))
   real, parameter :: xmc(4)=(/2.0,4.5,2.5,3.5/)
-  complex :: c3(3*NSPM),c8(8*NSPM),c(NSPM),ct(NSPM)
-  integer :: ncmax,ndet,nstart(2*MXCAND),icand,ib,ie,iav,navmask(3),iavmask(8),npkloc(10),nsync,ipk,is,ic0,npeaks
+  complex :: c8(8*NSPM),c(NSPM),ct(NSPM)
+  integer :: ncmax,ndet,nstart(2*MXCAND),icand,iav,iavmask(8),npkloc(10),nsync,ipk,is,ic0,npeaks
   integer :: nfirst,nleft,ileft(2*MXCAND),ndet2,nstart2(MXCAND),i,j
   integer, external :: msk144_try_start   ! (2026-12-16) where a frame is tried around a sync peak: msk144_tries.f90
+  integer, external :: msk144_search_threads
   real :: ferrs2(MXCAND)
   logical :: lmore
-  integer :: nbad,candbad,winbad,syncbad,npat,navg,ntol0
-  real :: ferrs(2*MXCAND),thr,thr2,fo,xmax,soft(144),eye,candsoft(144),candeye,candhz,candt,syncsoft(144),synceye
+  integer :: nbad,candbad,winbad,npat,navg
+  real :: ferrs(2*MXCAND),thr,thr2,xmax,soft(144),eye,candsoft(144),candeye,candhz
   real :: winsoft(144),wineye,winhz,wint,deltaf,tframe,t
   logical :: lsingle
+  type(mx_place) :: pl(2*MXCAND)                 !what each place gave
+  logical :: done(2*MXCAND)                      !... once it has been tried
+  integer :: nthr,nw,iw,iwave(2*MXCAND)
 
   nok=0
   msg=' '
@@ -1209,17 +1269,26 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
 
   call msk144_extra_cand(cdat,8*NSPM,ntol,fc,ncmax,thr,thr2,ndet,nstart(1:MXCAND),ferrs(1:MXCAND))
   npeaks=2
-  ntol0=8
-  deltaf=2.0
 ! (2026-11-30, the code review's finding 4) the places, one after the other. Where a message is found that the period
 ! has told already (mx_told), the place is that station's: it is left at once, places within a frame of it are
 ! passed over - and when the list is through, the places BEHIND it are asked for, once: the list was filled with
 ! that station's ping (five places 18 ms apart on a strong one), and another station in the window had no place in
 ! it. With no told message met, the list and its order are what they were.
+! (2026-12-17, MSK144_PLAN.md 23l candidate 1, 23o) ... and side by side. A place's work reads only the window and
+! what the period has told, and neither changes during the pass: the places are tried in WAVES - this one and the
+! next ones the places told so far do not pass over, as many as there are threads (Decode > MSK144 decoding >
+! Threads, -j: msk144_search_threads), each on one thread (msk144_extra_place) - and what each gave is taken here
+! in the places' order, by the rules above: the first find is the pass's, a told station's place is left and the
+! places within a frame of it passed over, the best frame kept for E. A place the order does not reach counts for
+! nothing: its counts are handed back, and added here when the order reaches it. On one thread a wave is one
+! place - the work and the order of before. What it changes in time, and that it changes no line, measured
+! 2026-12-17: MSK144_PLAN.md 23o.
   nfirst=ndet
   nleft=0
   lmore=.false.
   s_skipped=.false.
+  done=.false.
+  nthr=msk144_search_threads(2*MXCAND)
   icand=0
   cand: do
      icand=icand+1
@@ -1237,66 +1306,49 @@ subroutine msk144_extra_pass(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,tde
      do i=1,nleft
         if(abs(nstart(icand)-ileft(i)).lt.NSPM) cycle cand
      enddo
-     ib=max(1,nstart(icand)-NSPM)
-     ie=ib-1+3*NSPM
-     if( ie .gt. 8*NSPM ) then
-        ie=8*NSPM
-        ib=ie-3*NSPM+1
-     endif
-     c3=cdat(ib:ie)
-     fo=fc+ferrs(icand)
-     t=(nstart(icand)+NSPM/2)/12000.0
-     candbad=99; candeye=0.0; candhz=fo; candt=tabs+t
-     do iav=1,6
-        navmask=navpatterns(1:3,iav)
-        call msk144sync(c3,3,ntol0,deltaf,navmask,npeaks,fo,fest,npkloc,nsync,xmax,c)
-        if(nsync.eq.0) cycle
-        syncbad=99; synceye=0.0
-        do ipk=1,npeaks
-           do is=1,3
-              ic0=msk144_try_start(npkloc(ipk),is)   !CE3TSK 2026-12-16: 3.0.2's tries (msk144_tries.f90)
-              ct=cshift(c,ic0-1)
-              call msk144_extra_frame(ct,fest,msg,how,nok,soft,nbad,eye)
-              if(nok.gt.0) then
-                 if(.not.mx_told()) then
-                    tdec=t
-                    return
-                 endif
-                 nleft=nleft+1                    !told already: no find - and the place is that station's, left at once
-                 ileft(nleft)=nstart(icand)
-                 cycle cand
-              endif
-              if(nbad.lt.syncbad .or. (nbad.eq.syncbad .and. eye.gt.synceye)) then
-                 syncbad=nbad; synceye=eye; syncsoft=soft
-              endif
+     if(.not.done(icand)) then                   !a wave, from this place on
+        nw=0
+        wave: do j=icand,ndet
+           if(done(j)) cycle
+           do i=1,nleft
+              if(abs(nstart(j)-ileft(i)).lt.NSPM) cycle wave
            enddo
-        enddo
-        if(iand(mx_on,MX_A).ne.0 .and. syncbad.le.8) then
-           call msk144_extra_ap(syncsoft,syncbad,msg,how,nok)
-           if(nok.gt.0) then
-              if(.not.mx_told()) then
-                 tdec=t
-                 return
-              endif
-           endif
+           nw=nw+1
+           iwave(nw)=j
+           if(nw.ge.nthr) exit wave
+        enddo wave
+        if(nw.gt.1) then
+           call msk144_extra_ready()
+!$omp parallel do num_threads(nw) schedule(static,1) default(shared) private(iw)
+           do iw=1,nw
+!$            call omp_set_num_threads(1)         !a place's msk144sync on its own thread
+              call msk144_extra_place(cdat,nstart(iwave(iw)),ferrs(iwave(iw)),fc,tabs,lwide,pl(iwave(iw)))
+           enddo
+!$omp end parallel do
+        else
+           call msk144_extra_place(cdat,nstart(icand),ferrs(icand),fc,tabs,lwide,pl(icand))
         endif
-        if(syncbad.lt.candbad .or. (syncbad.eq.candbad .and. synceye.gt.candeye)) then
-           candbad=syncbad; candeye=synceye; candsoft=syncsoft; candhz=fest
-        endif
-     enddo
-     if(iand(mx_on,MX_B).ne.0 .and. candbad.le.4) then
-        call msk144_extra_osd(candsoft,candbad,candeye,msg,nok)
-        if(nok.gt.0) then
-           how='B '
-           if(.not.mx_told()) then
-              fest=candhz
-              tdec=t
-              return
-           endif
-        endif
+        done(iwave(1:nw))=.true.
      endif
-     if(candbad.lt.winbad .or. (candbad.eq.winbad .and. candeye.gt.wineye)) then
-        winbad=candbad; wineye=candeye; winsoft=candsoft; winhz=candhz; wint=candt
+     c_frame=c_frame+pl(icand)%cnt(1); c_ap=c_ap+pl(icand)%cnt(2); c_osd=c_osd+pl(icand)%cnt(3)
+     c_hint=c_hint+pl(icand)%cnt(4); c_bad=c_bad+pl(icand)%cnt(5:13)
+     c_zmax=max(c_zmax,pl(icand)%zm(1)); c_zmaxpart=max(c_zmaxpart,pl(icand)%zm(2))
+     if(pl(icand)%ntold.gt.0) then               !finds the period had told: the pass went on behind them
+        c_skip=c_skip+pl(icand)%ntold
+        s_skipped=.true.
+     endif
+     if(pl(icand)%kind.eq.1) then                !a find: the pass's
+        msg=pl(icand)%msg; how=pl(icand)%how; fest=pl(icand)%fest; tdec=pl(icand)%tdec
+        nok=1
+        return
+     endif
+     if(pl(icand)%kind.eq.2) then                !told already: the place is that station's, left at once
+        nleft=nleft+1
+        ileft(nleft)=nstart(icand)
+        cycle cand
+     endif
+     if(pl(icand)%nbad.lt.winbad .or. (pl(icand)%nbad.eq.winbad .and. pl(icand)%eye.gt.wineye)) then
+        winbad=pl(icand)%nbad; wineye=pl(icand)%eye; winsoft=pl(icand)%soft; winhz=pl(icand)%hz; wint=pl(icand)%t
      endif
   enddo cand
 
@@ -1384,7 +1436,150 @@ contains
     endif
   end function mx_told
 
-end subroutine msk144_extra_pass
+end subroutine msk144_extra_search
+
+! (2026-12-17, MSK144_PLAN.md 23o) One candidate place of a window, as msk144_extra_search tried each in turn until
+! then, unchanged: three frames around it, six ways of adding them, two sync peaks, three starts each - WSJT-X's
+! decoding and C on every frame, A on each way's best frame, B on the place's best. It reads the window and what the
+! period has told and writes nothing the pass or another place reads, so places are tried side by side with it.
+! Back in p: a find, a message the period has told, or nothing; the place's best frame for E; and what it added to
+! this thread's counts - which are left as they were: the pass adds the shares of the places its order reaches.
+subroutine msk144_extra_place(cdat,nst,ferr,fc,tabs,lwide,p)
+
+  use msk144_extra_mod
+  implicit none
+  complex, intent(in) :: cdat(NFFT1)
+  integer, intent(in) :: nst
+  real, intent(in) :: ferr,fc,tabs
+  logical, intent(in) :: lwide
+  type(mx_place), intent(out) :: p
+  integer :: s_frame,s_ap,s_osd,s_hint,s_bad(0:8)
+  real :: s_zmax,s_zpart
+
+  s_frame=c_frame; s_ap=c_ap; s_osd=c_osd; s_hint=c_hint; s_bad=c_bad; s_zmax=c_zmax; s_zpart=c_zmaxpart
+  c_zmax=-huge(1.0); c_zmaxpart=-huge(1.0)
+  call mx_work()
+  p%cnt(1)=c_frame-s_frame; p%cnt(2)=c_ap-s_ap; p%cnt(3)=c_osd-s_osd; p%cnt(4)=c_hint-s_hint; p%cnt(5:13)=c_bad-s_bad
+  p%zm(1)=c_zmax; p%zm(2)=c_zmaxpart
+  c_frame=s_frame; c_ap=s_ap; c_osd=s_osd; c_hint=s_hint; c_bad=s_bad; c_zmax=s_zmax; c_zmaxpart=s_zpart
+
+  return
+
+contains
+
+  subroutine mx_work()
+    integer, parameter :: navpatterns(3,6)=reshape((/0,1,0, 1,0,0, 0,0,1, 1,1,0, 0,1,1, 1,1,1/),(/3,6/))
+    integer, external :: msk144_try_start
+    complex :: c3(3*NSPM),c(NSPM),ct(NSPM)
+    integer :: ib,ie,iav,navmask(3),npkloc(10),nsync,ipk,is,ic0,nok,nbad,syncbad,candbad,npeaks,ntol0
+    real :: fo,fest,xmax,soft(144),eye,syncsoft(144),synceye,candsoft(144),candeye,candhz,t,deltaf
+
+    npeaks=2
+    ntol0=8
+    deltaf=2.0
+    ib=max(1,nst-NSPM)
+    ie=ib-1+3*NSPM
+    if( ie .gt. 8*NSPM ) then
+       ie=8*NSPM
+       ib=ie-3*NSPM+1
+    endif
+    c3=cdat(ib:ie)
+    fo=fc+ferr
+    fest=fc
+    t=(nst+NSPM/2)/12000.0
+    candbad=99; candeye=0.0; candsoft=0.0; candhz=fo
+    do iav=1,6
+       navmask=navpatterns(1:3,iav)
+       call msk144sync(c3,3,ntol0,deltaf,navmask,npeaks,fo,fest,npkloc,nsync,xmax,c)
+       if(nsync.eq.0) cycle
+       syncbad=99; synceye=0.0
+       do ipk=1,npeaks
+          do is=1,3
+             ic0=msk144_try_start(npkloc(ipk),is)   !CE3TSK 2026-12-16: 3.0.2's tries (msk144_tries.f90)
+             ct=cshift(c,ic0-1)
+             call msk144_extra_frame(ct,fest,p%msg,p%how,nok,soft,nbad,eye)
+             if(nok.gt.0) then
+                p%kind=2                       !told already: no find - and the place is that station's
+                if(.not.mx_told()) then
+                   p%kind=1; p%fest=fest; p%tdec=t
+                endif
+                return
+             endif
+             if(nbad.lt.syncbad .or. (nbad.eq.syncbad .and. eye.gt.synceye)) then
+                syncbad=nbad; synceye=eye; syncsoft=soft
+             endif
+          enddo
+       enddo
+       if(iand(mx_on,MX_A).ne.0 .and. syncbad.le.8) then
+          call msk144_extra_ap(syncsoft,syncbad,p%msg,p%how,nok)
+          if(nok.gt.0) then
+             if(.not.mx_told()) then
+                p%kind=1; p%fest=fest; p%tdec=t
+                return
+             endif
+          endif
+       endif
+       if(syncbad.lt.candbad .or. (syncbad.eq.candbad .and. synceye.gt.candeye)) then
+          candbad=syncbad; candeye=synceye; candsoft=syncsoft; candhz=fest
+       endif
+    enddo
+    if(iand(mx_on,MX_B).ne.0 .and. candbad.le.4) then
+       call msk144_extra_osd(candsoft,candbad,candeye,p%msg,nok)
+       if(nok.gt.0) then
+          p%how='B '
+          if(.not.mx_told()) then
+             p%kind=1; p%fest=candhz; p%tdec=t
+             return
+          endif
+       endif
+    endif
+    p%nbad=candbad; p%eye=candeye; p%soft=candsoft; p%hz=candhz; p%t=tabs+t
+  end subroutine mx_work
+
+! a find that the period has told already is none (msk144_extra_skip has the rule): counted, and the place goes on
+  logical function mx_told()
+    logical, external :: msk144_extra_skip
+    mx_told=msk144_extra_skip(p%msg,lwide)
+    if(mx_told) then
+       p%msg=' '
+       p%how='  '
+       p%ntold=p%ntold+1
+    endif
+  end function mx_told
+
+end subroutine msk144_extra_place
+
+! (2026-12-17, MSK144_PLAN.md 23o) Before places are tried side by side: the first calls of WSJT-X's routines that fill
+! tables of their own on their first call - msk144decodeframe and msk144sync (each makes its sync word +1 / -1 in
+! place: two threads at once would make it twice), osd128_90 (its generator matrix) - made here, on one thread; and
+! C's list of which remembered messages are the QSO's own (mx_memhint), which msk144_extra_known makes when it is
+! out of date - in the middle of a wave, on several threads at once.
+subroutine msk144_extra_ready()
+
+  use msk144_extra_mod
+  implicit none
+  complex :: c(NSPM),c3(3*NSPM)
+  real :: soft(144),llr(128),fest,xmax,dmin,deltaf,fc
+  integer*1 :: apmask(128),cw(128),dec77(77)
+  integer :: npkloc(10),nsync,nhard,nav(3),ndeep,ntol0,npeaks
+  character(len=37) :: m
+
+  if(s_memdirty) call mx_memhint()
+  if(mx_warm) return
+  mx_warm=.true.
+  c=0.0
+  call msk144decodeframe(c,soft,m,nsync)        !zeros: eight wrong sync bits, it returns before it unpacks
+  c3=0.0
+  nav=1
+  ntol0=8; deltaf=2.0; npeaks=2; fc=1500.0
+  call msk144sync(c3,3,ntol0,deltaf,nav,npeaks,fc,fest,npkloc,nsync,xmax,c)
+  llr=0.0
+  apmask=0
+  ndeep=1
+  call osd128_90(llr,apmask,ndeep,dec77,cw,nhard,dmin)
+
+  return
+end subroutine msk144_extra_ready
 
 ! The window's samples made into what the decoder works on, as mskrtd makes them: scaled to their own level, the
 ! analytic signal, and the power of each of the eight frames. lsilent: nothing in it.

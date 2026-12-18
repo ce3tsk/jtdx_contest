@@ -13,12 +13,16 @@
 !                          processors a core that is a thread a core; where it cannot tell it is WSJT-X's four.
 !   msk144_search_threads  what a search of nfreqs trial frequencies asks for now: the pick or Auto, no more than
 !                          OpenMP allows (OMP_NUM_THREADS), than there are frequencies, than MSKTMAX
+! (2026-12-17, MSK144_PLAN.md 23o) The same count tries the candidate places of the additions' pass side by side
+! (msk144_extra.f90); msk_frame_slice is the hash slice WSJT-X's frame decoder unpacks into - 1, the slice of the
+! window's lines, and 25 in that pass, where it runs on several threads at once and keeps nothing.
 !
 ! test/fortran/msk144_threads.f90, test/harness/mutation/msk144threads_mutants.py
 module msk144_threads_mod
   implicit none
   integer, parameter :: MSKTMAX=8        !msk144sync and msk40sync keep the results of eight threads
   integer, save :: mt_setting=0          !0 Auto, 1 to MSKTMAX as picked
+  integer, save :: msk_frame_slice=1     !msk144decodeframe's hash slice: 25 in the additions' pass (2026-12-17)
 end module msk144_threads_mod
 
 subroutine msk144_threads_set(n)

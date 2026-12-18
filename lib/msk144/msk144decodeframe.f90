@@ -1,6 +1,7 @@
 subroutine msk144decodeframe(c,softbits,msgreceived,nsuccess)
 !  use timer_module, only: timer
   use packjt77
+  use msk144_threads_mod, only : msk_frame_slice   ! CE3TSK 2026-12-17: the slice, 25 in the additions' pass
   parameter (NSPM=864)
   character*37 msgreceived
   character*77 c77
@@ -103,8 +104,10 @@ subroutine msk144decodeframe(c,softbits,msgreceived,nsuccess)
     if( (i3.eq.0.and.(n3.eq.1 .or. n3.eq.3 .or. n3.eq.4 .or. n3.gt.5)) .or. i3.eq.3 .or. i3.gt.5 ) then
         nsuccess=0 
     else 
-        call unpack77(c77,1,msgreceived,unpk77_success,1)   ! CE3TSK: this program's unpack77 names the slice whose
-                                                            ! hash list it writes to - 1; msk144_hash.f90 merges it
+        call unpack77(c77,1,msgreceived,unpk77_success,msk_frame_slice)   ! CE3TSK: this program's unpack77 names the slice whose
+                                                            ! hash list it writes to - 1; msk144_hash.f90 merges it.
+                                                            ! 2026-12-17: 25 in the additions' pass, which runs on
+                                                            ! several threads and keeps nothing (msk144_extra.f90)
         if(.not.unpk77_success) nsuccess=0
     endif
   endif
