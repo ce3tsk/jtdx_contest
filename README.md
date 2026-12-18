@@ -466,6 +466,15 @@ over a suite preset by preset and prints the decodes, the per-period seconds and
 periods finished inside the mode's reply deadline, beside the reference machine's numbers —
 so a claim can be checked, and a machine can be measured before choosing a preset for it.
 
+## How you can contribute
+
+- **Review a translation.** Native speakers can review the translations of the program and of the website at
+  [https://ce3tsk.com/review/](https://ce3tsk.com/review/) and send the resulting JSON file to
+  jtdx_contest@ce3tsk.com.
+- **Send recordings.** WAV file recordings of the modes still missing here — Q65, JTTY and others — and of
+  SuperFox are highly welcome. Please send them to jtdx_contest@ce3tsk.com and mention whether they may be
+  shared publicly.
+
 ---
 
 ## Upstream: JTDX v2.2.159
