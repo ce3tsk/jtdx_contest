@@ -8297,6 +8297,56 @@ QSO 数：%3
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Q65 呼び出し局のリストを消去してもよろしいですか?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>デフォルト: WSJT-X のデコーダー、追加処理なし</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>最良バランス: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>中程度の処理で最良: OSD + 二度目の確認</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>多い結果: OSD + 二度目の確認 + 事前情報</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>さらに多い結果: OSD + 二度目の確認 + 事前情報 + 候補の追加</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>最多結果: OSD + 二度目の確認 + 事前情報 + 候補の追加 + 既知のメッセージ + ピングの加算</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>デフォルト</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>多い結果</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>さらに多い結果</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>カスタム — MSK144のデコード設定がどのプリセットにも一致しません</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

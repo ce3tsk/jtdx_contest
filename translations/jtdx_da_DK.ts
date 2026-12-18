@@ -8302,6 +8302,56 @@ Fortsæt denne log, eller start en ny?</translation>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Er du sikker på, at du vil slette listen over Q65-kaldere?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>standard: WSJT-X's dekoder, ingen tilføjelser</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>bedste værdi: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>bedste middelindsats: OSD + andet blik</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>høje resultater: OSD + andet blik + a priori</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>højere resultater: OSD + andet blik + a priori + flere kandidater</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>flest resultater: OSD + andet blik + a priori + flere kandidater + kendte beskeder + pings lagt sammen</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>standard</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>høje resultater</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>højere resultater</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - MSK144's afkodningsindstillinger svarer ikke til nogen forudindstilling</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

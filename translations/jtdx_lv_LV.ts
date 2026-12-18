@@ -8297,6 +8297,56 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Vai tiešām vēlaties dzēst Q65 izsaucēju sarakstu?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>noklusējums: WSJT-X dekodētājs, bez papildinājumiem</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>labākā attiecība: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>labākā vidējā piepūle: OSD + otrs skatiens</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>augsti rezultāti: OSD + otrs skatiens + a priori</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>augstāki rezultāti: OSD + otrs skatiens + a priori + vairāk kandidātu</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>visvairāk rezultātu: OSD + otrs skatiens + a priori + vairāk kandidātu + zināmie ziņojumi + saskaitīti pingi</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>noklusējums</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>augsti rezultāti</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>augstāki rezultāti</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - MSK144 dekodēšanas iestatījumi neatbilst nevienam priekšiestatījumam</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

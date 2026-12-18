@@ -5189,6 +5189,19 @@ list. The list can be maintained in Settings (F2).</string>
       </property>
       <addaction name="actionMSK144_ThreadsAuto"/>
      </widget>
+     <widget class="QMenu" name="menuMSK144_preset">
+      <property name="title">
+       <string>Presets</string>
+      </property>
+      <addaction name="actionMSK144PresetDefault"/>
+      <addaction name="actionMSK144PresetBestValue"/>
+      <addaction name="actionMSK144PresetRecommended"/>
+      <addaction name="actionMSK144PresetHigh"/>
+      <addaction name="actionMSK144PresetHigher"/>
+      <addaction name="actionMSK144PresetMost"/>
+     </widget>
+     <addaction name="menuMSK144_preset"/>
+     <addaction name="separator"/>
      <addaction name="menuMSK144_TR"/>
      <addaction name="menuMSK144_FTol"/>
      <addaction name="separator"/>
@@ -7896,6 +7909,54 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="text">
     <string>Short messages (Sh)</string>
+   </property>
+  </action>
+  <action name="actionMSK144PresetDefault">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>default: WSJT-X's decoder, no additions</string>
+   </property>
+  </action>
+  <action name="actionMSK144PresetBestValue">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>best value: OSD</string>
+   </property>
+  </action>
+  <action name="actionMSK144PresetRecommended">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>best medium effort: OSD + second look</string>
+   </property>
+  </action>
+  <action name="actionMSK144PresetHigh">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>high results: OSD + second look + a priori</string>
+   </property>
+  </action>
+  <action name="actionMSK144PresetHigher">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>higher results: OSD + second look + a priori + more candidates</string>
+   </property>
+  </action>
+  <action name="actionMSK144PresetMost">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>most results: OSD + second look + a priori + more candidates + known messages + pings added</string>
    </property>
   </action>
   <action name="actionMSK144_ThreadsAuto">

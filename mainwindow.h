@@ -7,6 +7,7 @@
 #include "contestignore.h"   // CE3TSK: the contest's five minute skip list
 #include "decodepreset.h"
 #include "ft2preset.h"   // CE3TSK step 5: FT2's own tiers, in FT4's fields
+#include "msk144preset.h"   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): MSK144's presets, sets of its additions
 #include "decodebudget.h"   // CE3TSK P7   // CE3TSK
 #include "deletedlog.h"   // CE3TSK 2026-10-12: the record of the decodes the prefix-to-grid table deleted
 #include "bandhopping.h"   // CE3TSK 2026-10-20: band hopping's rules
@@ -357,6 +358,15 @@ private slots:
   void on_actionFT4PresetMaxDecodes_triggered();
   void on_actionFT4PresetMaxEffort_triggered();
   void applyFT2Preset (FT2Preset p);   // CE3TSK step 5: FT2's four tiers
+  void on_actionMSK144PresetDefault_triggered();      // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): MSK144's six presets
+  void on_actionMSK144PresetBestValue_triggered();
+  void on_actionMSK144PresetRecommended_triggered();
+  void on_actionMSK144PresetHigh_triggered();
+  void on_actionMSK144PresetHigher_triggered();
+  void on_actionMSK144PresetMost_triggered();
+  void applyMSK144Preset (MSK144Preset p);
+  void markMSK144Presets();
+  void refreshMSK144Preset();
   void markFT2Presets();
   void refreshFT2Preset();
   void setFT2EnsembleActions();

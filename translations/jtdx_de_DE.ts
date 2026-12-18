@@ -8298,6 +8298,56 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Soll die Liste der Q65-Anrufer wirklich gelöscht werden?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>Vorgabe: der Decoder von WSJT-X, ohne Zusätze</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>bestes Verhältnis: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>bester mittlerer Aufwand: OSD + zweiter Blick</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>hohe Ergebnisse: OSD + zweiter Blick + A-priori</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>höhere Ergebnisse: OSD + zweiter Blick + A-priori + mehr Kandidaten</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>meiste Ergebnisse: OSD + zweiter Blick + A-priori + mehr Kandidaten + bekannte Meldungen + Pings addiert</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>Vorgabe</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>hohe Ergebnisse</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>höhere Ergebnisse</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - die MSK144-Dekodiereinstellungen passen zu keiner Voreinstellung</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8312,6 +8312,56 @@ QSO в нём: %3
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Вы уверены, что хотите стереть список вызывающих Q65?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>по умолчанию: декодер WSJT-X, без дополнений</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>лучшее соотношение: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>лучшие средние усилия: OSD + второй взгляд</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>высокие результаты: OSD + второй взгляд + априори</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>более высокие результаты: OSD + второй взгляд + априори + больше кандидатов</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>больше всего результатов: OSD + второй взгляд + априори + больше кандидатов + известные сообщения + сложение пингов</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>по умолчанию</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>высокие результаты</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>более высокие результаты</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - настройки декодирования MSK144 не совпадают ни с одним пресетом</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

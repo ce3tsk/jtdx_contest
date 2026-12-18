@@ -8307,6 +8307,56 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Segur que voleu esborrar la llista d'estacions que criden en Q65?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>per defecte: el descodificador de WSJT-X, sense afegits</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>millor relació: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>millor esforç mitjà: OSD + segona mirada</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>resultats alts: OSD + segona mirada + a priori</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>resultats més alts: OSD + segona mirada + a priori + més candidats</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>més resultats: OSD + segona mirada + a priori + més candidats + missatges coneguts + pings sumats</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>per defecte</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>resultats alts</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>resultats més alts</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - els paràmetres de descodificació d'MSK144 no coincideixen amb cap predefinició</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

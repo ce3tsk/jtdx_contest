@@ -8298,6 +8298,56 @@ QSO 수: %3
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Q65 호출국 목록을 지우시겠습니까?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>기본: WSJT-X 디코더, 추가 없음</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>최고 가성비: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>중간 노력 최적: OSD + 두 번째 확인</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>많은 결과: OSD + 두 번째 확인 + 사전 정보</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>더 많은 결과: OSD + 두 번째 확인 + 사전 정보 + 후보 추가</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>최다 결과: OSD + 두 번째 확인 + 사전 정보 + 후보 추가 + 알려진 메시지 + 핑 합산</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>기본</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>많은 결과</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>더 많은 결과</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - MSK144의 디코딩 설정이 어떤 프리셋과도 맞지 않습니다</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

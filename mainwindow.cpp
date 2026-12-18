@@ -853,6 +853,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   markRecommendedPresets();   // CE3TSK
   markFT4Presets();   // CE3TSK item 67
   markFT2Presets();   // CE3TSK step 5: the same marks on FT2's tiers
+  markMSK144Presets();   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): and on MSK144's presets
   ui->actionFT8PresetPipeline->setActionGroup(FT8PresetGroup);
   ui->actionFT8PresetPipelineFull->setActionGroup(FT8PresetGroup);
   ui->actionFT8PresetPipelineRun->setActionGroup(FT8PresetGroup);
@@ -941,6 +942,10 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   }
   connect(ui->menuFT4_decoding, &QMenu::aboutToShow, this, &MainWindow::refreshFT4Preset);   // CE3TSK: same for FT4
   connect(ui->menuFT2_decoding, &QMenu::aboutToShow, this, &MainWindow::refreshFT2Preset);   // CE3TSK step 5: and for FT2
+  connect(ui->menuMSK144_decoding, &QMenu::aboutToShow, this, &MainWindow::refreshMSK144Preset);   // CE3TSK 2026-12-18: and for MSK144
+  QActionGroup* MSK144PresetGroup = new QActionGroup(this);
+  for (auto a : {ui->actionMSK144PresetDefault, ui->actionMSK144PresetBestValue, ui->actionMSK144PresetRecommended,
+                 ui->actionMSK144PresetHigh, ui->actionMSK144PresetHigher, ui->actionMSK144PresetMost}) a->setActionGroup(MSK144PresetGroup);
   QActionGroup* FT2PresetGroup = new QActionGroup(this);
   for (auto a : {ui->actionFT2PresetFast, ui->actionFT2PresetDefault,
                  ui->actionFT2PresetRecommended, ui->actionFT2PresetMaxEffort}) a->setActionGroup(FT2PresetGroup);
@@ -5032,7 +5037,8 @@ MainWindow::ModePresets MainWindow::modePresets (QAction const * mode) const
 {
   for (auto const& e : {ModePresets {ui->actionFT8, ui->menuFT8_preset, &MainWindow::refreshDecodePreset},
                         ModePresets {ui->actionFT4, ui->menuFT4_preset, &MainWindow::refreshFT4Preset},
-                        ModePresets {ui->actionFT2, ui->menuFT2_preset, &MainWindow::refreshFT2Preset}})
+                        ModePresets {ui->actionFT2, ui->menuFT2_preset, &MainWindow::refreshFT2Preset},
+                        ModePresets {ui->actionMSK144, ui->menuMSK144_preset, &MainWindow::refreshMSK144Preset}})   // CE3TSK 2026-12-18
     if (e.mode == mode) return e;
   return {nullptr, nullptr, nullptr};
 }
@@ -8602,6 +8608,37 @@ void MainWindow::refreshFT2Preset()
                            // tier changed and the lamp went on showing the last one
 }
 
+/* CE3TSK 2026-12-18 (MSK144_PLAN.md section 24; the operator: "let's add presets for MSK144 similar to FT8 for the
+   meaningful rungs"): a preset is a set of the additions and nothing else (msk144preset.h) - kept where the additions
+   always were, [Common] MSK144Additions, written at the close; the next window the decoder object is handed carries
+   them (MainWindow::mskSink, w.additions). The key's text is the preset's letters from now on, so a key that could not
+   be read (msk144::additions_readable) is replaced by it - the operator chose. Which preset is ticked is read back from
+   the additions when the Decode menu opens, as FT2's tier is from its recipe: a key that is none of the six ticks
+   nothing, and the lamp says Custom. */
+void MainWindow::applyMSK144Preset (MSK144Preset p)
+{
+  m_mskAdd = msk144_preset_additions (p);
+  m_mskAddText = msk144::additions_letters (m_mskAdd);
+  refreshMSK144Preset ();
+}
+
+void MainWindow::refreshMSK144Preset()
+{
+  QAction* const a[] = {ui->actionMSK144PresetDefault, ui->actionMSK144PresetBestValue, ui->actionMSK144PresetRecommended,
+                        ui->actionMSK144PresetHigh, ui->actionMSK144PresetHigher, ui->actionMSK144PresetMost};
+  auto const p = msk144_preset_of (m_mskAdd);
+  for (auto * x : a) x->setChecked(false);
+  if (p != MSK144Preset::Custom) a[static_cast<int>(p)]->setChecked(true);
+  refreshDecodePreset();   // the lamp, as refreshFT2Preset ends
+}
+
+void MainWindow::on_actionMSK144PresetDefault_triggered() { applyMSK144Preset (MSK144Preset::Default); }
+void MainWindow::on_actionMSK144PresetBestValue_triggered() { applyMSK144Preset (MSK144Preset::BestValue); }
+void MainWindow::on_actionMSK144PresetRecommended_triggered() { applyMSK144Preset (MSK144Preset::Recommended); }
+void MainWindow::on_actionMSK144PresetHigh_triggered() { applyMSK144Preset (MSK144Preset::High); }
+void MainWindow::on_actionMSK144PresetHigher_triggered() { applyMSK144Preset (MSK144Preset::Higher); }
+void MainWindow::on_actionMSK144PresetMost_triggered() { applyMSK144Preset (MSK144Preset::Most); }
+
 void MainWindow::on_actionFT2PresetFast_triggered() { applyFT2Preset (FT2Preset::Fast); }
 void MainWindow::on_actionFT2PresetDefault_triggered() { applyFT2Preset (FT2Preset::Default); }
 void MainWindow::on_actionFT2PresetRecommended_triggered() { applyFT2Preset (FT2Preset::Recommended); }
@@ -8718,6 +8755,36 @@ void MainWindow::markFT2Presets()
   ui->actionFT2PresetRecommended->setText(tr("recommended: %1").arg(ui->actionFT2PresetRecommended->text()));
   ui->menuFT2_preset->setToolTipsVisible(true);
   ui->menuFT2_preset->menuAction()->setIcon(menu_dot(QColor(ft2_preset_colour(FT2Preset::Recommended))));
+}
+
+/* CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): MSK144's presets marked as FT2's are - the coloured ones bold with
+   their dot, the green one underlined and "recommended:", the dot on the submenu - but every entry is the preset's
+   NAME alone, translated, no measurement beside it, and the form's whole "name: additions" is its tooltip. The
+   additions there by their short names, never by the ini key's letters (the operator: "the tooltips can have the
+   representative addition names in short form, but not the internal letters"). Not preset_menu_entry's cut of the
+   form's text: French writes "par défaut : ..." and the cut's name would keep the space before the colon. Default is
+   set the same way - plain, its name alone. */
+void MainWindow::markMSK144Presets()
+{
+  struct { QAction* action; char const* name; MSK144Preset preset; } const picks[] = {
+    {ui->actionMSK144PresetDefault, QT_TR_NOOP("default"), MSK144Preset::Default},
+    {ui->actionMSK144PresetBestValue, QT_TR_NOOP("best value"), MSK144Preset::BestValue},
+    {ui->actionMSK144PresetRecommended, QT_TR_NOOP("best medium effort"), MSK144Preset::Recommended},
+    {ui->actionMSK144PresetHigh, QT_TR_NOOP("high results"), MSK144Preset::High},
+    {ui->actionMSK144PresetHigher, QT_TR_NOOP("higher results"), MSK144Preset::Higher},
+    {ui->actionMSK144PresetMost, QT_TR_NOOP("most results"), MSK144Preset::Most}};
+  for (auto const& p : picks) {
+    if (auto const c = msk144_preset_colour (p.preset)) {
+      QFont f = p.action->font(); f.setBold(true); p.action->setFont(f);
+      preset_dot(p.action, QColor(c), ui->menuBar->isNativeMenuBar());
+    }
+    p.action->setToolTip(wrap_tooltip(p.action->text()));
+    p.action->setText(tr(p.name));
+  }
+  QFont f = ui->actionMSK144PresetRecommended->font(); f.setUnderline(true); ui->actionMSK144PresetRecommended->setFont(f);
+  ui->actionMSK144PresetRecommended->setText(tr("recommended: %1").arg(ui->actionMSK144PresetRecommended->text()));
+  ui->menuMSK144_preset->setToolTipsVisible(true);
+  ui->menuMSK144_preset->menuAction()->setIcon(menu_dot(QColor(msk144_preset_colour(MSK144Preset::Recommended))));
 }
 
 void MainWindow::on_actionFT4PresetFast_triggered() { applyFT4Preset (FT4Preset::Fast); }
@@ -9031,14 +9098,17 @@ void MainWindow::refreshDecodePreset()
   bool const ft8 = m_mode=="FT8";
   bool const ft4 = m_mode=="FT4";   // item 73: in FT4 the lamp reads the FT4 preset (letters F3PROM, FT8's colour scheme)
   bool const ft2 = m_mode=="FT2";    // CE3TSK step 5: and FT2's own in FT2
+  bool const msk = m_mode=="MSK144";   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): and MSK144's in MSK144
   auto const p4 = ft4_preset_of (currentFT4Recipe (), ft4Threads());
   auto const p2 = ft2_preset_of (m_ft2Recipe, ft4Threads());
+  auto const pm = msk144_preset_of (m_mskAdd);
   ui->labelPreset->setAutoFillBackground(true);
-  ui->labelPreset->setEnabled(ft8 || ft4 || ft2);
-  if (ft2) ui->labelPreset->setText(p2==FT2Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(ft2_preset_letter(p2))));
+  ui->labelPreset->setEnabled(ft8 || ft4 || ft2 || msk);
+  if (msk) ui->labelPreset->setText(pm==MSK144Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(msk144_preset_letter(pm))));
+  else if (ft2) ui->labelPreset->setText(p2==FT2Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(ft2_preset_letter(p2))));
   else if (ft4) ui->labelPreset->setText(p4==FT4Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(ft4_preset_letter(p4))));
   else ui->labelPreset->setText(p==DecodePreset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(preset_letter(p))));   // the C of the table is never shown
-  auto const c = ft8 ? preset_colour(p) : ft4 ? ft4_preset_colour(p4) : ft2 ? ft2_preset_colour(p2) : nullptr;   // CE3TSK step 5: FT2's tier colours its lamp too
+  auto const c = ft8 ? preset_colour(p) : ft4 ? ft4_preset_colour(p4) : ft2 ? ft2_preset_colour(p2) : msk ? msk144_preset_colour(pm) : nullptr;   // CE3TSK step 5: FT2's tier colours its lamp too
   if (c) {
     QColor const bg(c);
     ui->labelPreset->setStyleSheet(QString("QLabel{color: %1; background: %2; border: 1px solid %3; border-radius: 3px; padding: 1px 4px}")
@@ -9052,18 +9122,23 @@ void MainWindow::refreshDecodePreset()
                              ui->actionFT4PresetRecommended, ui->actionFT4PresetMaxDecodes, ui->actionFT4PresetMaxEffort};
   QAction* const names2[] = {ui->actionFT2PresetFast, ui->actionFT2PresetDefault,
                              ui->actionFT2PresetRecommended, ui->actionFT2PresetMaxEffort};   // CE3TSK step 5
+  QAction* const namesM[] = {ui->actionMSK144PresetDefault, ui->actionMSK144PresetBestValue, ui->actionMSK144PresetRecommended,
+                             ui->actionMSK144PresetHigh, ui->actionMSK144PresetHigher, ui->actionMSK144PresetMost};   // CE3TSK 2026-12-18
   /* CE3TSK: the four fallbacks are translated too - every other branch hands over an action's
      text, which the catalogues already carry, so these were the last English left on the lamp.
      "Custom" itself stays the English word in every language: it is what the lamp reads, and the
      lamp's own tooltip quotes it verbatim in all 20 catalogues. */
-  QString lampTip {ft2 ? (p2==FT2Preset::Custom ? tr("Custom - the FT2 RX / TX background controls match no preset") : names2[static_cast<int>(p2)]->text())
+  /* CE3TSK 2026-12-18: in MSK144 the preset's name and, below it, its additions - the entry's own tooltip */
+  QString lampTip {msk ? (pm==MSK144Preset::Custom ? tr("Custom - the MSK144 decoding settings match no preset")
+                          : namesM[static_cast<int>(pm)]->text() + '\n' + namesM[static_cast<int>(pm)]->toolTip())
+                   : ft2 ? (p2==FT2Preset::Custom ? tr("Custom - the FT2 RX / TX background controls match no preset") : names2[static_cast<int>(p2)]->text())
                    : ft4 ? (p4==FT4Preset::Custom ? tr("Custom - the FT4 RX / TX background controls match no preset") : names4[static_cast<int>(p4)]->text())
                    : !ft8 ? tr("FT* decoding preset - greyed while the mode is none of them")
                    : p==DecodePreset::Custom ? tr("Custom - the RX / TX background controls match no preset")
                    : !names[static_cast<int>(p)] ? tr("ensemble - the RX-only recipe of the former Ensemble preset (no menu entry)") : names[static_cast<int>(p)]->text()};
   /* CE3TSK 2026-11-08: and what its right click does (eventFilter ()), where the mode has presets - as on the mode buttons; greyed, the
      right click says No presets and the tooltip says nothing of it, as a mode button without presets */
-  if (ft8 || ft4 || ft2) lampTip += '\n' + tr("Right click: the %1 decoding presets.").arg(m_mode);
+  if (ft8 || ft4 || ft2 || msk) lampTip += '\n' + tr("Right click: the %1 decoding presets.").arg(m_mode);
   ui->labelPreset->setToolTip(wrap_tooltip(lampTip));
 }
 

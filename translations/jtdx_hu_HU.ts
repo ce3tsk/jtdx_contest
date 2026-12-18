@@ -8298,6 +8298,56 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>Biztosan törli a Q65 hívók listáját?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>alapértelmezett: a WSJT-X dekódolója, kiegészítések nélkül</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>legjobb arány: OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>legjobb közepes ráfordítás: OSD + második pillantás</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>magas eredmény: OSD + második pillantás + a priori</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>magasabb eredmény: OSD + második pillantás + a priori + több jelölt</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>legtöbb eredmény: OSD + második pillantás + a priori + több jelölt + ismert üzenetek + összeadott pingek</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>alapértelmezett</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>magas eredmény</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>magasabb eredmény</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - az MSK144 dekódolási beállításai egyik előbeállításnak sem felelnek meg</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

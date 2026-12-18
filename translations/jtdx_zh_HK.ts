@@ -8297,6 +8297,56 @@ Continue this log, or start a new one?</source>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
         <translation>確定要擦除 Q65 呼叫者列表嗎?</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>default: WSJT-X's decoder, no additions</source>
+        <translation>預設：WSJT-X 解碼器，無附加處理</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: OSD</source>
+        <translation>最佳性價比：OSD</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: OSD + second look</source>
+        <translation>中等投入最佳：OSD + 二次查看</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: OSD + second look + a priori</source>
+        <translation>較多結果：OSD + 二次查看 + 先驗資訊</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>higher results: OSD + second look + a priori + more candidates</source>
+        <translation>更多結果：OSD + 二次查看 + 先驗資訊 + 更多候選</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: OSD + second look + a priori + more candidates + known messages + pings added</source>
+        <translation>最多結果：OSD + 二次查看 + 先驗資訊 + 更多候選 + 已知訊息 + 疊加 ping</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>default</source>
+        <translation>預設</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>high results</source>
+        <translation>較多結果</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>higher results</source>
+        <translation>更多結果</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the MSK144 decoding settings match no preset</source>
+        <translation>Custom - MSK144 的解碼設定與任何預設都不匹配</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
