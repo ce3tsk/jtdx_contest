@@ -999,8 +999,10 @@ private:
   void q65PileupApply ();   // (2026-12-14) Pileup in force or not: the rules, Skip Tx1, the Tx1 row, the label, the flag
   void q65SaveRecording (QDateTime const& now);
   /* (2026-11-29, MSK144_PLAN.md step 3 and section 21) this program's additions to WSJT-X's decoder that are switched
-     on: [Common] MSK144Additions, the letters F A C B D E or ALL, no control in the GUI. None - the key not there -
-     and the decoder is WSJT-X's, line for line (msk144feed.h additions_mask (), lib/msk144/msk144_extra.f90). */
+     on: [Common] MSK144Additions, the letters F A C B D E or ALL, set by Decode > MSK144 decoding > Presets (2026-12-18).
+     The key not there: the start preset's, best medium effort - B D (msk144preset.h msk144_start_preset). None - the
+     key there and EMPTY - and the decoder is WSJT-X's, line for line (msk144feed.h additions_mask (),
+     lib/msk144/msk144_extra.f90). */
   int m_mskAdd = 0;
   QString m_mskAddText;          // the key as it stood in the ini: written back as it was when it could not be read
   /* (2026-11-30, MSK144_PLAN.md 5f) Decode > MSK144 decoding > Threads: how many threads the decoder's frequency

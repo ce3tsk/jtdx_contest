@@ -7306,11 +7306,6 @@ UDP server %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT* dekodeerimise eelseade - hall, kuni režiim pole ükski neist</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - RX / TX tausta juhtelemendid ei vasta ühelegi eelseadele</translation>
     </message>
@@ -8360,6 +8355,16 @@ Kas jätkata seda logi või alustada uut?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - MSK144 dekodeerimise seaded ei vasta ühelegi eelseadele</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Dekodeerimise eelseade - hall režiimis, millel pole eelseadeid</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Sama prioriteediga jaamade seas vastatakse jaamale, kes on meile saatnud signaaliraporti (ta vastas meie kutsele), enne jaamu, kes ainult kutsuvad. Iga rühma sees läheb ette parem SNR. Kui 'Parima SNR asemel maksimaalne vahemaa' on sees, otsustab vahemaa ja sellel valikul pole mõju.</translation>
     </message>
 </context>
 <context>

@@ -42,6 +42,13 @@ inline int msk144_preset_additions (MSK144Preset p)
     }
 }
 
+/* the preset a station starts with (2026-12-18; the operator: "For 2. The preset a station starts with use best medium
+   effort"): where [Common] MSK144Additions is not there - a new installation, or one that never picked - the additions
+   are this preset's. So the key is kept only where it says something else (MainWindow::writeSettings, iniOnly), and
+   none - the default preset - is kept as an EMPTY key: taken out of the ini, it would come back as this one. A key
+   that cannot be read still switches nothing on (2026-11-29). */
+inline MSK144Preset msk144_start_preset () { return MSK144Preset::Recommended; }
+
 // which preset a sum of additions is - Custom when it is none of the six
 inline MSK144Preset msk144_preset_of (int additions)
 {
@@ -82,5 +89,8 @@ inline char const* msk144_preset_colour (MSK144Preset p)
     default:                        return nullptr;
     }
 }
+
+// the key's text the start preset stands for - what the ini is read with where the key is not there ("BD")
+inline QString msk144_start_letters () { return msk144::additions_letters (msk144_preset_additions (msk144_start_preset ())); }
 
 #endif

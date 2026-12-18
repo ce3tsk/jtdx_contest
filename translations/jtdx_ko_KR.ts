@@ -7293,11 +7293,6 @@ UDP 서버 %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT* 디코딩 프리셋 - 모드가 그중 어느 것도 아닌 동안은 회색입니다</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - RX / TX 백그라운드 설정이 어떤 프리셋과도 맞지 않습니다</translation>
     </message>
@@ -8347,6 +8342,16 @@ QSO 수: %3
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - MSK144의 디코딩 설정이 어떤 프리셋과도 맞지 않습니다</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>디코딩 프리셋 - 프리셋이 없는 모드에서는 회색입니다</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>우선순위가 같은 국들 중에서는 우리에게 신호 리포트를 보낸 국(우리 호출에 응답한 국)이 호출만 하고 있는 국보다 먼저 응답을 받습니다. 각 그룹 안에서는 SNR이 더 좋은 국이 먼저입니다. '최고 SNR 대신 최대 거리'가 켜져 있으면 거리가 결정하며 이 옵션은 효과가 없습니다.</translation>
     </message>
 </context>
 <context>

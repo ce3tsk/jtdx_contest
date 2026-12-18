@@ -5935,7 +5935,7 @@ En fer clic amb el botó dret del ratolí, l'hora interna de JTDX torna a l'hora
     <message>
         <location filename="../mainwindow.ui" line="5849"/>
         <source>Report message priority</source>
-        <translation>Prioritat del missatge enviat</translation>
+        <translation>Prioritat als missatges amb report</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5857"/>
@@ -7302,11 +7302,6 @@ Servidor UDP %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>Predefinició de descodificació FT* - en gris mentre el mode no sigui cap d'ells</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - els controls de RX / fons TX no coincideixen amb cap predefinició</translation>
     </message>
@@ -8356,6 +8351,16 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - els paràmetres de descodificació d'MSK144 no coincideixen amb cap predefinició</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Predefinició de descodificació - en gris en un mode sense predefinicions</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Entre estacions de la mateixa prioritat, una estació que ens ha enviat un report de senyal (ha respost a la nostra crida) és atesa abans que les estacions que només criden. Dins de cada grup va primer la de millor SNR. Amb 'Max Distància en lloc de millor SNR' activat, decideix la distància i aquesta opció no té cap efecte.</translation>
     </message>
 </context>
 <context>

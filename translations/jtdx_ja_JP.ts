@@ -59,7 +59,7 @@
     <message>
         <location filename="../about.cpp"/>
         <source>A rebuilt FT8 and FT4 decoder - alternate pass, ensemble, pipelined RX phase and TX&lt;br&gt;background, four-period hint memory, fixed data races, measured presets - and built-in&lt;br&gt;support for the WW Digi DX Contest: the grid exchange, points and multipliers, a separate&lt;br&gt;contest log, contest-aware autoselect. Every number behind it comes from recorded audio&lt;br&gt;and a script in the tree. The GUI has been repaired throughout and the dark style now works.</source>
-        <translation>FT8/FT4デコーダを再構築し、代替パス、アンサンブル、パイプライン化されたRXフェーズとTX&lt;br&gt;バックグラウンド、4周期のヒントメモリ、データ競合の修正、実測プリセットを備えています。さらにWW Digi DX Contestを&lt;br&gt;内蔵し、グリッド交換、得点、マルチプライヤー、専用の&lt;br&gt;コンテストログ、コンテスト対応の自動選択をサポートします。これらを裏付ける数値はすべて、録音音声&lt;br&gt;とソースツリー内のスクリプトによる測定結果です。GUI全体も修復され、ダークスタイルも正常に動作します。</translation>
+        <translation>FT8/FT4デコーダを再構築し、別方式の追加パス、アンサンブル、パイプライン化されたRXフェーズとTX&lt;br&gt;バックグラウンド、4周期のヒントメモリ、データ競合の修正、実測プリセットを備えています。さらにWW Digi DX Contestを&lt;br&gt;内蔵し、グリッド交換、得点、マルチプライヤー、専用の&lt;br&gt;コンテストログ、コンテスト対応の自動選択をサポートします。これらを裏付ける数値はすべて、録音音声&lt;br&gt;とソースツリー内のスクリプトによる測定結果です。GUI全体も修復され、ダークスタイルも正常に動作します。</translation>
     </message>
     <message>
         <location filename="../about.cpp"/>
@@ -5932,7 +5932,7 @@ Click by right mouse&apos;s button sets JTDX internal time back to system time; 
     <message>
         <location filename="../mainwindow.ui" line="5849"/>
         <source>Report message priority</source>
-        <translation>SNRの良い局に優先して応答する</translation>
+        <translation>レポートを送ってきた局を優先</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5857"/>
@@ -6732,7 +6732,7 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>alternate pass on the residual  (+16, 11% - dominated: 5 members give more for less)</source>
-        <translation>残差への代替パス（+16、11% — 非効率: 5メンバーの方が少ない処理で多く得られる）</translation>
+        <translation>残差への別方式の追加パス（+16、11% — 非効率: 5メンバーの方が少ない処理で多く得られる）</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -6847,7 +6847,7 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>pipeline ensemble: SWL-4 + 1 member (8 or more threads) in the period, SWL-5 + alternate pass + ensemble in the TX background</source>
-        <translation>パイプライン・アンサンブル: 周期内ではSWL-4 + 1メンバー（8スレッド以上）、TXバックグラウンドではSWL-5 + 代替パス + アンサンブル</translation>
+        <translation>パイプライン・アンサンブル: 周期内ではSWL-4 + 1メンバー（8スレッド以上）、TXバックグラウンドではSWL-5 + 別方式の追加パス + アンサンブル</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -6882,7 +6882,7 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>pipeline run: 5 cycles, sensitivity 2 in the period (the reply on time), SWL-5 + alternate pass + ensemble in the TX background</source>
-        <translation>パイプライン実行: 周期内で5サイクル、感度2（応答に間に合う設定）。TXバックグラウンドではSWL-5 + 代替パス + アンサンブル</translation>
+        <translation>パイプライン実行: 周期内で5サイクル、感度2（応答に間に合う設定）。TXバックグラウンドではSWL-5 + 別方式の追加パス + アンサンブル</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -6957,7 +6957,7 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>alternate pass on the residual, in the background</source>
-        <translation>残差への代替パスをバックグラウンドで実行</translation>
+        <translation>残差への別方式の追加パスをバックグラウンドで実行</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -7032,7 +7032,7 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>background 3 with deep OSD, the alternate pass and the residual unit, all in the TX window, nothing at reply time  (+0.5 % on the 240-period set, +7.4 % on the crowded band, 0.10 s; ~1.8 s of idle CPU a period)</source>
-        <translation>バックグラウンド3: deep OSD、代替パス、残差ユニットを含む3メンバーをすべてTX期間で実行し、応答判定時には追加処理なし（240周期のサンプルで+0.5%、混雑バンドで+7.4%、0.10秒。1周期あたりアイドルCPU約1.8秒）</translation>
+        <translation>バックグラウンド3: deep OSD、別方式の追加パス、残差ユニットを含む3メンバーをすべてTX期間で実行し、応答判定時には追加処理なし（240周期のサンプルで+0.5%、混雑バンドで+7.4%、0.10秒。1周期あたりアイドルCPU約1.8秒）</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -7062,12 +7062,12 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>background 6 with deep OSD, the alternate pass and the residual unit, all in the TX window, nothing at reply time  (+8.0 % on the night hour, +3.5 % on the day hour, 0.12 s; ~1 s of idle CPU a period)</source>
-        <translation>バックグラウンド6: deep OSD、代替パス、残差ユニットを含む6メンバーをすべてTX期間で実行し、応答判定時には追加処理なし（夜間1時間で+8.0%、昼間1時間で+3.5%、0.12秒。1周期あたりアイドルCPU約1秒）</translation>
+        <translation>バックグラウンド6: deep OSD、別方式の追加パス、残差ユニットを含む6メンバーをすべてTX期間で実行し、応答判定時には追加処理なし（夜間1時間で+8.0%、昼間1時間で+3.5%、0.12秒。1周期あたりアイドルCPU約1秒）</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
         <source>most at reply time: all six members in the period, and the background's extras - deep OSD, the alternate pass, the residual unit - in the TX window  (+7.9 % in total, +5.5 % at reply time, 0.55 s mean, 1.3 s worst period)</source>
-        <translation>応答時最多: 周期内で6メンバーすべてを実行し、バックグラウンドの追加処理（deep OSD、代替パス、残差ユニット）はTX期間で実行（合計+7.9%、応答判定時+5.5%、平均0.55秒、最悪周期1.3秒）</translation>
+        <translation>応答時最多: 周期内で6メンバーすべてを実行し、バックグラウンドの追加処理（deep OSD、別方式の追加パス、残差ユニット）はTX期間で実行（合計+7.9%、応答判定時+5.5%、平均0.55秒、最悪周期1.3秒）</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui"/>
@@ -7289,11 +7289,6 @@ UDPサーバー %2:%3</translation>
         <location filename="../../mainwindow.cpp"/>
         <source>Custom - the FT4 RX / TX background controls match no preset</source>
         <translation>カスタム — FT4のRX/TXバックグラウンド設定がどのプリセットにも一致しません</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT* デコードプリセット — モードがそのいずれでもない場合はグレー表示</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
@@ -8346,6 +8341,16 @@ QSO 数：%3
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>カスタム — MSK144のデコード設定がどのプリセットにも一致しません</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>デコードプリセット — プリセットのないモードではグレー表示</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>同じ優先度の局の中では、こちらにシグナルレポートを送ってきた局（こちらの呼び出しに応答した局）に、呼び出しているだけの局より先に応答します。それぞれのグループ内ではSNRの良い局が先になります。[最も良いSNRの局ではなく最も遠い局を優先して応答]がオンのときは距離で決まり、このオプションは効果がありません。</translation>
     </message>
 </context>
 <context>

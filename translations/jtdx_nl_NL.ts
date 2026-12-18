@@ -7293,11 +7293,6 @@ UDP-server %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT*-decodeervoorinstelling - grijs zolang de modus geen daarvan is</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - de instellingen voor RX / TX-achtergrond passen bij geen enkele voorinstelling</translation>
     </message>
@@ -8347,6 +8342,16 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - de MSK144-decodeerinstellingen passen bij geen enkele voorinstelling</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Decodeervoorinstelling - grijs in een modus zonder voorinstellingen</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Onder stations met dezelfde prioriteit wordt een station dat ons een signaalrapport heeft gestuurd (het antwoordde op onze aanroep) eerder beantwoord dan stations die alleen roepen. Binnen elke groep gaat de beste SNR voor. Met 'Maximale afstand in plaats van beste SNR' aan beslist de afstand en heeft deze optie geen effect.</translation>
     </message>
 </context>
 <context>

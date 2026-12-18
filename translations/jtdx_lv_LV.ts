@@ -7292,11 +7292,6 @@ UDP serveris %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT* dekodēšanas priekšiestatījums - pelēks, kamēr režīms nav neviens no tiem</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - RX / TX fona vadīklas neatbilst nevienam priekšiestatījumam</translation>
     </message>
@@ -8346,6 +8341,16 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - MSK144 dekodēšanas iestatījumi neatbilst nevienam priekšiestatījumam</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Dekodēšanas priekšiestatījums - pelēks režīmā bez priekšiestatījumiem</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Starp vienādas prioritātes stacijām stacijai, kas mums ir nosūtījusi signāla raportu (tā atbildēja uz mūsu izsaukumu), tiek atbildēts pirms stacijām, kas tikai izsauc. Katrā grupā pirmā ir stacija ar labāko SNR. Ja ir ieslēgts 'Maksimālais attālums labākā SNR vietā', izšķir attālums un šai opcijai nav nozīmes.</translation>
     </message>
 </context>
 <context>

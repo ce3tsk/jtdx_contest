@@ -5918,7 +5918,7 @@ Botão direito do mouse: define o sincronismo interno do JTDX conforme o tempo d
     <message>
         <location filename="../mainwindow.ui" line="5849"/>
         <source>Report message priority</source>
-        <translation>Relatar prioridade da mensagem</translation>
+        <translation>Prioridade para mensagens com relatório</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5857"/>
@@ -7283,11 +7283,6 @@ Servidor UDP %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>Predefinição de decodificação FT* - cinza enquanto o modo não for nenhum deles</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - os controles de RX / fundo TX não correspondem a nenhuma predefinição</translation>
     </message>
@@ -8337,6 +8332,16 @@ Continuar este log ou começar um novo?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - as configurações de decodificação do MSK144 não correspondem a nenhuma predefinição</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Predefinição de decodificação - cinza em um modo sem predefinições</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Entre estações com a mesma prioridade, uma estação que nos enviou um relatório de sinal (ela respondeu ao nosso chamado) é respondida antes das estações que estão apenas chamando. Dentro de cada grupo, o melhor SNR vem primeiro. Com 'Distância máxima em vez do melhor sinal' ativado, a distância decide e esta opção não tem efeito.</translation>
     </message>
 </context>
 <context>

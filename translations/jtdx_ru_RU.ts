@@ -7307,11 +7307,6 @@ UDP сервер %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>Пресет декодирования FT* - серый, пока режим не является ни одним из них</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - органы управления RX / фона TX не совпадают ни с одним пресетом</translation>
     </message>
@@ -8361,6 +8356,16 @@ QSO в нём: %3
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - настройки декодирования MSK144 не совпадают ни с одним пресетом</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Пресет декодирования - серый в режиме без пресетов</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Среди станций с одинаковым приоритетом станции, которая прислала нам рапорт (ответила на наш вызов), отвечают раньше, чем станциям, которые только вызывают. Внутри каждой группы первой идёт станция с лучшим SNR. Если включено 'Максимальное расстояние вместо лучшего SNR', решает расстояние, и эта опция не действует.</translation>
     </message>
 </context>
 <context>

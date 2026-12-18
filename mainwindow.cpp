@@ -594,6 +594,10 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
      decode, the EME delay - and Repeat 73's. They are folded above (wrap_tooltips); an entry without a tip of its
      own (the depths, the submenus) stays silent, as in the other menus. */
   ui->menuQ65_decoding->setToolTipsVisible (true);
+  /* CE3TSK 2026-12-18 (TODO.md 3.-397, asked by Yoshi JP1LRT): AutoSeq > Report message priority says what it does - among
+     stations of the same priority one that sent us a report goes first, and Max distance overrules it (qsohistory.cpp,
+     algo 16 and 32; test_reportpriority shows each). Its only tip there: the other entries have none and stay silent. */
+  ui->menuAutoSeq->setToolTipsVisible (true);
   m_config.set_jtdxtime (m_jtdxtime);
   /* CE3TSK 2026-10-04: Settings checks the operator's own call and grid against cty.dat (ownstation.h) - the
      logbook the windows use, and nothing while cty.dat is not read */
@@ -1745,7 +1749,7 @@ void MainWindow::writeSettings()
       if (m_jttySerial) iniOnly ("JTTYSerialNumber", m_jttySerial->value (), 1);   // (step 2c) WSJT-X's SerialNumberJTTY
       if (m_jttyEnabled) m_jttyMacros->save (*m_settings);
     }
-  iniOnly ("MSK144Additions", msk144::additions_key (m_mskAdd, m_mskAddText), QString {});   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where one is on - and as it was written where it could not be read
+  iniOnly ("MSK144Additions", msk144::additions_key (m_mskAdd, m_mskAddText), msk144_start_letters ());   // CE3TSK 2026-11-29 (MSK144_PLAN.md step 3): kept where they are not the start preset's (2026-12-18, section 24: best medium effort, B D) - none written as an empty key - and as it was written where it could not be read
   iniOnly ("UpdateCheck", m_updateCheckAuto, true);   // CE3TSK 2026-09-22: false = no background update check
   // a list, best server first (FoxVerifier.hpp); QSettings writes it "a, b" and one server as plain text
   iniOnly ("OTPUrl", m_foxVerifier ? m_foxVerifier->base_urls () : QStringList {FoxVerifier::default_base_url ()}, QStringList {FoxVerifier::default_base_url ()});
@@ -2292,10 +2296,12 @@ void MainWindow::readSettings()
   jttyMenuMark ();
   m_q65Threads=q65::threads_setting(m_settings->value("Q65threads",0).toInt());   // (2026-12-03) Auto; a number that is none is Auto
   q65MenuMark ();   // (2026-12-04, the review of a3a1a69) the menu was marked before these were read: its marks are the settings' from here on
-  /* (2026-11-29, step 3) the decoder's additions: none. (The review of step 3) Read as a LIST and joined: QSettings
+  /* (2026-11-29, step 3) the decoder's additions - (2026-12-18, MSK144_PLAN.md section 24; the operator: "For 2. The preset a
+     station starts with use best medium effort") where the key is not there, the start preset's, best medium effort
+     (msk144preset.h msk144_start_preset); an EMPTY key is none, and is how none is kept. (The review of step 3) Read as a LIST and joined: QSettings
      takes an unquoted value with commas - MSK144Additions=F,A,C - for a list of strings, and a list's toString () is
      empty: the letters never arrived, nothing was switched on, and the key was taken out of the ini at the close. */
-  m_mskAddText=m_settings->value("MSK144Additions",QString{}).toStringList().join(',');
+  m_mskAddText=m_settings->value("MSK144Additions",msk144_start_letters()).toStringList().join(',');
   m_mskAdd=msk144::additions_mask(m_mskAddText);
   mskMenuMark ();
   {   // CE3TSK step 5: FT2's own settings, defaulting to its recommended preset on a profile without them
@@ -5620,7 +5626,7 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)  //eventFilter()
 
     case QEvent::ContextMenu:
       /* CE3TSK 2026-11-08, the operator: "add the right click preset feature to the preset lamp, i.e. it will show the preset menu of the
-         currently chosen mode" - the mode buttons' popup, for m_mode. Taken here: outside FT8, FT4 and FT2 the lamp is greyed, and a disabled
+         currently chosen mode" - the mode buttons' popup, for m_mode. Taken here: outside FT8, FT4, FT2 and MSK144 the lamp is greyed, and a disabled
          widget's own event () drops the right click, while its event filter still sees it - so there it says No presets, greyed, as a mode
          button without presets does. */
       if (object == ui->labelPreset)
@@ -9133,7 +9139,7 @@ void MainWindow::refreshDecodePreset()
                           : namesM[static_cast<int>(pm)]->text() + '\n' + namesM[static_cast<int>(pm)]->toolTip())
                    : ft2 ? (p2==FT2Preset::Custom ? tr("Custom - the FT2 RX / TX background controls match no preset") : names2[static_cast<int>(p2)]->text())
                    : ft4 ? (p4==FT4Preset::Custom ? tr("Custom - the FT4 RX / TX background controls match no preset") : names4[static_cast<int>(p4)]->text())
-                   : !ft8 ? tr("FT* decoding preset - greyed while the mode is none of them")
+                   : !ft8 ? tr("Decoding preset - greyed in a mode without presets")   // (2026-12-18) not "FT*" any more: MSK144 has presets too
                    : p==DecodePreset::Custom ? tr("Custom - the RX / TX background controls match no preset")
                    : !names[static_cast<int>(p)] ? tr("ensemble - the RX-only recipe of the former Ensemble preset (no menu entry)") : names[static_cast<int>(p)]->text()};
   /* CE3TSK 2026-11-08: and what its right click does (eventFilter ()), where the mode has presets - as on the mode buttons; greyed, the

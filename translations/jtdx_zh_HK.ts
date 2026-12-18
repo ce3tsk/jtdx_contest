@@ -7292,11 +7292,6 @@ UDP 伺服器 %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT* 解碼預設 - 模式不屬於其中任何一種時顯示為灰色</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - RX / TX 背景控件與任何預設都不匹配</translation>
     </message>
@@ -8346,6 +8341,16 @@ Continue this log, or start a new one?</source>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - MSK144 的解碼設定與任何預設都不匹配</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>解碼預設 - 在沒有預設的模式下顯示為灰色</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>在優先級相同的電台中，已向我們發送信號報告的電台（它回應了我們的呼叫）會先於只是在呼叫的電台得到應答。每組內信噪比較好的優先。啟用'最遠距離取代最佳信噪比'時，由距離決定，此選項不起作用。</translation>
     </message>
 </context>
 <context>

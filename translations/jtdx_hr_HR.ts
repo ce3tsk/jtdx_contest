@@ -5932,7 +5932,7 @@ popis. Popis se može održavati u Postavkama (F2).</translation>
     <message>
         <location filename="../mainwindow.ui" line="5849"/>
         <source>Report message priority</source>
-        <translation>Raport kao prioritet poruke</translation>
+        <translation>Prednost porukama s raportom</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5857"/>
@@ -7297,11 +7297,6 @@ UDP server %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>Predložak dekodiranja FT* - siv dok način rada nije nijedan od njih</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - kontrole RX / TX pozadine ne odgovaraju nijednom predlošku</translation>
     </message>
@@ -8351,6 +8346,16 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - MSK144 postavke dekodiranja ne odgovaraju nijednom predlošku</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Predložak dekodiranja - siv u načinu rada bez predložaka</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Među stanicama istog prioriteta stanici koja nam je poslala raport (odgovorila je na naš poziv) odgovara se prije stanica koje samo pozivaju. Unutar svake skupine prednost ima bolji SNR. Kad je uključeno 'Maksimalna udaljenost umjesto najboljeg SNR-a', odlučuje udaljenost i ova opcija nema učinka.</translation>
     </message>
 </context>
 <context>

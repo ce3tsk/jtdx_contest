@@ -5931,7 +5931,7 @@ liste. Listen kan oprettes og vedligeholdes under Indstillinger (F2).</translati
     <message>
         <location filename="../mainwindow.ui" line="5849"/>
         <source>Report message priority</source>
-        <translation>Rapport meddelses prioritet</translation>
+        <translation>Prioritet for rapportmeddelelser</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5857"/>
@@ -7297,11 +7297,6 @@ UDP-server %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT*-afkodningsforudindstilling - grå så længe tilstanden ikke er nogen af dem</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - betjeningen af RX / TX-baggrund svarer ikke til nogen forudindstilling</translation>
     </message>
@@ -8351,6 +8346,16 @@ Fortsæt denne log, eller start en ny?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - MSK144's afkodningsindstillinger svarer ikke til nogen forudindstilling</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Afkodningsforudindstilling - grå i en tilstand uden forudindstillinger</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Blandt stationer med samme prioritet besvares en station, der har sendt os en signalrapport (den svarede på vores kald), før stationer, der kun kalder. Inden for hver gruppe kommer den bedste SNR først. Med 'Maks distance i stedet for bedste SNR' slået til afgør afstanden, og denne indstilling har ingen virkning.</translation>
     </message>
 </context>
 <context>

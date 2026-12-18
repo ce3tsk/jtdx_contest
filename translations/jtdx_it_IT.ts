@@ -5933,7 +5933,7 @@ Fare clic con il pulsante destro del mouse riporta l'ora interna di JTDX all'ora
     <message>
         <location filename="../mainwindow.ui" line="5849"/>
         <source>Report message priority</source>
-        <translation>Segnala priorità messaggio</translation>
+        <translation>Priorità ai messaggi con rapporto</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="5857"/>
@@ -7294,11 +7294,6 @@ server DP %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>Preset di decodifica FT* - grigio finché il modo non è nessuno di essi</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - i controlli RX / sfondo TX non corrispondono ad alcun preset</translation>
     </message>
@@ -8348,6 +8343,16 @@ Continuare questo log o iniziarne uno nuovo?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - le impostazioni di decodifica di MSK144 non corrispondono ad alcun preset</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Preset di decodifica - grigio in un modo senza preset</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Tra stazioni con la stessa priorità, a una stazione che ci ha inviato un rapporto di segnale (ha risposto alla nostra chiamata) si risponde prima che alle stazioni che stanno solo chiamando. All'interno di ciascun gruppo passa prima l'SNR migliore. Con 'Distanza massima invece del miglior Segnale' attivo decide la distanza e questa opzione non ha effetto.</translation>
     </message>
 </context>
 <context>

@@ -7293,11 +7293,6 @@ UDP szerver %2:%3</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp"/>
-        <source>FT* decoding preset - greyed while the mode is none of them</source>
-        <translation>FT* dekódolási előbeállítás - szürke, amíg a mód egyik sem</translation>
-    </message>
-    <message>
-        <location filename="../../mainwindow.cpp"/>
         <source>Custom - the RX / TX background controls match no preset</source>
         <translation>Custom - az RX / TX háttér vezérlői egyik előbeállításnak sem felelnek meg</translation>
     </message>
@@ -8347,6 +8342,16 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <location filename="../mainwindow.cpp"/>
         <source>Custom - the MSK144 decoding settings match no preset</source>
         <translation>Custom - az MSK144 dekódolási beállításai egyik előbeállításnak sem felelnek meg</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Decoding preset - greyed in a mode without presets</source>
+        <translation>Dekódolási előbeállítás - szürke az előbeállítások nélküli módban</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
+        <translation>Az azonos prioritású állomások közül az az állomás, amely riportot küldött nekünk (válaszolt a hívásunkra), előbb kap választ, mint azok, amelyek csak hívnak. Minden csoporton belül a jobb SNR kerül előre. Ha a 'Maximális távolság a legjobb SNR helyett' be van kapcsolva, a távolság dönt, és ennek az opciónak nincs hatása.</translation>
     </message>
 </context>
 <context>
