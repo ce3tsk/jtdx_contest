@@ -19,9 +19,11 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <functional>
 
 #include "contestpoints.h"
 #include "logbook/countrydat.h"
@@ -357,7 +359,34 @@ void ExportCabrillo::showContestFields (LogFile const& f)
   offer (categoryStation_, c.stations, saved ("Station"));
   offer (categoryOverlay_, c.overlays, saved ("Overlay"));
   offer (categoryTime_, c.times, saved ("Time"));
+  keepClass ();   // (2026-12-18, TODO.md 3.-398) what was saved before, as a category of the contest
   soapbox_->setText (saved ("Soapbox"));
+}
+
+/* (2026-12-18, TODO.md 3.-398) the operator, the power and the overlay make one of the contest's categories (cabrillo::is_class; the 160m FT8 has
+   its rules' eight): a combination that is none - saved before this, or set from code - takes the first power that makes one with the other two
+   (the 160m's multi-op QRP becomes MOLP, its Youth HIGH Youth LOW: each of its operators and overlays has LOW), and an entry that would make none
+   with the other two is greyed, so that a choice in the window is always a category. Every other contest: every combination, nothing greyed. */
+void ExportCabrillo::keepClass ()
+{
+  if (shown_ < 0) return;
+  auto const c = contest_cabrillo (logs_[shown_].activity);
+  QSignalBlocker const blockOperator {categoryOperator_}, blockPower {categoryPower_}, blockOverlay {categoryOverlay_};
+  auto const is = [&c] (QString const& op, QString const& power, QString const& overlay) {return cabrillo::is_class (c, op, power, overlay);};
+  if (!is (categoryOperator_->currentText (), categoryPower_->currentText (), categoryOverlay_->currentText ()))
+    for (int i = 0; i < categoryPower_->count (); ++i)
+      if (is (categoryOperator_->currentText (), categoryPower_->itemText (i), categoryOverlay_->currentText ()))
+        {
+          categoryPower_->setCurrentIndex (i);
+          break;
+        }
+  auto const grey = [] (QComboBox * box, std::function<bool (QString const&)> const& makesOne) {
+    auto * items = qobject_cast<QStandardItemModel *> (box->model ());
+    for (int i = 0; i < box->count (); ++i) items->item (i)->setEnabled (makesOne (box->itemText (i)));
+  };
+  grey (categoryOperator_, [&] (QString const& op) {return is (op, categoryPower_->currentText (), categoryOverlay_->currentText ());});
+  grey (categoryPower_, [&] (QString const& power) {return is (categoryOperator_->currentText (), power, categoryOverlay_->currentText ());});
+  grey (categoryOverlay_, [&] (QString const& overlay) {return is (categoryOperator_->currentText (), categoryPower_->currentText (), overlay);});
 }
 
 void ExportCabrillo::storeContestFields () const
@@ -425,6 +454,7 @@ void ExportCabrillo::updateSelection ()
 void ExportCabrillo::edited ()
 {
   if (loading_) return;
+  keepClass ();   // (2026-12-18, TODO.md 3.-398) a box changed: a category still, and the entries greyed anew
   note_.clear ();
   updateFile ();
 }

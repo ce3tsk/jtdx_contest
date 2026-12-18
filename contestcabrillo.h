@@ -53,6 +53,9 @@ namespace cabrillo
     QStringList stations {"FIXED", "MOBILE", "PORTABLE", "EXPEDITION"};        // the CATEGORY-STATION it takes
     QStringList times;                // the CATEGORY-TIME it takes; empty: the contest has none
     bool noLocation = false;          // its header has no LOCATION: the box is greyed and empty, and Save does not wait for it
+    /* (2026-12-18, TODO.md 3.-398) the categories its rules define, where they are fewer than every operator x power x overlay of the lists above:
+       each "OPERATOR|POWER|OVERLAY", no overlay as nothing ("SINGLE-OP|QRP|"). Empty: every combination is one */
+    QStringList classes;
   };
 
   // ww-digi.com/cabrillo.htm
@@ -130,7 +133,9 @@ namespace cabrillo
 
   /* (2026-12-15) the 160m FT8 International contest (https://160mft8.com/rules/ 5 and 9, its example file GM3URC-example.cbr): single or multi
      operator, one transmitter, 160 m, QRP (10 W), LOW (100 W) or HIGH; the YOUTH overlay; no LOCATION or station line. The same line:
-     QSO:  1840 DG 2027-04-03 0012 GM3URC  -12 IO75   G4ABC   +03 IO91. */
+     QSO:  1840 DG 2027-04-03 0012 GM3URC  -12 IO75   G4ABC   +03 IO91.
+     (2026-12-18, TODO.md 3.-398) its rules' eight categories alone: SOQRP, SOLP, SOHP, MOST (multi-op, HIGH), MOLP, and the Youth SOQRP-Y,
+     SOLP-Y, MOLP-Y - no multi-op QRP, no Youth with HIGH, no check log (the operator: "grey out both and drop CHECKLOG for the 160m"). */
   inline Contest ft8_160m ()
   {
     Contest c;
@@ -139,11 +144,19 @@ namespace cabrillo
     c.bands = QStringList {"160M"};
     c.powers = QStringList {"LOW", "HIGH", "QRP"};
     c.transmitters = QStringList {"ONE"};
-    c.operators = QStringList {"SINGLE-OP", "MULTI-OP", "CHECKLOG"};
+    c.operators = QStringList {"SINGLE-OP", "MULTI-OP"};
     c.stations.clear ();
     c.overlays = QStringList {"", "YOUTH"};
     c.noLocation = true;
+    c.classes = QStringList {"SINGLE-OP|QRP|", "SINGLE-OP|LOW|", "SINGLE-OP|HIGH|", "MULTI-OP|HIGH|", "MULTI-OP|LOW|",
+                             "SINGLE-OP|QRP|YOUTH", "SINGLE-OP|LOW|YOUTH", "MULTI-OP|LOW|YOUTH"};
     return c;
+  }
+
+  // (2026-12-18, TODO.md 3.-398) whether an operator, a power and an overlay ("" for none) make a category of the contest's rules
+  inline bool is_class (Contest const& c, QString const& op, QString const& power, QString const& overlay)
+  {
+    return c.classes.isEmpty () || c.classes.contains (op + '|' + power + '|' + overlay);
   }
 
   // a report the log has none of goes out as MSHV writes it: no SNR an FT8 or FT4 decode gives, so the checker cannot take it for one. The window names each.

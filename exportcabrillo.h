@@ -66,6 +66,7 @@ private:
   QString defaultLocation (LogFile const&) const;
   void showLog (int index);
   void showContestFields (LogFile const&);
+  void keepClass ();   // (2026-12-18, TODO.md 3.-398) the operator, power and overlay one of the contest's categories
   void storeContestFields () const;
   void storePersonFields () const;
   void updateSelection ();

@@ -7,7 +7,7 @@ The GUI has been repaired throughout and the dark style now works.
 Designed, built and measured by **Tihomir Sokcevic, CE3TSK** — Santiago de Chile,
 2025–2026 · [https://ce3tsk.com](https://ce3tsk.com) · source code: [https://github.com/ce3tsk/jtdx\_contest](https://github.com/ce3tsk/jtdx_contest)
 
-Version string: `v3.0.0-rc13` · derivative work of JTDX by UA3DJY, ES1JA and the
+Version string: `v3.0.0-rc14` · derivative work of JTDX by UA3DJY, ES1JA and the
 HF community, WSJT-X by K1JT.
 
 Support this work: https://ko-fi.com/ce3tsk
@@ -157,8 +157,9 @@ off behind source constants (`LRTTYRU_DECODE`, `LTELEMETRY_DECODE`, `LALLCALL7_F
 
 Six measured tiers, marked in the menu with a coloured dot; the preset in force shows
 on the main window as the **Preset** lamp under the **Contest** lamp (`Preset R`,
-`Custom` when a control drifts, greyed outside FT8). Everything else lives under
-an *expert* submenu.
+`Custom` when a control drifts; in MSK144 it shows the MSK144 presets of Decode →
+MSK144 decoding → Presets, and in the other modes it is greyed). Everything else lives
+under an *expert* submenu.
 
 | **tier** | **preset** | **gain vs stock JTDX (ALLCALL7 off)** | **CPU / period** |
 | --- | --- | ---: | ---: |
