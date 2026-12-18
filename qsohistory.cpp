@@ -262,6 +262,13 @@ QsoHistory::Status QsoHistory::autoseq(QString &callsign, QString &grid, QString
 //                    if (tt.grid.length() >3) grid = tt.grid;
                     grid = tt.grid;
                     mode = tt.mode;
+                    /* CE3TSK 2026-12-18 (TODO.md 3.-397): Rrep is the report of the station picked now - the best one among
+                       the stations of its priority - and nothing else. It used to be kept when a station of a HIGHER priority
+                       took the place: a stronger report from a lower priority, looked at first, then held a report of the
+                       higher one back, and a caller of that priority was answered before a station that had sent us a report
+                       - in about one run of three, as QHash's order fell (test_reportpriority). With "Report message
+                       priority" off Rrep is never read. */
+                    Rrep = "-60";
                     if (!tt.s_rep.isEmpty ()) {
                       if (tt.status == RREPORT && (algo & 16)) Rrep = tt.s_rep;
                       rep = tt.s_rep;
@@ -313,6 +320,7 @@ QsoHistory::Status QsoHistory::autoseq(QString &callsign, QString &grid, QString
 //                    if (tt.grid.length() >3) grid = tt.grid;
                     grid = tt.grid;
                     mode = tt.mode;
+                    Rrep = "-60";   // CE3TSK 2026-12-18 (TODO.md 3.-397): as in the pass above
                     if (!tt.s_rep.isEmpty ()) {
                       if (tt.status == RREPORT && (algo & 16)) Rrep = tt.s_rep;
                       rep = tt.s_rep;
