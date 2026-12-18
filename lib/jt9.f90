@@ -54,6 +54,7 @@ program jt9
   logical :: ltolset=.false.
   character(len=200) :: cq65set=''
   integer, external :: msk144_search_threads   ! CE3TSK 2026-11-30: -j with --msk144
+  integer, external :: msk144_place_threads    ! CE3TSK 2026-12-17 (MSK144_PLAN.md 23p): ... and the additions' places
   character(len=12) :: cmskadd
   logical :: read_files = .true., tx9 = .false., display_help = .false.
   type (option) :: long_options(61) = [ &
@@ -401,13 +402,16 @@ program jt9
         ! CE3TSK 2026-11-30 (MSK144_PLAN.md 5f): -j, the threads of MSK144's frequency searches - 0 Auto, 1 to 8, the
         ! program's Decode > MSK144 decoding > Threads (lib/msk144/msk144_threads.f90); Auto when not given (nthreads
         ! itself starts at 1 and is -m's too). The lines are the same at any count, so JTDX_MSK144_THREADS=1 has the
-        ! count said on the error output (test/decode/msk144equal.sh)
+        ! count said on the error output (test/decode/msk144equal.sh) - and (2026-12-17, MSK144_PLAN.md 23p) the count the
+        ! additions try a window's candidate places on, of the 24 a window has at most (2*MXCAND, msk144_extra.f90)
         call msk144_threads_set(nmskthreads)
         call get_environment_variable('JTDX_MSK144_THREADS',cremember,lremenv,iremenv)
         if(iremenv.eq.0 .and. lremenv.gt.0 .and. cremember(1:1).eq.'1') then
            call msk144_threads_get(imsk)
-           write(0,'(a,i0,a,i0,a,i0)') 'MSK144 threads: the pick ',imsk,' (0 is Auto), a search of 81 trial frequencies on ',   &
-                msk144_search_threads(81),', of 9 on ',msk144_search_threads(9)
+           write(0,'(a,i0,a,i0,a,i0,a,i0)') 'MSK144 threads: the pick ',imsk,   &
+                ' (0 is Auto), a search of 81 trial frequencies on ',   &
+                msk144_search_threads(81),', of 9 on ',msk144_search_threads(9),', the candidate places on ',   &
+                msk144_place_threads(24)
         endif
         call msk144_files(offset,remain,ntrmsk,ndepth,nrxfreq,nmsktol,mycall,hiscall,lmsksh,nmskadd,nmskqso)
      ! CE3TSK 2026-12-01 (Q65_PLAN.md step 0): Q65 too has a decoder of its own - WSJT-X 3.3.0-beta11's, an object

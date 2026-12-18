@@ -39,9 +39,9 @@
 ! on real meteor-scatter traffic, only on simulated pings and on audio without MSK144 (MSK144_PLAN.md section 21).
 !
 ! One caller at a time, the windows in their order - as mskrtd (msk144_window.f90, msk144decoder.h). Inside a window
-! the candidate places are tried side by side since 2026-12-17, as many as the threads of the MSK144 searches
-! (msk144_extra_search, msk144_extra_place; MSK144_PLAN.md 23o), and taken in their order: the lines are those of
-! one thread.
+! the candidate places are tried side by side since 2026-12-17, on a count of threads that scales with the MSK144
+! searches' (msk144_extra_search, msk144_extra_place, msk144_place_threads; MSK144_PLAN.md 23o, 23p), and taken in
+! their order: the lines are those of one thread.
 
 module msk144_extra_mod
 
@@ -1240,7 +1240,7 @@ subroutine msk144_extra_search(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,t
   integer :: ncmax,ndet,nstart(2*MXCAND),icand,iav,iavmask(8),npkloc(10),nsync,ipk,is,ic0,npeaks
   integer :: nfirst,nleft,ileft(2*MXCAND),ndet2,nstart2(MXCAND),i,j
   integer, external :: msk144_try_start   ! (2026-12-16) where a frame is tried around a sync peak: msk144_tries.f90
-  integer, external :: msk144_search_threads
+  integer, external :: msk144_place_threads
   real :: ferrs2(MXCAND)
   logical :: lmore
   integer :: nbad,candbad,winbad,npat,navg
@@ -1277,8 +1277,9 @@ subroutine msk144_extra_search(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,t
 ! (2026-12-17, MSK144_PLAN.md 23l candidate 1, 23o) ... and side by side. A place's work reads only the window and
 ! what the period has told, and neither changes during the pass: the places are tried in WAVES - this one and the
 ! next ones the places told so far do not pass over, as many as there are threads (Decode > MSK144 decoding >
-! Threads, -j: msk144_search_threads), each on one thread (msk144_extra_place) - and what each gave is taken here
-! in the places' order, by the rules above: the first find is the pass's, a told station's place is left and the
+! Threads, -j: msk144_place_threads - since 23p more than the searches' own, FT8's Auto for their processors),
+! each on one thread (msk144_extra_place) - and what each gave is taken here in the places' order, by the rules
+! above: the first find is the pass's, a told station's place is left and the
 ! places within a frame of it passed over, the best frame kept for E. A place the order does not reach counts for
 ! nothing: its counts are handed back, and added here when the order reaches it. On one thread a wave is one
 ! place - the work and the order of before. What it changes in time, and that it changes no line, measured
@@ -1288,7 +1289,7 @@ subroutine msk144_extra_search(cdat,ntol,fc,ndepth,lwide,tabs,msg,how,nok,fest,t
   lmore=.false.
   s_skipped=.false.
   done=.false.
-  nthr=msk144_search_threads(2*MXCAND)
+  nthr=msk144_place_threads(2*MXCAND)
   icand=0
   cand: do
      icand=icand+1
