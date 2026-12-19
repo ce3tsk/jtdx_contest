@@ -155,11 +155,7 @@ contains
     integer :: i
     do i=1,size(wave)
        x=real(phases(i),real32)
-       wave(i)%re=cos(x)
-    enddo
-    do i=1,size(wave)
-       x=real(phases(i),real32)
-       wave(i)%im=sin(x)
+       wave(i)=cmplx(cos(x),sin(x),real32)
     enddo
   end subroutine
 
