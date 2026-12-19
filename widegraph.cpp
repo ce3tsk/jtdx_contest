@@ -519,9 +519,29 @@ bool WideGraph::eventFilter (QObject * object, QEvent * event)
       int const y {qMax (0, 27 - ui->cbControls->height ())};
       if (ui->cbControls->y () != y) ui->cbControls->move (ui->cbControls->x (), y);
     }
-  // CE3TSK 2026-12-12: the selector clicked - its list is read anew: the Documents folder's palette files as they are now
-  if (object == ui->paletteComboBox && QEvent::MouseButtonPress == event->type ()) fillPalettes ();
+  // CE3TSK 2026-12-12: the selector clicked - its list is read anew: the Documents folder's palette files as they are now.
+  // 2026-12-19: or opened from the keyboard, by the keys QComboBox opens its list with (F4, Space, Alt+Down); and only
+  // from the first time the list is opened on is the Documents folder read at all (fillPalettes ())
+  if (object == ui->paletteComboBox && opensList (event))
+    {
+      m_documentsListed = true;
+      fillPalettes ();
+    }
   return QDialog::eventFilter (object, event);
+}
+
+bool WideGraph::opensList (QEvent * event)
+{
+  if (QEvent::MouseButtonPress == event->type ()) return true;
+  if (QEvent::KeyPress != event->type ()) return false;
+  auto const * const key = static_cast<QKeyEvent *> (event);
+  switch (key->key ())
+    {
+    case Qt::Key_F4: return !key->modifiers ();
+    case Qt::Key_Space: return true;
+    case Qt::Key_Down: return key->modifiers ().testFlag (Qt::AltModifier);
+    default: return false;
+    }
 }
 
 void WideGraph::setDarkStyle(bool b)
@@ -575,7 +595,16 @@ void WideGraph::fillPalettes ()
         box->setItemData (box->count () - 1, green, Qt::BackgroundRole);
         box->setItemData (box->count () - 1, lead_tip, Qt::ToolTipRole);
       }
-    for (auto const& file : palette_presets::files (documents))
+    /* CE3TSK 2026-12-19: the Documents folder is read only once the list has been opened (m_documentsListed). On
+       macOS the first read of that folder by a build asks the operator's leave ("JTDX_contest would like to access
+       files in your Documents folder") and waits for the answer - read here while the window was being built, it
+       held the start of the program behind that question, before any window, with every new build (rc14 in the
+       macOS 15 test machine: the window never came, the decoder never started). Until the list is opened the one
+       palette file in use, if one is, is the folder's only file listed - it is read anyway, for the waterfall's
+       colours - so that it keeps its row and stays chosen. */
+    QStringList const shown {m_documentsListed ? palette_presets::files (documents)
+                             : m_paletteFile.isEmpty () ? QStringList {} : QStringList {m_paletteFile}};
+    for (auto const& file : shown)
       {
         try
           {

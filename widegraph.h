@@ -121,6 +121,7 @@ private:
   // CE3TSK 2026-12-12 (palettepresets.h): the selector's list, and the Documents folder
   void   fillPalettes ();
   QString paletteDocuments () const;
+  static bool opensList (QEvent * event);   // CE3TSK 2026-12-19: a press that opens the selector's list
 
   QScopedPointer<Ui::WideGraph> ui;
 
@@ -134,6 +135,8 @@ private:
   QString m_paletteImportDir;
   QString m_paletteTip;
   bool m_useDarkStyle {false};
+  // CE3TSK 2026-12-19: the selector's list has been opened - from then on fillPalettes () reads the Documents folder
+  bool m_documentsListed {false};
 
   double m_tr0;
   double m_TRperiod;
