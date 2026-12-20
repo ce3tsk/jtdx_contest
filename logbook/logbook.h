@@ -43,6 +43,12 @@ public:
     /* CE3TSK 2026-11-22 (TODO.md 3.-280, the operator: "add up both LotW confirmation sources"): every QSO of `other`
        added here as worked (Club Log's confirmations and QRZ.com's in one book); the number added */
     int addAll (LogBook& other);
+    /* CE3TSK 2026-12-19 (TODO.md 3.-399, the operator: "the downloaded lotw confirmed QSOs also get marked as worked in
+       JTDX_contest installations that do not have the complete adif file"): every QSO of `confirmations` that `log` does not
+       hold added here (ADIF::addMissing), the number added; and alsoWorked () - this book's worked questions (the match
+       functions) answered by `also` too: m_logBook's by the confirmations its file lacks. Never a contest log's. */
+    int takeMissing (LogBook& confirmations, LogBook& log);
+    void alsoWorked (LogBook* also);
     void matchCQZ(/*in*/ const QString call,
               /*out*/ QString &countryName,
                       bool &WorkedBefore,

@@ -287,6 +287,16 @@ int LogBook::addAll (LogBook& other)   /* CE3TSK 2026-11-22: see logbook.h */
     return _log.addFrom (other._log, QString {});
 }
 
+int LogBook::takeMissing (LogBook& confirmations, LogBook& log)   /* CE3TSK 2026-12-19: see logbook.h */
+{
+    return _log.addMissing (confirmations._log, log._log);
+}
+
+void LogBook::alsoWorked (LogBook* also)   /* CE3TSK 2026-12-19: see logbook.h */
+{
+    _log.alsoWorked (also ? &also->_log : nullptr);
+}
+
 int LogBook::get_qso_count(const QString mod)
 {
     return _log.getCount(mod);

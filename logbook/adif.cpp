@@ -8,6 +8,7 @@
 #include "../logfields.h"   /* CE3TSK 2026-10-14: adif_gridsquare */
 #include "../satlog.h"   /* CE3TSK 2026-11-13 (TODO.md 3.-247) */
 #include <QFile>
+#include <QSet>   /* CE3TSK 2026-12-19 */
 #include <QTextStream>
 //#include <QDateTime>
 #include <QDebug>
@@ -246,7 +247,8 @@ void ADIF::add(const QString call, const QString band, const QString mode, const
 bool ADIF::match(const QString call, const QString band, const QString mode)
 {
 
-    return workedIn (_callsWorked, _callsmodeWorked, _callsbandWorked, _callsbandmodeWorked, call, band, mode);   /* CE3TSK */
+    return workedIn (_callsWorked, _callsmodeWorked, _callsbandWorked, _callsbandmodeWorked, call, band, mode)   /* CE3TSK */
+           || (_also && _also->match (call, band, mode));   // (3.-399) or the confirmations the log lacks
 }    
 
 // return true if in the log same band and mode
@@ -254,7 +256,8 @@ bool ADIF::matchPx(const QString call, const QString band, const QString mode)
 {
     
     return workedIn (_pxsWorked, _pxsmodeWorked, _pxsbandWorked, _pxsbandmodeWorked,   /* CE3TSK */
-                     Radio::striped_prefix (Radio::effective_prefix (call)), band, mode);
+                     Radio::striped_prefix (Radio::effective_prefix (call)), band, mode)
+           || (_also && _also->matchPx (call, band, mode));   // (3.-399)
 }    
 
 // return true if in the log same band and mode
@@ -289,26 +292,30 @@ bool ADIF::getData(const QString call, QString &gridsquare, QString &name)
 // return true if in the log same band and mode
 bool ADIF::matchCqz(const QString Cqz, const QString band, const QString mode)
 {
-    return workedIn (_cqzWorked, _cqzmodeWorked, _cqzbandWorked, _cqzbandmodeWorked, Cqz, band, mode);   /* CE3TSK */
+    return workedIn (_cqzWorked, _cqzmodeWorked, _cqzbandWorked, _cqzbandmodeWorked, Cqz, band, mode)   /* CE3TSK */
+           || (_also && _also->matchCqz (Cqz, band, mode));   // (3.-399)
 }    
 
 // return true if in the log same band and mode
 bool ADIF::matchItuz(const QString Ituz, const QString band, const QString mode)
 {
-    return workedIn (_ituzWorked, _ituzmodeWorked, _ituzbandWorked, _ituzbandmodeWorked, Ituz, band, mode);   /* CE3TSK */
+    return workedIn (_ituzWorked, _ituzmodeWorked, _ituzbandWorked, _ituzbandmodeWorked, Ituz, band, mode)   /* CE3TSK */
+           || (_also && _also->matchItuz (Ituz, band, mode));   // (3.-399)
 }    
 
 // return true if in the log same band and mode
 bool ADIF::matchCountry(const QString countryName, const QString band, const QString mode)
 {
     return workedIn (_countriesWorked, _countriesmodeWorked, _countriesbandWorked, _countriesbandmodeWorked,   /* CE3TSK */
-                     countryName, band, mode);
+                     countryName, band, mode)
+           || (_also && _also->matchCountry (countryName, band, mode));   // (3.-399)
 }    
 
 // return true if in the log same band and mode
 bool ADIF::matchGrid(const QString gridsquare, const QString band, const QString mode)
 {
-    return workedIn (_gridsWorked, _gridsmodeWorked, _gridsbandWorked, _gridsbandmodeWorked, gridsquare, band, mode);   /* CE3TSK */
+    return workedIn (_gridsWorked, _gridsmodeWorked, _gridsbandWorked, _gridsbandmodeWorked, gridsquare, band, mode)   /* CE3TSK */
+           || (_also && _also->matchGrid (gridsquare, band, mode));   // (3.-399)
 }
 
 /* CE3TSK 2026-10-03: Worked All States - see adif.h */
@@ -325,13 +332,15 @@ void ADIF::addState (QString const& masterPrefix, QString const& call, QString c
 /* CE3TSK 2026-10-04: at all, on a band, in a mode, or on a band in a mode - as matchCountry asks the DXCC tier */
 bool ADIF::matchState (QString const& state, QString const& band, QString const& mode) const
 {
-    return workedIn (_statesWorked, _statesmodeWorked, _statesbandWorked, _statesbandmodeWorked, state, band, mode);
+    return workedIn (_statesWorked, _statesmodeWorked, _statesbandWorked, _statesbandmodeWorked, state, band, mode)
+           || (_also && _also->matchState (state, band, mode));   // (3.-399)
 }
 
 /* CE3TSK: WW Digi contest - worked before test on the 2 character Maidenhead field */
 bool ADIF::matchField(const QString field, const QString band, const QString mode)
 {
-    return workedIn (_fieldsWorked, _fieldsmodeWorked, _fieldsbandWorked, _fieldsbandmodeWorked, field, band, mode);   /* CE3TSK */
+    return workedIn (_fieldsWorked, _fieldsmodeWorked, _fieldsbandWorked, _fieldsbandmodeWorked, field, band, mode)   /* CE3TSK */
+           || (_also && _also->matchField (field, band, mode));   // (3.-399)
 }
 
 QList<QString> ADIF::getCallList()
@@ -435,6 +444,28 @@ int ADIF::addFrom (ADIF const& from, QString const& date)
     QList<QSO> taken;   // taken first: `from` may be this very log
     for (auto const& q : from._data)
         if (q.date.size () == 8 && q.date >= date) taken << q;
+    for (auto const& q : taken) add (q.call, q.band, q.mode, q.date, q.gridsquare, q.name);
+    return taken.size ();
+}
+
+/* CE3TSK 2026-12-19 (TODO.md 3.-399): see adif.h */
+void ADIF::alsoWorked (ADIF* also)
+{
+    _also = also != this ? also : nullptr;   // never itself: its every question would ask it again
+}
+
+int ADIF::addMissing (ADIF const& from, ADIF const& log)
+{
+    QList<QSO> taken;   // taken first: `from` or `log` may be this very book
+    QSet<QString> seen;
+    for (auto const& q : from._data)
+    {
+        bool held = false;
+        for (auto l = log._data.constFind (q.call); !held && l != log._data.cend () && l.key () == q.call; ++l)
+            held = l->band == q.band && l->date == q.date && (l->mode == q.mode || q.mode == QLatin1String {"DATA"});
+        QString const key {q.call + '|' + q.band + '|' + q.mode + '|' + q.date + '|' + q.gridsquare.left (4).toUpper ()};
+        if (!held && !seen.contains (key)) {seen.insert (key); taken << q;}
+    }
     for (auto const& q : taken) add (q.call, q.band, q.mode, q.date, q.gridsquare, q.name);
     return taken.size ();
 }

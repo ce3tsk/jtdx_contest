@@ -11214,6 +11214,14 @@ void MainWindow::initConfirmedBook ()
       m_confirmedBook.addAll (other);
     }
   int const confirmed {m_confirmedBook.get_qso_count ()};
+  /* 2026-12-19 (TODO.md 3.-399, the operator: "the downloaded lotw confirmed QSOs also get marked as worked in JTDX_contest
+     installations that do not have the complete adif file"): the confirmed QSOs the log lacks, in a book of their own that
+     m_logBook asks too - every worked question of the windows, the ranking and the sequencer, outside a contest (the contest
+     log is asked then). Always, no box (the operator's choice), and from any of My Grids: no download carries
+     MY_GRIDSQUARE. Where the log holds the QSO its record counts, so a complete log answers as before */
+  m_confirmedOnlyBook.init (own, "", m_config.timeFrom (), QString {}, m_logBook.countryData ());
+  int const unlogged {m_confirmedOnlyBook.takeMissing (m_confirmedBook, m_logBook)};
+  m_logBook.alsoWorked (&m_confirmedOnlyBook);
   /* 2026-11-22 (the operator): the log's QSOs from the newest confirmed QSO's day on count as confirmed for now - and each
      QSO logged from now on (acceptQSO2): Club Log cannot hold their confirmations yet. In a book of their own (D12): no
      LoTW confirmation - the violet tier asks both books, the LoTW-confirmed colour the confirmations alone */
@@ -11221,9 +11229,9 @@ void MainWindow::initConfirmedBook ()
   m_confirmedFrom = m_pendingBook.takePending (m_confirmedBook, m_logBook);
   ui->decodedTextBrowser->setConfirmations (&m_confirmedBook, &m_pendingBook);    // taken only while it holds a QSO (the window's rule)
   ui->decodedTextBrowser2->setConfirmations (&m_confirmedBook, &m_pendingBook);
-  if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"Confirmations: %1 QSOs from %2, the log's QSOs from %3 on pending (%4)"}
+  if (m_config.write_decoded_debug ()) writeToALLTXT (QString {"Confirmations: %1 QSOs from %2, the log's QSOs from %3 on pending (%4), %5 not in the log count as worked"}
                                                       .arg (confirmed).arg (m_confirmedFiles.isEmpty () ? QString {"none"} : m_confirmedFiles.join (" and "), m_confirmedFrom)
-                                                      .arg (m_pendingBook.get_qso_count ()));
+                                                      .arg (m_pendingBook.get_qso_count ()).arg (unlogged));
 }
 
 /* CE3TSK 2026-11-24 (TODO.md 3.-293, the review): eQSL's member list downloaded - read at the next quiet moment, as the data

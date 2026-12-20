@@ -54,6 +54,16 @@ class ADIF
            every QSO of `from` on that day or later added here, as add () adds one (the number added) */
         QString newestDate () const;
         int addFrom (ADIF const& from, QString const& date);
+        /* CE3TSK 2026-12-19 (TODO.md 3.-399, the operator): the LoTW confirmations downloaded count as worked where the log
+           lacks their QSOs - an installation without the whole log (another computer) knew none of them. addMissing () adds
+           here every QSO of `from` that `log` does not hold: the same call, band, mode and day - LoTW's DATA (an FT2 QSO
+           comes back so) with any mode; where the log holds the QSO, its record is the one that counts (its square, not the
+           partner's LoTW square). A QSO two sources both hold is added once (the same square too). The number added.
+           alsoWorked () names a book whose QSOs answer this one's worked questions too: the match functions alone ask it -
+           the QSOs themselves (getData, getCount, newestDate, addFrom, contestQsos) stay this book's. Null: none; never
+           this book itself. */
+        int addMissing (ADIF const& from, ADIF const& log);
+        void alsoWorked (ADIF* also);
         int getCount(const QString mode="");
 
         // open ADIF file and append the QSO details. Return true on success
@@ -115,6 +125,7 @@ class ADIF
         void addState (QString const& masterPrefix, QString const& call, QString const& gridsquare, QString const& band, QString const& mode);
         QString _filename;
         CountryDat _countries;
+        ADIF* _also = nullptr;   /* CE3TSK 2026-12-19 (TODO.md 3.-399): see alsoWorked () */
 
         QString _extractField(const QString line, const QString fieldName);
 };
