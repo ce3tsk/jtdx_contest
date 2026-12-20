@@ -15,6 +15,16 @@
 
 namespace
 {
+  /* CE3TSK 2026-12-20 (TODO.md 3.-403): a record's mode as load () counts it - MFSK by its SUBMODE, JT9 and JT65 folded */
+  QString recordMode (QString const& record)
+  {
+    QString mode {adif_field (record, "MODE:").toUpper ()};
+    if (mode == "MFSK") mode = adif_field (record, "SUBMODE:").toUpper ();
+    if (mode.left (3) == "JT9") mode = "JT9";
+    else if (mode.left (4) == "JT65") mode = "JT65";
+    return mode;
+  }
+
   /* CE3TSK 2026-10-04 (review): the lookup every match function shares - worked at all, in a mode, on a band, or on a
      band in a mode - over the four counts each index keeps under key, key+mode, key+band and key+band+mode. It was
      written out eight times. */
@@ -91,6 +101,7 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
     _statesbandWorked.clear();
     _statesmodeWorked.clear();
     _statesbandmodeWorked.clear();
+    _outside.clear ();   /* CE3TSK 2026-12-20 (TODO.md 3.-403) */
     _counts.clear();
     
     QFile inputFile(_filename);
@@ -111,10 +122,7 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
                 QSO q;
                 q.call = _extractField(record,"CALL:");
                 q.band = _extractField(record,"BAND:").toLower();
-                q.mode = _extractField(record,"MODE:").toUpper();
-                if (q.mode == "MFSK") q.mode = _extractField(record,"SUBMODE:").toUpper();
-                if (q.mode.left(3) == "JT9") q.mode = "JT9";
-                else if (q.mode.left(4) == "JT65") q.mode = "JT65";
+                q.mode = recordMode (record);   /* CE3TSK 2026-12-20: the reading taken out, unchanged - the filtered-out records below read it too */
                 q.date = _extractField(record,"QSO_DATE:");
                 q.gridsquare = adif_read_gridsquare (_extractField(record,"GRIDSQUARE:"));   /* CE3TSK 2026-11-07: ZZ00 is no grid */
                 q.name = _extractField(record,"NAME:");
@@ -158,6 +166,13 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
                         _fieldsbandmodeWorked.insert(q.gridsquare.left(2).toUpper()+q.band+q.mode,_fieldsbandmodeWorked.value(q.gridsquare.left(2).toUpper()+q.band+q.mode,0)+1);
                     }
                 }
+            } else {
+                /* CE3TSK 2026-12-20 (TODO.md 3.-403, the review of 65e94b4): left out by the filters, still a QSO the log holds -
+                   addMissing () must not take its confirmation as one the log lacks */
+                QString const call {_extractField (record, "CALL:")};
+                if (!call.isEmpty ())
+                    _outside.insert (call + '|' + _extractField (record, "BAND:").toLower () + '|' + _extractField (record, "QSO_DATE:"),
+                                     recordMode (record));
             }
         }
         inputFile.close();
@@ -454,15 +469,28 @@ void ADIF::alsoWorked (ADIF* also)
     _also = also != this ? also : nullptr;   // never itself: its every question would ask it again
 }
 
+/* CE3TSK 2026-12-20 (TODO.md 3.-403, the review of 65e94b4, the operator: "Program's modes only"): the modes this program logs,
+   as load () reads them back (addQSOToFile () writes FT4, FT2, Q65 and JTTY as MFSK with the SUBMODE) - and DATA, as LoTW gives an
+   FT2 QSO back */
+bool ADIF::logged_mode (QString const& mode)
+{
+    static QSet<QString> const modes {"FT8", "FT4", "FT2", "MSK144", "Q65", "JT65", "JT9", "T10", "JTTY", "DATA"};
+    return modes.contains (mode);
+}
+
 int ADIF::addMissing (ADIF const& from, ADIF const& log)
 {
     QList<QSO> taken;   // taken first: `from` or `log` may be this very book
     QSet<QString> seen;
     for (auto const& q : from._data)
     {
+        if (!logged_mode (q.mode)) continue;   // (3.-403) an SSB, CW or RTTY QSO is none of this program's
         bool held = false;
         for (auto l = log._data.constFind (q.call); !held && l != log._data.cend () && l.key () == q.call; ++l)
             held = l->band == q.band && l->date == q.date && (l->mode == q.mode || q.mode == QLatin1String {"DATA"});
+        // (3.-403) or the log holds it outside its filters: another grid, call or start date
+        for (auto const& mode : log._outside.values (q.call + '|' + q.band + '|' + q.date))
+            held = held || mode == q.mode || q.mode == QLatin1String {"DATA"};
         QString const key {q.call + '|' + q.band + '|' + q.mode + '|' + q.date + '|' + q.gridsquare.left (4).toUpper ()};
         if (!held && !seen.contains (key)) {seen.insert (key); taken << q;}
     }

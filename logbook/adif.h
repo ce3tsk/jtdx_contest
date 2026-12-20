@@ -59,11 +59,17 @@ class ADIF
            here every QSO of `from` that `log` does not hold: the same call, band, mode and day - LoTW's DATA (an FT2 QSO
            comes back so) with any mode; where the log holds the QSO, its record is the one that counts (its square, not the
            partner's LoTW square). A QSO two sources both hold is added once (the same square too). The number added.
+           (2026-12-20, TODO.md 3.-403, the review of 65e94b4, the operator's decisions) Only a QSO in a mode this program logs
+           (logged_mode ()): LoTW, Club Log and QRZ.com hold every mode, and an SSB or CW QSO made a DXCC "worked on 20 m" on a
+           complete log, where rc14 called it. And "holds" means the whole file: a QSO the log's filters leave out ("Use current
+           grid", "Use current callsign", the start date) is still held - so the grid filter keeps its meaning where the log
+           knows the grid; a QSO the log lacks counts from any grid.
            alsoWorked () names a book whose QSOs answer this one's worked questions too: the match functions alone ask it -
            the QSOs themselves (getData, getCount, newestDate, addFrom, contestQsos) stay this book's. Null: none; never
            this book itself. */
         int addMissing (ADIF const& from, ADIF const& log);
         void alsoWorked (ADIF* also);
+        static bool logged_mode (QString const& mode);   // (3.-403) a mode this program logs, as load () reads it back
         int getCount(const QString mode="");
 
         // open ADIF file and append the QSO details. Return true on success
@@ -126,6 +132,7 @@ class ADIF
         QString _filename;
         CountryDat _countries;
         ADIF* _also = nullptr;   /* CE3TSK 2026-12-19 (TODO.md 3.-399): see alsoWorked () */
+        QMultiHash<QString, QString> _outside;   /* (3.-403) the QSOs load () left out by its filters: call|band|date -> mode */
 
         QString _extractField(const QString line, const QString fieldName);
 };
