@@ -2529,10 +2529,11 @@ void MainWindow::readSettings()
   m_uploadSpots=m_settings->value("UploadSpots",false).toBool();
   
   ui->band_hopping_group_box->setChecked (m_settings->value ("BandHopping", false).toBool());
-  /* CE3TSK 2026-12-03 (TODO.md 3.-346): an entry outside the slider's range is not an entry (pwrmemory.h) - one
-     above it was the full level on that band, as the slider takes it for its upper end */
-  m_pwrBandTxMemory=pwrmemory::usable (m_settings->value("pwrBandTxMemory").toHash());
-  m_pwrBandTuneMemory=pwrmemory::usable (m_settings->value("pwrBandTuneMemory").toHash());
+  /* CE3TSK 2026-12-03 (TODO.md 3.-346), 2026-12-20 (3.-401, the operator: "let's be compatible to how it behaved
+     earlier"): an entry outside the slider's range held to it, as the slider held it - above it the full level on that
+     band, below it or no number the lowest (pwrmemory.h) */
+  m_pwrBandTxMemory=pwrmemory::held (m_settings->value("pwrBandTxMemory").toHash());
+  m_pwrBandTuneMemory=pwrmemory::held (m_settings->value("pwrBandTuneMemory").toHash());
 
   m_swl=m_settings->value("SWLMode",false).toBool();
   ui->swlButton->setChecked(m_swl);
@@ -15570,7 +15571,7 @@ void MainWindow::transmit (double snr)
    only when the mode's list has a row near the dial: Q65 or MSK144 on HF, FT4 on 160 m); and a stored level equal to
    the slider's own value in the form, 1, changed nothing there, so no signal went out. Either way the program
    transmitted at its FULL level with the slider at the bottom (found by tools/ui-check/badmessage.sh's Q65 rows on
-   20 m: -3 dBFS; test: tools/ui-check/txlevel.sh).
+   20 m: -3 dBFS; test: tools/ui-check/txlevel.sh). (2026-12-20, TODO.md 3.-401: the stored 1 left so again - legacy.)
    This is the program's own setValue, not the operator's hand: no tooltip, and nothing memorised as a band's level
    (m_PwrBandSetOK). The band's own remembered level is applied after this, where it always was (band_changed (),
    handle_transceiver_update ()); band_changed ()'s own restore stays for the one case left to it, below.
@@ -15581,8 +15582,11 @@ void MainWindow::restoreTxLevel ()
   if (m_outAttenuationRestored || m_tci) return;
   bool const tips {m_block_pwr_tooltip};
   m_block_pwr_tooltip = true; m_PwrBandSetOK = false;
+  /* 2026-12-20 (TODO.md 3.-401, the operator: "this is legacy behavior, and therefore we have to be bug compatible"): a
+     stored level the slider already shows - 1, the form's own value - is NOT sent: the sound output keeps its full
+     level until the slider moves, as inherited JTDX and rc13 had it (stations transmit so with the slider at the
+     bottom: OA4DOS, TODO.md 3.-400). 3.-329 sent it, and such a station went silent. */
   if (ui->outAttenuation->value () != m_outAttenuation) ui->outAttenuation->setValue (m_outAttenuation);
-  else on_outAttenuation_valueChanged (m_outAttenuation);   // the same value: no change, so no signal - sent here
   m_PwrBandSetOK = true; m_block_pwr_tooltip = tips;
   m_outAttenuationRestored = true;
 }
