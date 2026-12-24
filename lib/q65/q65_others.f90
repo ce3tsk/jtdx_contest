@@ -49,3 +49,39 @@ subroutine q65_others(what,stage)
 
   return
 end subroutine q65_others
+
+! CE3TSK 2026-12-23 (Q65_PLAN.md 8k, decision 40; TODO.md 3.-413): THE SIGNAL ITSELF, where B's step read nothing.
+!
+! WSJT-X's loop over the period's other signals takes each signal's strength, time and frequency from the list
+! (snr1, xdt, f0) and gives them to the fine search. With addition B the ladder's first step is called at the
+! signal before that - and the step is handed those three as its own in-and-out arguments: it searches the sync
+! symbols again within the tolerance and leaves ITS place in them. Where it reads the signal, that place is the
+! decode's. Where it reads nothing, the fine search behind it went on from the step's place and not from the
+! list's - and a signal that WSJT-X's decoder reads was not read with B, nor with A, which asks for B: eight of
+! 540 real periods of an aurora with noise added, one of them reproduced (the row in test/decode/q65add2.sh).
+! On a signal spread over many tones the two places differ by more than the fine search steps.
+!
+! So, behind the step and behind the list put back (q65_others, what=2): when the step read nothing, the three
+! are the list's again, as WSJT-X's loop had set them - with B the fine search is then the one WSJT-X makes
+! without it, and B can only add. (The drift is left as the step left it, as above.) WSJT-X's own test path, with
+! no addition B, is left as it is.
+!
+! WSJT-X's q65_decode.f90 calls this in one line (test/q65_verbatim holds it).
+subroutine q65_cand_back(icand,idec,snr1,xdt,f0)
+
+  use q65
+  use q65_additions, only: q65_addition,Q65_ADD_B
+  implicit none
+  integer, intent(in) :: icand          !the list's entry the loop is at
+  integer, intent(in) :: idec           !what the step read there: negative, nothing
+  real, intent(inout) :: snr1,xdt,f0    !the signal as the step left it; back: as the list has it
+
+  if(.not.q65_addition(Q65_ADD_B)) return
+  if(idec.ge.0) return                  !the step read the signal: its place is the decode's
+  if(icand.lt.1 .or. icand.gt.ncand) return
+  snr1=candidates(icand,1)
+  xdt= candidates(icand,2)
+  f0=  candidates(icand,3)
+
+  return
+end subroutine q65_cand_back

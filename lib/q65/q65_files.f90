@@ -52,7 +52,18 @@
 !                         (M5); 256 where a single period's first step read nothing it is made again with the
 !                         period's beginning taken for not received - a station that began late (H); 512 in Q65
 !                         Pileup the a priori pass "my call ? ?" with the 78th bit, the flag, left open (P); 1024 in
-!                         Q65 Pileup the a priori CQ pass for a plain CQ, as the Pileup DX calls, not "CQ TEST" (Q).
+!                         Q65 Pileup the a priori CQ pass for a plain CQ, as the Pileup DX calls, not "CQ TEST" (Q);
+!                         2048 the fine search sees the whole audio, not what lies below 3000 Hz alone (W); 4096
+!                         where a single period's first step read nothing its own decode is made again with the
+!                         tone taken one and a half tones higher, lower, three higher, three lower (T: with it the
+!                         run ends with a line on the error output - the steps that came to it, the decodes made
+!                         and what they read); 8192 a station read calling a CQ with a word has that CQ as one
+!                         message more of his list - the DX call's, and with A the station's last heard at a
+!                         signal (K: a line at the run's end - the lists that got one); 16384 with a DX call set
+!                         and no QSO further on than our call of him, one a priori pass more: his CQ whatever
+!                         its word - a CQ's first field, his call and his locator known, the word open (X:
+!                         decodes of it are marked q7; a line at the run's end - the times the ladder was
+!                         given the pass).
 !                         Not given, or 0: none - WSJT-X's decoder as it is
 !        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: the machine's, eight
 !                         at most. With D the run ends with a line on the error output: how often searches were made
@@ -100,6 +111,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_additions, only: Q65_ADD_E
   use q65_additions, only: Q65_ADD_H,Q65_ADD_M5,q65_tally_get   ! CE3TSK 2026-12-03 (the review of 818104d): what H and M5 did, said at the end
   use q65_additions, only: Q65_ADD_M1,q65_scaled_counts   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, said at the end
+  use q65_additions, only: Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_T_MAX   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, said at the end
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -114,7 +126,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   integer :: iarg,arglen,nutc,npts,nblocks,iblk,k0,k,nread,navail,nvalid,ndecoded,navg,status,neme,ipos,isize
   integer :: ioswav,nbatch,nmade,nused,nrefused,ncompared,ndiffer
   integer :: nlooks,ntaken,nleft,nfound,nstopped
-  integer :: ntally(8)
+  integer :: ntally(Q65_T_MAX)
   integer :: nagc(2)
   real :: least
   intrinsic :: time
@@ -239,6 +251,14 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   if(q65_addition(Q65_ADD_M5)) write(0,'(4(a,i0),a)')                                                          &
        'q65_files: on the averages - ',ntally(5),' averages came to it, ',ntally(6),' of them once more and left out, ', &
        ntally(7),' passes made, ',ntally(8),' read'
+  ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, for the tests - each said with its addition on
+  if(q65_addition(Q65_ADD_T)) write(0,'(4(a,i0),a)')                                                           &
+       'q65_files: the tone''s place - ',ntally(9),' first steps came to it, ',ntally(10),' of them once more and left out, ', &
+       ntally(11),' decodes made, ',ntally(12),' read'
+  if(q65_addition(Q65_ADD_X)) write(0,'(a,i0,a)')                                                             &
+       'q65_files: his CQ whatever its word - the ladder was given the pass ',ntally(13),' times'
+  if(q65_addition(Q65_ADD_K)) write(0,'(a,i0,a)')                                                             &
+       'q65_files: his CQ with a word - one message more of ',ntally(14),' lists'
   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, for the tests - said with M1 on
   call q65_scaled_counts(nagc)
   if(q65_addition(Q65_ADD_M1)) write(0,'(2(a,i0),a)')                                                          &
@@ -390,7 +410,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   return
 
 900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, contest 0 to 7, '//  &
-         'add 0 to 2047, threads 0 to 32, sidetest 0 to 17 or 99'
+         'add 0 to 32767, threads 0 to 32, sidetest 0 to 17 or 99'
   lok=.false.
   return
 end subroutine q65_settings

@@ -165,6 +165,7 @@ end subroutine
 
 subroutine q65_analytic(iwave,npts)
   use fftw_tsan, only: wsjt_tsan_acquire_fftw, wsjt_tsan_release_fftw
+  use q65_additions, only: q65_fine_from   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition W): where the fine search's zeros begin
   integer, intent(in) :: npts
   integer(c_int16_t), intent(in) :: iwave(npts)
   integer nfft2,flags
@@ -200,7 +201,7 @@ subroutine q65_analytic(iwave,npts)
   fac=2.0/(32767.0*npts)
   q65_work%analytic=fac*iwave
   call sfftw_execute(q65_work%analytic_forward)
-  q65_work%analytic(nfft2/2+1:nfft2-1)=0.
+  q65_work%analytic(q65_fine_from(nfft2):nfft2-1)=0.   ! CE3TSK: W - WSJT-X's nfft2/2+1, asked
   q65_work%analytic(0)=0.5*q65_work%analytic(0)
   call sfftw_execute(q65_work%analytic_inverse)
   q65_work%analytic_valid=.true.
@@ -519,6 +520,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   if(idec.lt.0 .and. (iavg.eq.0 .or. iavg.eq.2)) then
      call q65_dec_q012(s3,LL,snr2,dat4,idec,decoded)
   endif
+  if(idec.lt.0 .and. iavg.eq.0) call q65_tone_passes(s1,iz,jz,ipk,jpk,LL,s3,f0,snr2,dat4,idec,decoded)   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition T): the step's own decode again with the tone a step higher and lower - nothing until asked for
   if(idec.lt.0 .and. iavg.eq.2) call q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)   ! CE3TSK 2026-12-02 (step 3, addition M5): the progress's a priori passes on the averages - nothing until asked for
   if(idec.lt.0 .and. iavg.eq.0) call q65_late_passes(s1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,decoded)   ! CE3TSK 2026-12-03 (step 3, addition H): the step again with the period's beginning taken for not received - nothing until asked for
 

@@ -54,6 +54,7 @@ module q65_host
   use q65_additions, only: Q65_ADD_E   ! CE3TSK 2026-12-02 (step 3, addition E): what was read is taken out, a look under it
   use q65_additions, only: q65_progress_set   ! CE3TSK 2026-12-02 (step 3, addition M5): the QSO's progress, for the averages' passes
   use q65_additions, only: q65_ap_flags_set   ! CE3TSK 2026-12-03 (the review of 818104d): and what the fine search is told about its a priori passes
+  use q65_open, only: q65_open_fits,Q65_OPEN_TYPE   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition X): what a decode of its pass has to be
   use q65_subtract, only: q65_take_out
   use q65_tx, only: genq65_for_state
   use q65_callers, only: Q65_MAX_CALLERS,q65_load_callers,q65_save_callers   ! CE3TSK 2026-12-14 (Q65_PLAN.md 8h): Pileup's callers
@@ -134,6 +135,7 @@ contains
     mark=' '
     if(idec.eq.1 .or. idec.eq.2 .or. idec.eq.4) mark='*'
     if(idec.eq.3 .or. idec.eq.5) mark='^'
+    if(idec.eq.Q65_OPEN_TYPE) mark='*'   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition X): its pass, type 7, is an a priori pass (q65_open.f90)
     write(line,1000) nutc,nsnr,dt,nfreq,Q65_MARK,decoded(1:26),mark,cflags
 1000 format(i6.6,i4,f5.1,i5,1x,a1,1x,a26,a1,1x,a4)
   end subroutine q65_program_line
@@ -398,6 +400,10 @@ contains
     character(len=60) :: line
 
     if(.false.) display_utc=nint(snr1)          !the sync's strength: WSJT-X writes it to decoded.txt, not to the line
+    ! (X) a decode of the pass "CQ <any word> DxCall DxGrid" is a CQ of his, or it is no line: not printed, not kept
+    if(idec.eq.Q65_OPEN_TYPE) then
+       if(.not.q65_open_fits(decoded)) return
+    endif
     ! (step 3, C) the second look prints what the first did not; the first look's messages are kept for that
     if(idec.ge.0) then
        if(second_look) then

@@ -173,5 +173,6 @@ subroutine q65_ap(nQSOprogress,ipass,ncontest,lq65pileup,lapcqonly,iaptype, &
      endif
   endif
 
+  call q65_open_ap(ipass,iaptype,apsym0,apmask,apsymbols)   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition X): the pass for his CQ whatever its word, where WSJT-X's table has none - nothing until asked for
 900 return
 end subroutine q65_ap

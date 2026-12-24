@@ -38,6 +38,7 @@
 subroutine q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)
 
   use q65
+  use q65_open, only: Q65_OPEN_TYPE
   use q65_additions, only: q65_addition,Q65_ADD_M5,q65_progress,q65_ap_cq_only,q65_ap_pileup,q65_tally,   &
        Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ,q65_mark_bits
   implicit none
@@ -88,6 +89,7 @@ subroutine q65_avg_passes(s3,LL,snr2,dat4,idec,decoded)
      call q65_ap(nQSOprogress,ipass,ncontest,lq65pileup,lapcqonly,iaptype, &
           apsym0,apmask1,apsymbols1)
      if(iaptype.le.2 .or. sum(apmask1).eq.0) cycle   !(not WSJT-X's line: its own passes made these, or there is none)
+     if(iaptype.eq.Q65_OPEN_TYPE) cycle              !(2026-12-22, addition X: its pass is one of the ladder's - q65_dec_q012 made it on this average)
      call q65_tally(Q65_T_AVG_PASS)
      write(c78,1050) apmask1
 1050 format(78i1)

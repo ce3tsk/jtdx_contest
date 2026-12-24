@@ -312,6 +312,7 @@ contains
     use q65_pack77
     use q65_additions, only: q65_addition,Q65_ADD_B,Q65_ADD_A   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3): the additions' switches
     use q65_heard, only: q65_heard_list   ! CE3TSK 2026-12-01 (step 3, addition A): who was heard where
+    use q65_heard, only: q65_heard_cq   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition K): his CQ with a word, as last heard
     use q65_side, only: q65_side_loops   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
     use, intrinsic :: iso_c_binding
     use q65                               !Shared variables
@@ -462,6 +463,7 @@ contains
                codewords,ncw)
        else
           call q65_set_list(mycall,hiscall,hisgrid,codewords,ncw)
+          call q65_heard_cq(hiscall,codewords,ncw)   ! CE3TSK: K - one message more of the DX call's list; nothing until asked for
        endif
     endif
     dgen=0
@@ -474,6 +476,7 @@ contains
     where(apsym0.eq.-1) apsym0=0
     npasses=2
     if(nQSOprogress.eq.5) npasses=3
+    call q65_open_ask(nQSOprogress,ncontest,lq65pileup,lapcqonly,hiscall,hisgrid,npasses)   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition X): one pass more, his CQ whatever its word - nothing until asked for
 
     call timer('q65_dec0',0)
 ! Call top-level routine in q65 module: establish sync and try for a
@@ -653,6 +656,7 @@ contains
                emedelay,xdt,f0,snr1,width,dat4,snr2,idec,stageno)
           call timer('q65_dec0',1)
           call q65_others(2,iavg)   ! CE3TSK 2026-12-03 (B): and put back - the loop walks the list it began with, at the stage it was in
+          call q65_cand_back(icand,idec,snr1,xdt,f0)   ! CE3TSK 2026-12-23 (B, Q65_PLAN.md 8k): where the step read nothing, the signal as the list has it - the fine search below is the list's
           if(idec.ge.0) then
              dtdec=xdt                    !We have a q3 or q0 decode at f0
              f0dec=f0
@@ -670,6 +674,7 @@ contains
 
        npasses=2
        if(nQSOprogress.eq.5) npasses=3
+       call q65_open_ask(nQSOprogress,ncontest,lq65pileup,lapcqonly,hiscall,hisgrid,npasses)   ! CE3TSK: X - and at the period's other signals
        if(lapcqonly) npasses=1
        iaptype=0
        do ipass=0,npasses                  !Loop over AP passes
@@ -750,6 +755,7 @@ contains
 800    continue
     enddo  ! icand
     if(q65_addition(Q65_ADD_A)) call q65_set_list(mycall,hiscall,hisgrid,codewords,ncw)   ! CE3TSK: A - the DX call's list again, for what follows
+    if(q65_addition(Q65_ADD_A)) call q65_heard_cq(hiscall,codewords,ncw)   ! CE3TSK: K - and behind it his CQ with a word again
     if(iavg.eq.0 .and.navg(iseq).ge.2 .and. iand(effort,16).ne.0) go to 50
 
 900 if(ncontest.ne.1 .or. lagain) go to 999

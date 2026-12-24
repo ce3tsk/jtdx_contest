@@ -455,6 +455,8 @@ set (wsjt_FSRCS
   lib/q65/q65_agc.f90
   lib/q65/q65_avgap.f90
   lib/q65/q65_late.f90
+  lib/q65/q65_tone.f90
+  lib/q65/q65_open.f90
   lib/q65/q65_others.f90
   lib/q65/decode_q65.f90
   lib/q65/q65_program.f90

@@ -16,11 +16,22 @@
 ! sequence; its lookup passes a station by that was heard calling CQ). This table is this program's: fed by the
 ! host from every message it prints (decode_q65.f90), asked by the ladder in one place (q65_decode.f90, the test
 ! region addition B enters), emptied with everything else the decoder keeps (q65_host_reset).
+!
+! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition K): his directed CQ on the list. WSJT-X's list holds one CQ of a
+! station, the plain one with the grid of the DX Grid box. A CQ with a word behind it - "CQ AU DL8SCQ JN48", "CQ DX
+! ...", "CQ TEST ..." - is another message, every tone of it: it is on no list, and a station that calls so is read
+! from the list in everything he sends but his CQ. With K a station read calling a CQ with a word is kept with that
+! CQ as it was read (the text, and its 63 symbols), a plain CQ read from him later takes it away again, and his
+! list - the DX call's wherever WSJT-X's ladder makes it, and with A the list of the station last heard at a
+! signal - gets that CQ as one message more, behind WSJT-X's own. Nothing is put together: the message is the one
+! that was read, so no list of CQ words is needed and none is kept. The table is fed when A or K is asked for;
+! K by itself changes nothing of what A does. A list that is full (a /R or /P call's 411 messages) gets nothing.
 module q65_heard
-  use q65_additions, only: q65_addition,Q65_ADD_A
+  use q65_additions, only: q65_addition,Q65_ADD_A,Q65_ADD_K,q65_tally,Q65_T_CQ_LISTED
   implicit none
   private
   public :: q65_heard_period,q65_heard_note,q65_heard_at,q65_heard_list,q65_heard_clear,q65_heard_count
+  public :: q65_heard_cq,q65_heard_cq_of
   public :: Q65_HEARD_MAX,Q65_HEARD_TOL,Q65_HEARD_AGE
 
   integer, parameter :: Q65_HEARD_MAX=100     !stations kept (WSJT-X's own history keeps as many messages)
@@ -33,6 +44,8 @@ module q65_heard
      integer :: freq=0                        !where he was heard, Hz
      integer :: nsec=0                        !the start of that period, seconds of the day
      integer :: iseq=0                        !its sequence: 0 the even periods, 1 the odd ones
+     character(len=37) :: cq=' '              !(K) the CQ with a word he was last read calling; blank: none, or a plain one since
+     integer :: cqword(63)=0                  !(K) that message's 63 symbols, as a list holds a message
   end type heard_station
 
   type(heard_station), save :: heard(Q65_HEARD_MAX)
@@ -55,7 +68,7 @@ contains
   subroutine q65_heard_clear()
     integer :: i
     do i=1,Q65_HEARD_MAX
-       heard(i)=heard_station(' ',' ',0,0,0)
+       heard(i)=heard_station(' ',' ',0,0,0,' ',0)
     enddo
     nheard=0                      !(the lists kept stay: a list is its three names' and nothing else's)
   end subroutine q65_heard_clear
@@ -85,20 +98,26 @@ contains
     character(len=13) :: w(4)
     character(len=13) :: c
     character(len=6) :: g
-    integer :: nw,i,k,oldest,age,oldest_age
+    character(len=37) :: cq
+    integer :: nw,i,k,oldest,age,oldest_age,word(63)
+    logical :: is_cq,cq_ok
 
-    if(.not.q65_addition(Q65_ADD_A)) return
+    if(.not.(q65_addition(Q65_ADD_A) .or. q65_addition(Q65_ADD_K))) return
     text=message
     call split(text,w,nw)
     if(nw.lt.2) return
     g=' '
+    is_cq=w(1).eq.'CQ'
+    cq=' '
     if(w(1).eq.'CQ') then
        if(is_grid(w(nw))) then
           if(nw.lt.3) return
           c=w(nw-1)
           g=w(nw)(1:4)
+          if(nw.eq.4) cq=text              !(K) "CQ word call grid"
        else
           c=w(nw)
+          if(nw.eq.3) cq=text              !(K) "CQ word call"
        endif
     else
        c=w(2)
@@ -111,6 +130,12 @@ contains
     if(k.gt.0) c(k:)=' '
     if(.not.is_call(c)) return
     if(c(1:12).eq.my_call) return
+    ! (K) his CQ with a word, as a list holds a message - when K is asked for, and when it is a message that packs
+    ! back to itself
+    word=0
+    cq_ok=.false.
+    if(cq.ne.' ' .and. q65_addition(Q65_ADD_K)) call words_of(cq,word,cq_ok)
+    if(.not.cq_ok) cq=' '
 
     do i=1,nheard
        if(heard(i)%call.ne.c(1:12)) cycle
@@ -118,6 +143,10 @@ contains
        heard(i)%nsec=now_sec
        heard(i)%iseq=now_seq
        if(g.ne.' ') heard(i)%grid=g
+       if(is_cq) then                      !(K) the CQ as last read: one with a word is kept, a plain one takes it away
+          heard(i)%cq=cq
+          heard(i)%cqword=word
+       endif
        return
     enddo
     if(nheard.eq.Q65_HEARD_MAX) then                !full: the one heard longest ago goes
@@ -134,8 +163,51 @@ contains
        nheard=nheard-1
     endif
     nheard=nheard+1
-    heard(nheard)=heard_station(c(1:12),g,freq,now_sec,now_seq)
+    heard(nheard)=heard_station(c(1:12),g,freq,now_sec,now_seq,cq,word)
   end subroutine q65_heard_note
+
+! (K) The CQ with a word that station was last read calling, not longer ago than Q65_HEARD_AGE - whatever the
+! frequency and the sequence he was read in: it is his message, wherever he sends it.
+  subroutine q65_heard_cq_of(call,cq,word,found)
+    character(len=12), intent(in) :: call
+    character(len=37), intent(out) :: cq
+    integer, intent(out) :: word(63)
+    logical, intent(out) :: found
+    integer :: i
+
+    cq=' '
+    word=0
+    found=.false.
+    if(call.eq.' ') return
+    do i=1,nheard
+       if(heard(i)%call.ne.call) cycle
+       if(heard(i)%cq.eq.' ') return
+       if(modulo(now_sec-heard(i)%nsec,86400).gt.Q65_HEARD_AGE) return
+       cq=heard(i)%cq
+       word=heard(i)%cqword
+       found=.true.
+       return
+    enddo
+  end subroutine q65_heard_cq_of
+
+! (K) His list gets his CQ with a word as one message more, behind the ncw it holds: nothing when K is not asked
+! for, when the list is empty (no call) or full, or when no such CQ of his is kept.
+  subroutine q65_heard_cq(hiscall,codewords,ncw)
+    character(len=12), intent(in) :: hiscall
+    integer, intent(inout) :: codewords(63,*)
+    integer, intent(inout) :: ncw
+    character(len=37) :: cq
+    integer :: word(63)
+    logical :: found
+
+    if(.not.q65_addition(Q65_ADD_K)) return
+    if(ncw.lt.1 .or. ncw.ge.Q65_LIST_MAX) return
+    call q65_heard_cq_of(hiscall,cq,word,found)
+    if(.not.found) return
+    ncw=ncw+1
+    codewords(:,ncw)=word
+    call q65_tally(Q65_T_CQ_LISTED)
+  end subroutine q65_heard_cq
 
 ! The station last heard within Q65_HEARD_TOL of freq, in this period's sequence, not longer ago than Q65_HEARD_AGE.
   subroutine q65_heard_at(freq,call,grid,found)
@@ -177,10 +249,12 @@ contains
     call q65_heard_at(freq,c,g,found)
     if(found .and. c.ne.hiscall) then
        call list_of(mine,c,g,codewords,ncw)
+       call q65_heard_cq(c,codewords,ncw)       !(K) his CQ with a word, one message more
     else
        his=hiscall
        hisg=hisgrid
        call list_of(mine,his,hisg,codewords,ncw)
+       call q65_heard_cq(his,codewords,ncw)     !(K) the DX call's
     endif
   end subroutine q65_heard_list
 
@@ -215,6 +289,36 @@ contains
     kept_count(i)=ncw
     if(ncw.gt.0) kept_words(:,1:ncw,i)=codewords(:,1:ncw)
   end subroutine list_of
+
+! ---- (K) a message as a list holds it: its 63 data symbols, each a tone's number less one (q65_set_list's own
+! lines). ok: it is a message WSJT-X's generator sends as it stands - what was read packs back to itself.
+  subroutine words_of(msg,word,ok)
+    character(len=37), intent(in) :: msg
+    integer, intent(out) :: word(63)
+    logical, intent(out) :: ok
+    character(len=37) :: msgsent
+    integer :: itone(85),i3,n3,i0,j,k
+    integer, parameter :: isync(22)=[1,9,12,13,15,22,23,26,27,33,35,38,46,50,55,60,62,66,69,74,76,85]
+    external :: genq65
+
+    word=0
+    msgsent=' '
+    call genq65(msg,0,msgsent,itone,i3,n3,0)
+    ok=msgsent.eq.msg
+    if(.not.ok) return
+    i0=1
+    j=0
+    do k=1,85
+       if(i0.le.22) then
+          if(k.eq.isync(i0)) then
+             i0=i0+1
+             cycle
+          endif
+       endif
+       j=j+1
+       word(j)=itone(k) - 1
+    enddo
+  end subroutine words_of
 
 ! ---- the words of a message: up to four; more, or none: nw=0
   subroutine split(text,w,nw)

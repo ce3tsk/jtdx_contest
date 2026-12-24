@@ -90,12 +90,49 @@
 !          that noise for what was received. (H's first form decoded spectra at nought, and read by the
 !          audio's level: Q65_PLAN.md 8f.)
 !
+!   W (2048) (2026-12-22, Q65_PLAN.md 8i) the fine search sees the whole audio (lib/q65/q65.f90, q65_analytic). WSJT-X
+!          makes the fine search's signal from the period's spectrum with everything from 3000 Hz up set to nought
+!          (its ana64) - and the first step, which reads to 5000 Hz, sends it signals with their tone anywhere. A
+!          signal reaches 65 tones above its synchronisation tone - 1733 Hz in Q65-30D: with the tone above some
+!          1250 Hz the fine search has its upper part cut off, and reads it worse or not at all. With W nothing is
+!          set to nought. The line of WSJT-X's asks this module where its zeros begin; without W the answer is
+!          WSJT-X's own number. Nothing changes for a signal that ends below 3000 Hz, and it costs no time.
+!
+!   T (4096) (2026-12-22, Q65_PLAN.md 8i) the tone's place: the first step again, a step higher and lower
+!          (lib/q65/q65_tone.f90). The search for the synchronisation symbols gives one place for the tone, and
+!          WSJT-X's first step decodes there; its fine search moves half a tone bin and a whole one. A signal spread
+!          over many tones, with a spread that is not the same on both sides - an aurora's - is read over a
+!          window of the tone's place some three tones wide, and the search puts the tone to one side of it.
+!          Strong signals are lost that way. With T, where the first step read
+!          nothing from a single period, its own decode is made again with the tone taken one and a half tones
+!          higher, lower, three higher, three lower (40 and 80 Hz in Q65-30D), from the spectra the step has.
+!
+!   K (8192) (2026-12-22, Q65_PLAN.md 8i) his directed CQ on the list (lib/q65/q65_heard.f90). WSJT-X's list of the
+!          messages a station can send holds one CQ, the plain one; "CQ AU DL8SCQ JN48" is another message (the
+!          word after CQ is part of the 77 bits, and the code spreads every bit over all the tones), so it is on
+!          no list and is read 4 dB worse than everything else that station sends. With K a station that was read
+!          calling a CQ with a word is remembered with that CQ, as it was read (A's table), and wherever his list
+!          is taken - for the DX call, and with A for the station last heard at a signal - that CQ is one message
+!          more of it. A plain CQ heard from him later takes it away again. No list of CQ words anywhere.
+!
+!   X (16384) (2026-12-22, Q65_PLAN.md 8i) his CQ, whatever its word: one a priori pass more, "CQ <any word> DxCall
+!          DxGrid" (lib/q65/q65_open.f90). WSJT-X's a priori passes know the plain CQ (its 29 bits), my call, or
+!          both calls; a CQ with a word fits none of them. With X, while no QSO is in progress or we are calling
+!          him (progress 0 and 1), and a DX call is set that is a plain standard one, the ladder makes a third pass
+!          in which the first field is known to be a CQ's (its upper eight bits and its flag at nought - the word
+!          is the twenty bits between, and is open), and his call, his locator when the DX Grid box holds one, and
+!          the message type are known: 58 of the 78 bits, 42 without the locator. It needs no word and no list of
+!          words. A decode of it carries q7 and the a priori mark, and is printed when it begins with CQ, DE or
+!          QRZ. Not in a contest, not in Q65 Pileup, not when a priori is for CQ alone. (Its first form left the
+!          whole first field open, 49 bits, and printed a call that was not sent: q65_open.f90.)
+!
 ! One decoder a process (decode_q65.f90), so one set of switches.
 module q65_additions
   implicit none
   private
   public :: q65_additions_set,q65_additions_get,q65_addition
   public :: q65_fine_step,q65_fine_dist,q65_fine_normal
+  public :: q65_fine_from
   public :: q65_progress_set,q65_progress
   public :: q65_ap_flags_set,q65_ap_cq_only,q65_ap_pileup
   public :: q65_tally,q65_tally_get
@@ -103,8 +140,12 @@ module q65_additions
   public :: q65_mark_bits,q65_mark_words
   public :: Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
   public :: Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
+  public :: Q65_T_TONE,Q65_T_TONE_AGAIN,Q65_T_TONE_PASS,Q65_T_TONE_READ
+  public :: Q65_T_OPEN_PASS,Q65_T_CQ_LISTED
+  public :: Q65_T_MAX
   public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
   public :: Q65_ADD_P,Q65_ADD_Q
+  public :: Q65_ADD_W,Q65_ADD_T,Q65_ADD_K,Q65_ADD_X
 
   integer, parameter :: Q65_ADD_B=1            !the list decode at every signal of the period
   integer, parameter :: Q65_ADD_A=2            !... against the list of the station last heard there
@@ -117,8 +158,12 @@ module q65_additions
   integer, parameter :: Q65_ADD_H=256          !the first step again with the period's beginning taken for not received
   integer, parameter :: Q65_ADD_P=512          !(2026-12-14) Pileup: "MyCall ? ?" with the 78th bit open
   integer, parameter :: Q65_ADD_Q=1024         !(2026-12-14) Pileup: the a priori CQ pass for a plain CQ, not "CQ TEST"
+  integer, parameter :: Q65_ADD_W=2048         !(2026-12-22) the fine search sees the whole audio, not what lies below 3000 Hz alone
+  integer, parameter :: Q65_ADD_T=4096         !(2026-12-22) the first step again with the tone a step higher and lower
+  integer, parameter :: Q65_ADD_K=8192         !(2026-12-22) his directed CQ, as last heard, one message more of his list
+  integer, parameter :: Q65_ADD_X=16384        !(2026-12-22) one a priori pass more: his CQ, whatever its word
   integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E+Q65_ADD_M2+Q65_ADD_M1+Q65_ADD_M5+Q65_ADD_H &
-       +Q65_ADD_P+Q65_ADD_Q  !every addition there is
+       +Q65_ADD_P+Q65_ADD_Q+Q65_ADD_W+Q65_ADD_T+Q65_ADD_K+Q65_ADD_X  !every addition there is
 
   integer, save :: additions=0
   integer, save :: progress=0                  !the QSO's progress of the period being decoded (M5), 0 to 5
@@ -134,8 +179,15 @@ module q65_additions
   integer, parameter :: Q65_T_AVG_AGAIN=6      !   of them, the same average once more - left out
   integer, parameter :: Q65_T_AVG_PASS=7       !   the passes made
   integer, parameter :: Q65_T_AVG_READ=8       !   the passes that read a message
+  integer, parameter :: Q65_T_TONE=9           !T: the first steps that came to it
+  integer, parameter :: Q65_T_TONE_AGAIN=10    !   of them, the same step once more - left out
+  integer, parameter :: Q65_T_TONE_PASS=11     !   the decodes made, one for a place of the tone
+  integer, parameter :: Q65_T_TONE_READ=12     !   the decodes that read a message
+  integer, parameter :: Q65_T_OPEN_PASS=13     !X: the times the ladder was given its pass
+  integer, parameter :: Q65_T_CQ_LISTED=14     !K: the lists that got a directed CQ as one message more
+  integer, parameter :: Q65_T_MAX=14           !so many counts
   integer, save :: scaled_by_level(2)=0              !M1: the time steps and the fine search's symbols brought to their period's level
-  integer, save :: tally(8)=0
+  integer, save :: tally(Q65_T_MAX)=0
 
 contains
 
@@ -180,6 +232,15 @@ contains
     if(iand(additions,Q65_ADD_M2).ne.0) q65_fine_normal=5
   end function q65_fine_normal
 
+! W, asked by WSJT-X's q65_analytic where its text has a number: the first bin of the fine search's spectrum that is
+! set to nought, of bins 0 to nfft2-1 (0 to 6000 Hz). WSJT-X's is nfft2/2+1 - everything above 3000 Hz goes. With W
+! it is nfft2: the range that is set to nought is empty.
+  integer function q65_fine_from(nfft2)
+    integer, intent(in) :: nfft2
+    q65_fine_from=nfft2/2+1
+    if(iand(additions,Q65_ADD_W).ne.0) q65_fine_from=nfft2
+  end function q65_fine_from
+
 ! M5: the QSO's progress (0 calling CQ ... 5 signing off), told by the host before it decodes a period and asked
 ! by the averages' passes (q65_avgap.f90). What is no progress is nought.
   subroutine q65_progress_set(n)
@@ -208,7 +269,7 @@ contains
     q65_ap_pileup=pileup
   end function q65_ap_pileup
 
-! One more of what H or M5 did (Q65_T_...), and the counts so far.
+! One more of what H, M5, T, X or K did (Q65_T_...), and the counts so far. (X's count is made in D's threads too.)
 ! For the marks of "the same once more" (H's and M5's): what is known - the a priori symbols, the list's words - as
 ! one number in which every value counts by its place. A plain sum is the same for two calls with as many bits set.
   real(8) function q65_mark_bits(v)
@@ -233,11 +294,13 @@ contains
 
   subroutine q65_tally(which)
     integer, intent(in) :: which
-    if(which.ge.1 .and. which.le.size(tally)) tally(which)=tally(which)+1
+    if(which.lt.1 .or. which.gt.size(tally)) return
+    !$omp atomic
+    tally(which)=tally(which)+1
   end subroutine q65_tally
 
   subroutine q65_tally_get(counts)
-    integer, intent(out) :: counts(8)
+    integer, intent(out) :: counts(Q65_T_MAX)
     counts=tally
   end subroutine q65_tally_get
 
