@@ -141,7 +141,7 @@ module q65_additions
   public :: Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
   public :: Q65_T_AVG,Q65_T_AVG_AGAIN,Q65_T_AVG_PASS,Q65_T_AVG_READ
   public :: Q65_T_TONE,Q65_T_TONE_AGAIN,Q65_T_TONE_PASS,Q65_T_TONE_READ
-  public :: Q65_T_OPEN_PASS,Q65_T_CQ_LISTED
+  public :: Q65_T_OPEN_PASS,Q65_T_CQ_LISTED,Q65_T_OPEN_REFUSED,Q65_T_TONE_CLEARED
   public :: Q65_T_MAX
   public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
   public :: Q65_ADD_P,Q65_ADD_Q
@@ -185,7 +185,9 @@ module q65_additions
   integer, parameter :: Q65_T_TONE_READ=12     !   the decodes that read a message
   integer, parameter :: Q65_T_OPEN_PASS=13     !X: the times the ladder was given its pass
   integer, parameter :: Q65_T_CQ_LISTED=14     !K: the lists that got a directed CQ as one message more
-  integer, parameter :: Q65_T_MAX=14           !so many counts
+  integer, parameter :: Q65_T_OPEN_REFUSED=15  !X (2026-12-24): the decodes of its pass that were no CQ of his, taken back where they were made
+  integer, parameter :: Q65_T_TONE_CLEARED=16  !T (2026-12-24): the times a decode of it cleared the averages where WSJT-X's own line did not
+  integer, parameter :: Q65_T_MAX=16           !so many counts
   integer, save :: scaled_by_level(2)=0              !M1: the time steps and the fine search's symbols brought to their period's level
   integer, save :: tally(Q65_T_MAX)=0
 

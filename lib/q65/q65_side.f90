@@ -643,6 +643,7 @@ contains
     call q65_intrinsics_ff(s3,nsubmode,b90ts,nFadingModel,s3prob)
     call q65_dec(s3,s3prob,apmask,apsymbols,maxiters,esnodb,dat4,irc)
     if(sum(dat4).le.0) irc=-2
+    call q65_open_read(apmask,dat4,irc)   ! (X, 2026-12-24) WSJT-X's routine has this line too: a decode of X's pass that is no CQ of his is no decode
     nrc=irc
     if(irc.ge.0) then
        write(c77,1000) dat4(1:12),dat4(13)/2

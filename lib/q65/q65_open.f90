@@ -25,10 +25,21 @@
 ! field read wrongly is nearly always a callsign to look at (all but two in a hundred of its values are one). Held
 ! to a CQ's values the pass read more (231 for 190 of 600 periods) and printed nothing that was not sent.
 !
-! What is printed. Half of the values below 2**20 are no CQ: "DE" and "QRZ" (0 and 1), and the values above the
+! What is read. Half of the values below 2**20 are no CQ: "DE" and "QRZ" (0 and 1), and the values above the
 ! last word, which the message format does not use and the unpacker prints as a call it does not know. A decode of
-! this pass is printed when its message begins with CQ, DE or QRZ, and not otherwise (q65_open_fits, asked by the
-! host, decode_q65.f90) - so every line of the pass is a line of his, about himself.
+! this pass counts when its first field is a CQ's, DE or QRZ, and is no decode otherwise - so every line of the
+! pass is a line of his, about himself.
+!
+! Where that is asked (2026-12-24, the review of c18cf2a, TODO.md 3.-415): WHERE THE DECODE IS MADE - WSJT-X's
+! q65_dec2 and D's copy of it (q65_side.f90) call q65_open_read behind the codec, which knows the pass by its mask
+! (no pass of WSJT-X's leaves a part of the first field open) and takes the decode back when the first field is
+! none of his: the ladder goes on as if the pass had read nothing. The first form asked at the line (the host,
+! decode_q65.f90, q65_open_fits on the text) - after WSJT-X's ladder had taken the decode for read: nothing was
+! printed, and nothing more was tried at that signal, the fine search that reads it with nothing known among
+! it; with Auto Clear Avg the averages were emptied for a line nobody saw. Shown with a transmission made for it
+! (test/fortran/q65txgen's FIELD1, test/decode/q65add2.sh row 85): of sixty periods at -24 dB that are read
+! without X, 21 were not read with it. No such message is sent by anybody - a decode that goes wrong lands there,
+! and none was found in 1,320 periods near the limit. The host's question stays, behind this one.
 !
 ! Where. The pass is the ladder's third, in the place WSJT-X's table of passes leaves empty, while no QSO is in
 ! progress or we are calling him (QSO progress 0 and 1: there WSJT-X makes two passes). So it is made wherever
@@ -50,10 +61,12 @@ module q65_open
   implicit none
   private
   public :: q65_open_want,q65_open_symbols,q65_open_grid_bits,q65_open_fits
-  public :: Q65_OPEN_TYPE,Q65_OPEN_PASS
+  public :: q65_open_mask,q65_open_cq_field
+  public :: Q65_OPEN_TYPE,Q65_OPEN_PASS,Q65_OPEN_LAST_CQ
 
   integer, parameter :: Q65_OPEN_TYPE=7       !the pass's type (WSJT-X's are 1 to 6): what a decode of it is marked with
   integer, parameter :: Q65_OPEN_PASS=3       !its place in the ladder: behind WSJT-X's two
+  integer, parameter :: Q65_OPEN_LAST_CQ=532443   !the first field's last value that is a CQ's (packjt77: DE 0, QRZ 1, CQ 2, CQ 000 to 999, CQ A to ZZZZ)
 
   logical, save :: wanted=.false.             !this decode's ladder makes the pass
   logical, save :: grid_known=.false.         !... with his locator
@@ -128,8 +141,29 @@ contains
     made=.true.
   end subroutine q65_open_symbols
 
+! Whether a mask of a priori symbols, as the decoder holds it - thirteen symbols of six bits, the highest bit
+! first - is this pass's: of the first field the upper eight bits and the flag known, the twenty bits between
+! them open, and his call's first bit behind them known (q65_open_symbols). Bits 1 to 6 are the first symbol, 7 to
+! 12 the second, and so on; the fifth holds bits 25 to 30.
+  logical function q65_open_mask(apmask)
+    integer, intent(in) :: apmask(13)
+    q65_open_mask=apmask(1).eq.63 .and. apmask(2).eq.48 .and. apmask(3).eq.0 .and. apmask(4).eq.0 .and. apmask(5).eq.3
+  end function q65_open_mask
+
+! Whether a decoded message's first field - its first 28 bits, in the decoder's thirteen symbols - is a CQ's, DE or
+! QRZ: a value up to the last word there is. What q65_open_fits asks of the text.
+  logical function q65_open_cq_field(dat4)
+    integer, intent(in) :: dat4(13)
+    integer :: n28
+    n28=ishft(iand(dat4(1),63),22)+ishft(iand(dat4(2),63),16)+ishft(iand(dat4(3),63),10)+ishft(iand(dat4(4),63),4)   &
+         +ishft(iand(dat4(5),63),-2)
+    q65_open_cq_field=n28.le.Q65_OPEN_LAST_CQ
+  end function q65_open_cq_field
+
 ! Whether a decode of the pass is printed: its message begins with CQ, DE or QRZ - what a first field below 2**20
 ! is when it is a message of his about himself. The other half of those values the message format does not use.
+! (The host asks it at the line, decode_q65.f90; since 2026-12-24 q65_open_read has asked the same of the bits
+! before, where the decode was made.)
   logical function q65_open_fits(decoded)
     character(len=*), intent(in) :: decoded
     q65_open_fits=.false.
@@ -161,6 +195,28 @@ subroutine q65_open_ask(nQSOprogress,ncontest,lq65pileup,lapcqonly,hiscall,hisgr
 
   return
 end subroutine q65_open_ask
+
+! WSJT-X's q65_dec2 calls this behind the codec's decode, and so does D's copy of that routine (q65_side.f90): a
+! decode made with X's mask whose first field is no CQ's, DE or QRZ is taken back - no decode, the symbols at
+! nought, as the codec leaves them when it reads nothing - and the ladder goes on. Any other decode is left as it
+! is; with X off no mask is the pass's. (From D's threads too: it holds nothing but a count.)
+subroutine q65_open_read(apmask,dat4,irc)
+
+  use q65_open, only: q65_open_mask,q65_open_cq_field
+  use q65_additions, only: q65_tally,Q65_T_OPEN_REFUSED
+  implicit none
+  integer, intent(in) :: apmask(13)
+  integer, intent(inout) :: dat4(13),irc
+
+  if(irc.lt.0) return
+  if(.not.q65_open_mask(apmask)) return
+  if(q65_open_cq_field(dat4)) return
+  irc=-1
+  dat4=0
+  call q65_tally(Q65_T_OPEN_REFUSED)
+
+  return
+end subroutine q65_open_read
 
 ! WSJT-X's q65_ap.f90 calls this at its end: the symbols of X's pass, when the ladder has come to it.
 subroutine q65_open_ap(ipass,iaptype,apsym0,apmask,apsymbols)

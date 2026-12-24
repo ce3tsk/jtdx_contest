@@ -612,6 +612,7 @@ contains
           endif
           if(iand(effort,128).ne.0 .and. .not.lagain .and.      &
                int(abs(f0dec-nfqso)).le.ntol ) call q65_clravg    !AutoClrAvg
+          call q65_tone_clear(iand(effort,128).ne.0 .and. .not.lagain,f0dec,nfqso,ntol)   ! CE3TSK 2026-12-24 (addition T, the review of c18cf2a): a decode T made of a signal found within F Tol clears the averages too - nothing until asked for
           call sec0(1,tdecode)
           if(associated(this%diagnostic).or..not.this%engine_active) then
 ! Save decoding parameters to q65_decoded.dat, for later analysis.
@@ -731,6 +732,7 @@ contains
              endif
              if(iand(effort,128).ne.0 .and. .not.lagain .and.      &
                   int(abs(f0dec-nfqso)).le.ntol ) call q65_clravg    !AutoClrAvg
+             call q65_tone_clear(iand(effort,128).ne.0 .and. .not.lagain,f0dec,nfqso,ntol)   ! CE3TSK: T - and at the period's other signals
              call sec0(1,tdecode)
              if(associated(this%diagnostic).or..not.this%engine_active) then
 ! Save decoding parameters to q65_decoded.dat, for later analysis.

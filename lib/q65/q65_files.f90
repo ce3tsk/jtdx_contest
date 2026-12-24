@@ -257,6 +257,11 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
        ntally(11),' decodes made, ',ntally(12),' read'
   if(q65_addition(Q65_ADD_X)) write(0,'(a,i0,a)')                                                             &
        'q65_files: his CQ whatever its word - the ladder was given the pass ',ntally(13),' times'
+  ! CE3TSK 2026-12-24 (the review of c18cf2a): what X took back and what T cleared, each a line of its own behind
+  if(q65_addition(Q65_ADD_X)) write(0,'(a,i0,a)')                                                             &
+       'q65_files: his CQ whatever its word - ',ntally(15),' decodes of the pass that were no CQ of his, taken back'
+  if(q65_addition(Q65_ADD_T)) write(0,'(a,i0,a)')                                                             &
+       'q65_files: the tone''s place - the averages cleared ',ntally(16),' times for a decode read beyond F Tol'
   if(q65_addition(Q65_ADD_K)) write(0,'(a,i0,a)')                                                             &
        'q65_files: his CQ with a word - one message more of ',ntally(14),' lists'
   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, for the tests - said with M1 on

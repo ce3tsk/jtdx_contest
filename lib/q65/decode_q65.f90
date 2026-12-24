@@ -401,6 +401,8 @@ contains
 
     if(.false.) display_utc=nint(snr1)          !the sync's strength: WSJT-X writes it to decoded.txt, not to the line
     ! (X) a decode of the pass "CQ <any word> DxCall DxGrid" is a CQ of his, or it is no line: not printed, not kept
+    ! (2026-12-24, the review of c18cf2a: the decoder takes such a decode back where it is made - q65_open_read -
+    ! so that its ladder goes on; this is the second question, of the text, for what should not come this far)
     if(idec.eq.Q65_OPEN_TYPE) then
        if(.not.q65_open_fits(decoded)) return
     endif
