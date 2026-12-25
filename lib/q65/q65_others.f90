@@ -85,3 +85,66 @@ subroutine q65_cand_back(icand,idec,snr1,xdt,f0)
 
   return
 end subroutine q65_cand_back
+
+! CE3TSK 2026-12-24 (TODO.md 3.-417, Q65_PLAN.md 8n): A DECODE OF B'S STEP THAT IS NOT THE SIGNAL'S OWN - a signal
+! read already, read a second time; or another signal's.
+!
+! The step B calls at a further signal looks for the sync symbols within F Tol of that signal - it is WSJT-X's
+! first step, made for the Rx frequency. Under a wide F Tol a signal of the period that was read already lies
+! within it: the step finds that one, the strongest, and reads it once more. The loop took this for the further
+! signal's decode; the line was dropped as one printed already, and the signal's own fine search - which reads it
+! without B - was never made. Found on Greg SP3RNZ's recordings of a 6 m EME pile-up (three callers in a period
+! at F Tol 1000: one read with B, three without), reproduced on them and with the simulator (the row in
+! test/decode/q65add2.sh).
+!
+! And the step can read a signal that was NOT read yet and is not the one it was made for - a stronger one within
+! F Tol. That decode is a true one and was printed; but the signal the step was made for lost its fine search all
+! the same, and the loop passes the other one by when it comes to it. (The same two periods at F Tol 300 and 500;
+! the simulator, the row's second half.)
+!
+! So, behind the step and in front of q65_cand_back: a decode of the step counts when it is THIS signal's -
+!   not when it lies on a signal read already in this period, by the test WSJT-X's loop makes at its head: from a
+!   tone below that signal's lowest tone up to its highest;
+!   not when it is another signal's: when the signal the step was made for, as the list has it, lies Q65_OWN_BELOW
+!   tones or more below the decode, or beside its highest tone. (Up to its highest tone WSJT-X's loop passes a
+!   signal by once the decode is taken - there the decode stands for it. Below: the step's place and the list's
+!   differ by less than a tone on one signal, and addition T moves a decode by up to three tones; four is T's
+!   largest move and that tone.)
+! Either counts as nothing read here: q65_cand_back then puts the list's values back, and WSJT-X's fine search is
+! made as without B. The other signal has its own turn in the loop. With B a signal is then read by the step made
+! for it or as without B - B can only add. WSJT-X's own test path, with no addition B, is left as it is.
+!
+! WSJT-X's q65_decode.f90 calls this in one line (test/q65_verbatim holds it).
+subroutine q65_cand_again(icand,idec,f0,ndecodes,f0decodes,tone)
+
+  use q65
+  use q65_additions, only: q65_addition,Q65_ADD_B,q65_tally,Q65_T_STEP_AGAIN,Q65_T_STEP_OTHER
+  implicit none
+  real, parameter :: Q65_OWN_BELOW=4.0  !tones: so far above the list's place a decode is still this signal's
+  integer, intent(in) :: icand          !the list's entry the step was made for
+  integer, intent(inout) :: idec        !what the step read: negative, nothing - and so behind this when it is not this signal's
+  real, intent(in) :: f0                !where the step's decode lies (its lowest tone)
+  integer, intent(in) :: ndecodes       !the period's decodes so far
+  real, intent(in) :: f0decodes(*)      !... and where each of them lies
+  real, intent(in) :: tone              !the sub-mode's tone spacing, Hz
+  integer :: i
+  real :: fdiff
+
+  if(.not.q65_addition(Q65_ADD_B)) return
+  if(idec.lt.0) return                  !the step read nothing
+  do i=1,ndecodes                       !a signal read already, read once more
+     fdiff=f0-f0decodes(i)
+     if(fdiff.gt.-tone .and. fdiff.lt.65.0*tone) then
+        idec=-1
+        call q65_tally(Q65_T_STEP_AGAIN)
+        return
+     endif
+  enddo
+  if(icand.lt.1 .or. icand.gt.ncand) return
+  fdiff=candidates(icand,3)-f0          !this signal's place in the list, from the decode's
+  if(fdiff.gt.-Q65_OWN_BELOW*tone .and. fdiff.lt.65.0*tone) return   !this signal's own decode
+  idec=-1                               !another signal's
+  call q65_tally(Q65_T_STEP_OTHER)
+
+  return
+end subroutine q65_cand_again

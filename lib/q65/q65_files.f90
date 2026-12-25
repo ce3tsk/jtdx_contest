@@ -112,6 +112,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_additions, only: Q65_ADD_H,Q65_ADD_M5,q65_tally_get   ! CE3TSK 2026-12-03 (the review of 818104d): what H and M5 did, said at the end
   use q65_additions, only: Q65_ADD_M1,q65_scaled_counts   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, said at the end
   use q65_additions, only: Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_T_MAX   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, said at the end
+  use q65_additions, only: Q65_ADD_B   ! CE3TSK 2026-12-24 (TODO.md 3.-417): what B's step read a second time, said at the end
 
   implicit none
   integer, parameter :: NBLK=3456            !WSJT-X's WAV_BLOCK_SAMPLES
@@ -264,6 +265,10 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
        'q65_files: the tone''s place - the averages cleared ',ntally(16),' times for a decode read beyond F Tol'
   if(q65_addition(Q65_ADD_K)) write(0,'(a,i0,a)')                                                             &
        'q65_files: his CQ with a word - one message more of ',ntally(14),' lists'
+  ! CE3TSK 2026-12-24 (TODO.md 3.-417): what B's step read a second time, for the tests - said with B on
+  if(q65_addition(Q65_ADD_B)) write(0,'(2(a,i0),a)')                                                          &
+       'q65_files: at every signal - ',ntally(17),' decodes of the step that lay on a signal read already and ',ntally(18), &
+       ' that were another signal''s, taken for nothing read'
   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, for the tests - said with M1 on
   call q65_scaled_counts(nagc)
   if(q65_addition(Q65_ADD_M1)) write(0,'(2(a,i0),a)')                                                          &

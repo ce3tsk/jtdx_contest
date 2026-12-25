@@ -657,6 +657,7 @@ contains
                emedelay,xdt,f0,snr1,width,dat4,snr2,idec,stageno)
           call timer('q65_dec0',1)
           call q65_others(2,iavg)   ! CE3TSK 2026-12-03 (B): and put back - the loop walks the list it began with, at the stage it was in
+          call q65_cand_again(icand,idec,f0,ndecodes,f0decodes,baud*mode_q65)   ! CE3TSK 2026-12-24 (B, TODO.md 3.-417): a decode of the step that is not this signal's own - a signal read already, or another's - is nothing read here: the fine search below is made
           call q65_cand_back(icand,idec,snr1,xdt,f0)   ! CE3TSK 2026-12-23 (B, Q65_PLAN.md 8k): where the step read nothing, the signal as the list has it - the fine search below is the list's
           if(idec.ge.0) then
              dtdec=xdt                    !We have a q3 or q0 decode at f0
