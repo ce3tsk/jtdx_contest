@@ -265,10 +265,11 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
        'q65_files: the tone''s place - the averages cleared ',ntally(16),' times for a decode read beyond F Tol'
   if(q65_addition(Q65_ADD_K)) write(0,'(a,i0,a)')                                                             &
        'q65_files: his CQ with a word - one message more of ',ntally(14),' lists'
-  ! CE3TSK 2026-12-24 (TODO.md 3.-417): what B's step read a second time, for the tests - said with B on
-  if(q65_addition(Q65_ADD_B)) write(0,'(2(a,i0),a)')                                                          &
-       'q65_files: at every signal - ',ntally(17),' decodes of the step that lay on a signal read already and ',ntally(18), &
-       ' that were another signal''s, taken for nothing read'
+  ! CE3TSK 2026-12-24, 2026-12-25 (TODO.md 3.-417, 3.-419, 3.-420): what became of the decodes of B's step, for the
+  ! tests - said with B on
+  if(q65_addition(Q65_ADD_B)) write(0,'(4(a,i0),a)')                                                          &
+       'q65_files: at every signal - ',ntally(18),' decodes of the step kept and ',ntally(20),                  &
+       ' of them printed behind the walk, ',ntally(17),' a message read already, ',ntally(19),' no message'
   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, for the tests - said with M1 on
   call q65_scaled_counts(nagc)
   if(q65_addition(Q65_ADD_M1)) write(0,'(2(a,i0),a)')                                                          &

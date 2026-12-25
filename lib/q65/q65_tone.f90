@@ -40,7 +40,7 @@
 module q65_tone
   implicit none
   private
-  public :: q65_tone_keep,q65_tone_forget,q65_tone_made
+  public :: q65_tone_keep,q65_tone_forget,q65_tone_made,q65_tone_peek
 
   logical, save :: kept=.false.          !T read a signal, and the decode has not been asked about yet
   real, save :: found_at=0.              !where the search had found it, Hz
@@ -69,6 +69,15 @@ contains
     q65_tone_made=kept .and. f0dec.eq.read_at
     kept=.false.
   end function q65_tone_made
+
+! The same question WITHOUT forgetting (2026-12-24, TODO.md 3.-419): B's rule asks where the search had found
+! the signal of a decode T made (lib/q65/q65_others.f90), and q65_tone_clear still has to be answered behind it.
+  logical function q65_tone_peek(f0dec,f_found)
+    real, intent(in) :: f0dec
+    real, intent(out) :: f_found
+    f_found=found_at
+    q65_tone_peek=kept .and. f0dec.eq.read_at
+  end function q65_tone_peek
 
 end module q65_tone
 

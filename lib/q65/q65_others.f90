@@ -10,8 +10,10 @@
 ! the loop then took a signal twice, passed others by, or went to an entry that held nothing (0 Hz).
 !
 ! So the list is kept before the step is called and put back after it: the loop walks the list it began with.
-! (The drift the step found at that signal is left as the step left it - it is that signal's, and the fine search
-! that follows is that signal's.)
+! CE3TSK 2026-12-25 (TODO.md 3.-420): and with B the DRIFT the search had found before the step stands again behind
+! it. At first it was left as the step left it - "that signal's" - but the step looks F Tol wide and its drift is
+! the strongest signal's in that reach; the fine search behind it is to be the one made without B (q65_cand_again
+! below), and that one has the drift the walk had.
 !
 ! CE3TSK 2026-12-04 (the review of a3a1a69, TODO.md 3.-351): THE STAGE. Where the Rx frequency read nothing and
 ! averaging is at work, the ladder has been through the averages before it walks the list, and its stage number says
@@ -34,17 +36,20 @@ subroutine q65_others(what,stage)
   real, save :: kept(20,3)=0.
   integer, save :: nkept=-1             !(nothing kept)
   integer, save :: stage_kept=0
+  real, save :: drift_kept=0.
 
   if(what.eq.1) then
      kept=candidates
      nkept=ncand
      stage_kept=stage
+     drift_kept=drift
      if(q65_addition(Q65_ADD_B)) stage=0
   else if(what.eq.2 .and. nkept.ge.0) then
      candidates=kept
      ncand=nkept
      nkept=-1
      stage=stage_kept
+     if(q65_addition(Q65_ADD_B)) drift=drift_kept
   endif
 
   return
@@ -63,8 +68,9 @@ end subroutine q65_others
 !
 ! So, behind the step and behind the list put back (q65_others, what=2): when the step read nothing, the three
 ! are the list's again, as WSJT-X's loop had set them - with B the fine search is then the one WSJT-X makes
-! without it, and B can only add. (The drift is left as the step left it, as above.) WSJT-X's own test path, with
-! no addition B, is left as it is.
+! without it. (2026-12-25: with B the step reads nothing HERE any more - q65_cand_again keeps what it read - so
+! the three are put back at every signal; and the drift is, in q65_others.) WSJT-X's own test path, with no
+! addition B, is left as it is.
 !
 ! WSJT-X's q65_decode.f90 calls this in one line (test/q65_verbatim holds it).
 subroutine q65_cand_back(icand,idec,snr1,xdt,f0)
@@ -86,65 +92,296 @@ subroutine q65_cand_back(icand,idec,snr1,xdt,f0)
   return
 end subroutine q65_cand_back
 
-! CE3TSK 2026-12-24 (TODO.md 3.-417, Q65_PLAN.md 8n): A DECODE OF B'S STEP THAT IS NOT THE SIGNAL'S OWN - a signal
-! read already, read a second time; or another signal's.
+! CE3TSK 2026-12-24 and 2026-12-25 (TODO.md 3.-417, 3.-419, 3.-420; Q65_PLAN.md 8n): WHAT B'S STEP READS IS KEPT, AND
+! WSJT-X'S WALK OVER THE PERIOD'S OTHER SIGNALS IS MADE AS WITHOUT B.
 !
 ! The step B calls at a further signal looks for the sync symbols within F Tol of that signal - it is WSJT-X's
-! first step, made for the Rx frequency. Under a wide F Tol a signal of the period that was read already lies
-! within it: the step finds that one, the strongest, and reads it once more. The loop took this for the further
-! signal's decode; the line was dropped as one printed already, and the signal's own fine search - which reads it
-! without B - was never made. Found on Greg SP3RNZ's recordings of a 6 m EME pile-up (three callers in a period
-! at F Tol 1000: one read with B, three without), reproduced on them and with the simulator (the row in
-! test/decode/q65add2.sh).
+! first step, made for the Rx frequency. Whatever it reads within that reach it hands back, and WSJT-X's loop took
+! any decode of the step for the decode of the signal it was at: the signal's own fine search was not made, and the
+! decode went into the loop's list of decoded frequencies, where every later signal within its 65 tones is passed
+! by. Found on Greg SP3RNZ's recordings of a 6 m EME pile-up (three callers in a period at F Tol 1000: one read with
+! B, three without). Two forms of a rule that JUDGED whose decode it was each lost lines the decoder prints without
+! B: the first (78867bb) threw another signal's decode away; the second, never committed, kept that one, but took
+! a decode for the signal's own when the signal lay within the decode's 65 tones, and let a kept decode pass later
+! signals by (the reviews: TODO.md 3.-419 and 3.-420).
 !
-! And the step can read a signal that was NOT read yet and is not the one it was made for - a stronger one within
-! F Tol. That decode is a true one and was printed; but the signal the step was made for lost its fine search all
-! the same, and the loop passes the other one by when it comes to it. (The same two periods at F Tol 300 and 500;
-! the simulator, the row's second half.)
+! So nothing is judged any more. With B:
+!   - A decode of the step NEVER ends the walk at a signal. Behind the step the signal's strength, time and
+!     frequency are the list's again (q65_cand_back), the drift is the one the walk had (q65_others), and WSJT-X's
+!     fine search is made as without B: the same signals passed by, the same searches, the same lines from them,
+!     in the same order.
+!   - What the step read is KEPT, when it is a message (it unpacks - WSJT-X's own test where it prints) that has no
+!     line yet and is not kept already. "Has a line" goes by the message's 77 BITS, which q65_cand_said notes at
+!     every line WSJT-X prints, and by its text as WSJT-X compares it: a transmission read a second time is known
+!     although a hashed call in it has become known meanwhile and its text is another.
+!   - Behind the walk's LAST search - no later signal of the list is left that the loop would not pass by, asked
+!     with the loop's own test - q65_cand_kept hands the kept decodes back one after the other, in the order they
+!     were read, and WSJT-X's own lines at its label 200 print them, or drop one whose text is printed. One the
+!     search has read meanwhile is not handed back: its line is there, WSJT-X's own. Behind the last of them the
+!     signal's own values stand again.
+!   - A line printed this way is taken out of the loop's list of decoded frequencies again (Q65_NO_PLACE): a second
+!     walk of the same decode (averaging) passes by what it passes by without B. For the contest's list of places
+!     to look at again (WSJT-X's label 900) the line's own place is taken out of that list (q65_cand_places) and
+!     no other: the signals within its 65 tones are looked at again as without B, the one just printed is not.
+! So within a walk B prints every line the decoder prints without it - its message, time, frequency and mark; the
+! REPORT is computed from the spectra as B's last step left them, and can differ where M1 or the averages had
+! made them others - and behind them what its step read beside them. NOT promised: a line of B's is a line like
+! any other - within F Tol of the Rx frequency it clears the averages (Auto Clear Avg), and it is in the history,
+! the list of stations heard and the table of hashed calls: a later stage of the decode and later periods differ.
+! WSJT-X's own test path, with no addition B, is left as it is.
 !
-! So, behind the step and in front of q65_cand_back: a decode of the step counts when it is THIS signal's -
-!   not when it lies on a signal read already in this period, by the test WSJT-X's loop makes at its head: from a
-!   tone below that signal's lowest tone up to its highest;
-!   not when it is another signal's: when the signal the step was made for, as the list has it, lies Q65_OWN_BELOW
-!   tones or more below the decode, or beside its highest tone. (Up to its highest tone WSJT-X's loop passes a
-!   signal by once the decode is taken - there the decode stands for it. Below: the step's place and the list's
-!   differ by less than a tone on one signal, and addition T moves a decode by up to three tones; four is T's
-!   largest move and that tone.)
-! Either counts as nothing read here: q65_cand_back then puts the list's values back, and WSJT-X's fine search is
-! made as without B. The other signal has its own turn in the loop. With B a signal is then read by the step made
-! for it or as without B - B can only add. WSJT-X's own test path, with no addition B, is left as it is.
-!
-! WSJT-X's q65_decode.f90 calls this in one line (test/q65_verbatim holds it).
-subroutine q65_cand_again(icand,idec,f0,ndecodes,f0decodes,tone)
-
-  use q65
-  use q65_additions, only: q65_addition,Q65_ADD_B,q65_tally,Q65_T_STEP_AGAIN,Q65_T_STEP_OTHER
+! WSJT-X's q65_decode.f90 calls these in one line each - q65_cand_again behind the step, q65_cand_kept in front of
+! its label 800, q65_cand_said where it prints (two places), q65_cand_places behind its list of places to look at
+! again (test/q65_verbatim holds the lines).
+module q65_step_kept
   implicit none
-  real, parameter :: Q65_OWN_BELOW=4.0  !tones: so far above the list's place a decode is still this signal's
-  integer, intent(in) :: icand          !the list's entry the step was made for
-  integer, intent(inout) :: idec        !what the step read: negative, nothing - and so behind this when it is not this signal's
-  real, intent(in) :: f0                !where the step's decode lies (its lowest tone)
-  integer, intent(in) :: ndecodes       !the period's decodes so far
-  real, intent(in) :: f0decodes(*)      !... and where each of them lies
-  real, intent(in) :: tone              !the sub-mode's tone spacing, Hz
-  integer :: i
-  real :: fdiff
+  integer, parameter :: MAXHELD=20         !q65's candidates(20,3): a walk keeps one decode at a signal at most
+  integer, parameter :: MAXSAID=100        !WSJT-X's decodes(100), f0decodes(100)
+  real, parameter :: Q65_NO_PLACE=-1.0e9   !a frequency no signal of the list lies "within the 65 tones of"
+  ! the decodes kept in this walk, in the order they were read
+  integer, save :: n_kept=0                !so many
+  integer, save :: i_next=1                !the next to hand back
+  integer, save :: h_utc=-1                !the period they are of
+  integer, save :: h_idec(MAXHELD)=-1      !what was read ...
+  integer, save :: h_dat4(13,MAXHELD)=0    !... the word
+  real, save :: h_snr1(MAXHELD)=0.,h_xdt(MAXHELD)=0.,h_f0(MAXHELD)=0.   !... and the step's strength, time and frequency for it
+  logical, save :: h_tone(MAXHELD)=.false. !T made it ...
+  real, save :: h_found(MAXHELD)=0.        !... of a signal the search had found here
+  ! handing them back
+  logical, save :: flushing=.false.        !the walk's last search is made: the kept decodes are being handed back
+  logical, save :: handed=.false.          !one was handed back at the call before ...
+  integer, save :: w_handed(13)=0          !... its bits
+  integer, save :: o_idec=-1,o_dat4(13)=0  !what the signal's own search had left, to stand again behind the last of them
+  real, save :: o_snr1=0.,o_xdt=0.,o_f0=0.,o_dtdec=0.,o_f0dec=0.
+  ! the lines of this decode, counted as WSJT-X's decodes() and f0decodes() count them
+  integer, save :: s_word(13,MAXSAID)=0    !a line's bits
+  logical, save :: s_step(MAXSAID)=.false. !the line is one B's step gave, taken out of the decoded frequencies ...
+  real, save :: s_freq(MAXSAID)=0.         !... and this is where it was read
+
+contains
+
+! A word's 77 message bits, as WSJT-X's lines unpack them (the 78th, spare, bit is not the message's).
+  pure function q65_word(dat4) result(w)
+    integer, intent(in) :: dat4(13)
+    integer :: w(13)
+    w(1:12)=dat4(1:12)
+    w(13)=dat4(13)/2
+  end function q65_word
+
+! Whether one of the decode's first n lines has these bits.
+  pure logical function q65_word_said(w,n)
+    integer, intent(in) :: w(13),n
+    integer :: i
+    q65_word_said=.false.
+    do i=1,min(n,MAXSAID)
+       if(all(s_word(:,i).eq.w)) q65_word_said=.true.
+    enddo
+  end function q65_word_said
+
+end module q65_step_kept
+
+! A line is printed: its bits, under WSJT-X's count of the decode's lines. Nothing until B is asked for.
+subroutine q65_cand_said(ndecodes,dat4)
+
+  use q65_step_kept
+  use q65_additions, only: q65_addition,Q65_ADD_B
+  implicit none
+  integer, intent(in) :: ndecodes       !WSJT-X's count, this line counted
+  integer, intent(in) :: dat4(13)       !the word of the line
 
   if(.not.q65_addition(Q65_ADD_B)) return
+  if(ndecodes.lt.1 .or. ndecodes.gt.MAXSAID) return
+  s_word(:,ndecodes)=q65_word(dat4)
+  s_step(ndecodes)=.false.
+
+  return
+end subroutine q65_cand_said
+
+! Behind B's step at a signal, in front of q65_cand_back: what the step read is nothing read HERE, always - it is
+! kept for behind the walk when it is a message with no line yet.
+subroutine q65_cand_again(nutc,idec,snr1,xdt,f0,dat4,ndecodes,decodes)
+
+  use q65, only: q65_unpack
+  use q65_step_kept
+  use q65_tone, only: q65_tone_peek,q65_tone_forget
+  use q65_additions, only: q65_addition,Q65_ADD_B,q65_tally,Q65_T_STEP_AGAIN,Q65_T_STEP_KEPT,Q65_T_STEP_NOMSG
+  implicit none
+  integer, intent(in) :: nutc           !the period's time
+  integer, intent(inout) :: idec        !what the step read: negative, nothing - and so behind this, with B
+  real, intent(in) :: snr1,xdt,f0       !the step's strength, time and frequency (the decode's lowest tone)
+  integer, intent(in) :: dat4(13)       !the word it read
+  integer, intent(in) :: ndecodes       !the decode's lines so far
+  character(len=37), intent(in) :: decodes(*)   !... their messages
+  character(len=77) :: c77
+  character(len=37) :: msg
+  logical :: ok,tone_made,again
+  real :: found
+  integer :: i,w(13)
+
+  if(.not.q65_addition(Q65_ADD_B)) return
+  if(n_kept.gt.0 .and. nutc.ne.h_utc) then   !(never: the walk's last search hands them all back)
+     write(0,'(a,i0,a)') 'q65_cand_again: ',n_kept,   &
+          ' decodes kept at the signals of another period were never handed back - dropped'
+     n_kept=0
+     i_next=1
+     flushing=.false.
+     handed=.false.
+  endif
+  h_utc=nutc
+  tone_made=.false.
+  found=0.
+  if(idec.ge.0) tone_made=q65_tone_peek(f0,found)   !T's decode: where the search had found the signal
+  call q65_tone_forget()                !what T knew of the step's decode goes with the decode - and comes back with it
   if(idec.lt.0) return                  !the step read nothing
-  do i=1,ndecodes                       !a signal read already, read once more
-     fdiff=f0-f0decodes(i)
-     if(fdiff.gt.-tone .and. fdiff.lt.65.0*tone) then
-        idec=-1
-        call q65_tally(Q65_T_STEP_AGAIN)
-        return
-     endif
+  write(c77,'(12b6.6,b5.5)') dat4(1:12),dat4(13)/2
+  call q65_unpack(c77,1,msg,ok)         !as WSJT-X's lines unpack it where they print
+  if(.not.ok) then                      !no message
+     idec=-1
+     call q65_tally(Q65_T_STEP_NOMSG)
+     return
+  endif
+  w=q65_word(dat4)
+  again=q65_word_said(w,ndecodes)       !a message that has a line: its bits ...
+  do i=1,ndecodes                       !... or its text, as WSJT-X's lines compare it
+     if(decodes(i).eq.msg) again=.true.
   enddo
-  if(icand.lt.1 .or. icand.gt.ncand) return
-  fdiff=candidates(icand,3)-f0          !this signal's place in the list, from the decode's
-  if(fdiff.gt.-Q65_OWN_BELOW*tone .and. fdiff.lt.65.0*tone) return   !this signal's own decode
-  idec=-1                               !another signal's
-  call q65_tally(Q65_T_STEP_OTHER)
+  do i=1,n_kept                         !or one kept already
+     if(all(q65_word(h_dat4(:,i)).eq.w)) again=.true.
+  enddo
+  if(again) then
+     idec=-1
+     call q65_tally(Q65_T_STEP_AGAIN)
+     return
+  endif
+  if(n_kept.ge.MAXHELD) then            !(never: one a signal, twenty signals) no room - the step's decode stands, and is printed here
+     write(0,'(a)') 'q65_cand_again: no room to keep a decode of the step - it is printed at its signal'
+     return
+  endif
+  n_kept=n_kept+1
+  h_idec(n_kept)=idec
+  h_dat4(:,n_kept)=dat4
+  h_snr1(n_kept)=snr1
+  h_xdt(n_kept)=xdt
+  h_f0(n_kept)=f0
+  h_tone(n_kept)=tone_made
+  h_found(n_kept)=found
+  idec=-1
+  call q65_tally(Q65_T_STEP_KEPT)
 
   return
 end subroutine q65_cand_again
+
+! In front of WSJT-X's label 800, behind a signal's own search and line - and behind each line this hands back.
+! While a later signal of the list is still to be searched (the loop's own test, with the decoded frequencies as
+! they stand: what is passed by now is passed by later too, and the first that is not will come here): nkept 0.
+! Behind the walk's last search: the next kept decode with the step's values and nkept 1 - WSJT-X's lines at its
+! label 200 unpack it, drop a text printed already, and print it; what T knew of it is put back for q65_tone_clear.
+! A line printed that way is taken out of the decoded frequencies (see the head). Behind the last of them the
+! signal's own values stand again and nkept is 0. Always 0 without B.
+subroutine q65_cand_kept(icand,baud,ndecodes,f0decodes,nkept,idec,snr1,xdt,f0,dat4,dtdec,f0dec)
+
+  use q65, only: candidates,ncand,mode_q65
+  use q65_step_kept
+  use q65_tone, only: q65_tone_keep,q65_tone_forget
+  use q65_additions, only: q65_addition,Q65_ADD_B,q65_tally,Q65_T_STEP_SAID
+  implicit none
+  integer, intent(in) :: icand          !the list's entry the loop is at
+  real, intent(in) :: baud              !a bin of the loop's test, Hz
+  integer, intent(in) :: ndecodes       !the decode's lines so far ...
+  real, intent(inout) :: f0decodes(*)   !... and their frequencies, by which the loop passes signals by
+  integer, intent(out) :: nkept         !1: a decode is handed back
+  integer, intent(inout) :: idec,dat4(13)
+  real, intent(inout) :: snr1,xdt,f0    !the step's, as WSJT-X's lines have them behind a decode of the step
+  real, intent(inout) :: dtdec,f0dec    !the decode's time and frequency, as those lines print them
+  real :: fk,fdiff
+  integer :: i,k,j,w(13)
+  logical :: inside
+
+  nkept=0
+  if(.not.q65_addition(Q65_ADD_B)) return
+  if(handed) then                       !the one handed back before this: did WSJT-X's lines print it?
+     handed=.false.
+     call q65_tone_forget()
+     if(ndecodes.ge.1 .and. ndecodes.le.MAXSAID) then
+        if(all(s_word(:,ndecodes).eq.w_handed)) then
+           s_step(ndecodes)=.true.      !they did: a line of B's step
+           s_freq(ndecodes)=f0decodes(ndecodes)
+           f0decodes(ndecodes)=Q65_NO_PLACE
+           call q65_tally(Q65_T_STEP_SAID)
+        endif
+     endif
+  endif
+  if(.not.flushing) then
+     do k=icand+1,ncand                 !a later signal still to be searched?
+        fk=candidates(k,3)
+        inside=.false.
+        do i=1,min(ndecodes,MAXSAID)
+           fdiff=fk-f0decodes(i)
+           if(fdiff.gt.-baud*mode_q65 .and. fdiff.lt.65*baud*mode_q65) inside=.true.   !WSJT-X's test, as its loop has it
+        enddo
+        if(.not.inside) return          !yes: the kept decodes wait for it
+     enddo
+     flushing=.true.                    !no: this was the walk's last search
+     o_idec=idec
+     o_dat4=dat4
+     o_snr1=snr1
+     o_xdt=xdt
+     o_f0=f0
+     o_dtdec=dtdec
+     o_f0dec=f0dec
+  endif
+  do while(i_next.le.n_kept)
+     j=i_next
+     i_next=i_next+1
+     w=q65_word(h_dat4(:,j))
+     if(q65_word_said(w,ndecodes)) cycle   !the search has read it meanwhile: its line is there
+     idec=h_idec(j)
+     dat4=h_dat4(:,j)
+     snr1=h_snr1(j)
+     xdt=h_xdt(j)
+     f0=h_f0(j)
+     dtdec=h_xdt(j)
+     f0dec=h_f0(j)
+     if(h_tone(j)) call q65_tone_keep(h_found(j),h_f0(j))
+     handed=.true.
+     w_handed=w
+     nkept=1
+     return
+  enddo
+  n_kept=0                              !all handed back: the signal's own values again
+  i_next=1
+  flushing=.false.
+  idec=o_idec
+  dat4=o_dat4
+  snr1=o_snr1
+  xdt=o_xdt
+  f0=o_f0
+  dtdec=o_dtdec
+  f0dec=o_f0dec
+
+  return
+end subroutine q65_cand_kept
+
+! Behind WSJT-X's list of the places to look at again (its label 900: Q65-60A in the NA VHF Contest): a place where
+! B's step gave a line is not looked at again - within WSJT-X's own 5 Hz of the line's frequency. The line is out
+! of the decoded frequencies, so the list is the one made without B; this takes out the line's own place and
+! leaves the others within its 65 tones in. Nothing without B.
+subroutine q65_cand_places(ndecodes,nqf)
+
+  use q65_step_kept
+  use q65_additions, only: q65_addition,Q65_ADD_B
+  implicit none
+  integer, intent(in) :: ndecodes       !the decode's lines
+  integer, intent(inout) :: nqf(20)     !the places, Hz; 0: none
+  integer :: i,k
+
+  if(.not.q65_addition(Q65_ADD_B)) return
+  do i=1,min(ndecodes,MAXSAID)
+     if(.not.s_step(i)) cycle
+     do k=1,20
+        if(real(nqf(k)).gt.s_freq(i)-5.0 .and. real(nqf(k)).lt.s_freq(i)+5.0) nqf(k)=0
+     enddo
+  enddo
+
+  return
+end subroutine q65_cand_places

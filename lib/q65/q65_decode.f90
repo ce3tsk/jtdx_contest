@@ -601,6 +601,7 @@ contains
           decodes(ndecodes)=decoded
           f0decodes(ndecodes)=f0dec
           xdtdecodes(ndecodes)=dtdec
+          call q65_cand_said(ndecodes,dat4)   ! CE3TSK 2026-12-25 (B, TODO.md 3.-420): the bits of the line printed here - what B's step reads again is known by them, whatever its text; nothing until asked for
           call q65_snr(dat4,dtdec,f0dec,mode_q65,snr2)
           nsnr=nint(snr2)
           call this%callback(nutc,snr1,nsnr,dtdec,f0dec,decoded,    &
@@ -657,7 +658,7 @@ contains
                emedelay,xdt,f0,snr1,width,dat4,snr2,idec,stageno)
           call timer('q65_dec0',1)
           call q65_others(2,iavg)   ! CE3TSK 2026-12-03 (B): and put back - the loop walks the list it began with, at the stage it was in
-          call q65_cand_again(icand,idec,f0,ndecodes,f0decodes,baud*mode_q65)   ! CE3TSK 2026-12-24 (B, TODO.md 3.-417): a decode of the step that is not this signal's own - a signal read already, or another's - is nothing read here: the fine search below is made
+          call q65_cand_again(nutc,idec,snr1,xdt,f0,dat4,ndecodes,decodes)   ! CE3TSK 2026-12-25 (B, TODO.md 3.-417, 3.-419, 3.-420): what the step read is nothing read here - a message with no line yet is kept for behind the walk - and the fine search below is made as without B
           call q65_cand_back(icand,idec,snr1,xdt,f0)   ! CE3TSK 2026-12-23 (B, Q65_PLAN.md 8k): where the step read nothing, the signal as the list has it - the fine search below is the list's
           if(idec.ge.0) then
              dtdec=xdt                    !We have a q3 or q0 decode at f0
@@ -722,6 +723,7 @@ contains
              ndecodes=min(ndecodes+1,100)
              decodes(ndecodes)=decoded
              f0decodes(ndecodes)=f0dec
+             call q65_cand_said(ndecodes,dat4)   ! CE3TSK: B - and at the period's other signals
              call q65_snr(dat4,dtdec,f0dec,mode_q65,snr2)
              nsnr=nint(snr2)
              call this%callback(nutc,snr1,nsnr,dtdec,f0dec,decoded,    &
@@ -755,6 +757,7 @@ contains
              endif
           endif
        endif
+       call q65_cand_kept(icand,baud,ndecodes,f0decodes,nheld,idec,snr1,xdt,f0,dat4,dtdec,f0dec); if(nheld.ne.0) go to 200   ! CE3TSK 2026-12-25 (B, TODO.md 3.-419, 3.-420): behind the walk's last search the decodes kept at B's steps, one after the other - the lines above print each, or drop a text printed already
 800    continue
     enddo  ! icand
     if(q65_addition(Q65_ADD_A)) call q65_set_list(mycall,hiscall,hisgrid,codewords,ncw)   ! CE3TSK: A - the DX call's list again, for what follows
@@ -782,6 +785,7 @@ contains
        nqf(k)=nint(f0)
 990    continue
     enddo
+    call q65_cand_places(ndecodes,nqf)   ! CE3TSK 2026-12-25 (B, TODO.md 3.-420): a place where B's step gave a line is not looked at again; nothing until asked for
 
 999 this%caller_count=nhist2
     return
