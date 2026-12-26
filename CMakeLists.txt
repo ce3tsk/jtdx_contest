@@ -136,6 +136,14 @@ option (WSJT_RIG_NONE_CAN_SPLIT "Allow split operation with \"None\" as rig.")
 option (WSJT_TRACE_UDP "Debugging option that turns on UDP message protocol diagnostics.")
 option (WSJT_BUILD_UTILS "Build simulators and code demonstrators." ON)
 option (JTDX_DEBUG_TO_FILE "Write debu to jtdx_debug.txt.")
+# CE3TSK 2026-12-26 (TODO.md 3.-324): gfortran's array bounds checks in a release build are a build option, off unless
+# asked for. Stock JTDX compiled every release build's Fortran with -fbounds-check; the checks cost run time in every
+# decoder (WSJT-X took them out of its release build in v3.2.0-rc1 for that), and most where a loop walks arrays - the
+# Q65 search with a DX call across the whole passband. ON is for the build the decoder's tests run on
+# (cmake -DJTDX_FORTRAN_BOUNDS_CHECK=ON): there an index outside an array stops the decoder with a line that names
+# the array, where a build without the checks reads or writes past it in silence. A debug build has the checks
+# whatever this says.
+option (JTDX_FORTRAN_BOUNDS_CHECK "Compile a release build's Fortran with array bounds checks (the decoder tests' build; costs run time).")
 
 CMAKE_DEPENDENT_OPTION (WSJT_HAMLIB_VERBOSE_TRACE "Debugging option that turns on full Hamlib internal diagnostics." OFF WSJT_HAMLIB_TRACE OFF)
 CMAKE_DEPENDENT_OPTION (WSJT_QDEBUG_IN_RELEASE "Leave Qt debugging statements in Release configuration." OFF
@@ -1176,7 +1184,15 @@ if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
     set (CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -isysroot ${CMAKE_OSX_SYSROOT}")
   endif (CMAKE_OSX_SYSROOT)
 
-  set (CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS_RELEASE} -fbounds-check -funroll-all-loops -fno-f2c ${General_FFLAGS}")
+  # CE3TSK 2026-12-26 (TODO.md 3.-324): the release build's bounds checks are JTDX_FORTRAN_BOUNDS_CHECK's (above).
+  # With it ON the flags are, letter for letter, what they were when the checks were always compiled in.
+  if (JTDX_FORTRAN_BOUNDS_CHECK)
+    set (Fortran_release_bounds_check "-fbounds-check ")
+  else ()
+    set (Fortran_release_bounds_check "")
+  endif ()
+  message (STATUS "Fortran array bounds checks in a release build (JTDX_FORTRAN_BOUNDS_CHECK): ${JTDX_FORTRAN_BOUNDS_CHECK}")
+  set (CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS_RELEASE} ${Fortran_release_bounds_check}-funroll-all-loops -fno-f2c ${General_FFLAGS}")
   set (CMAKE_Fortran_FLAGS_DEBUG   "${CMAKE_Fortran_FLAGS_DEBUG} -fbounds-check -fno-f2c ${General_FFLAGS}")
 elseif (Fortran_COMPILER_NAME MATCHES "ifort.*")
   # ifort (untested)
