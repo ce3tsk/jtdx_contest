@@ -1739,6 +1739,7 @@ void MainWindow::writeSettings()
   iniOnly ("ShowOTP", m_showOTP, false);
   iniOnly ("MSK144Enabled", m_mskEnabled, true);    // CE3TSK 2026-11-19 (TODO.md 3.-277); 2026-12-17: on by default - kept where it is off, never written on
   iniOnly ("Q65Enabled", m_q65Enabled, false);      // CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): the same
+  iniOnly ("Q65Fast", m_q65Fast, true);             // CE3TSK 2026-12-27 (Q65_PLAN.md 8u): the Q65 decoder's fast routines - kept where they are off, never written on
   iniOnly ("JTTYEnabled", m_jttyEnabled, false);    // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): the same
   m_settings->setValue("JTTYFTol",m_jttyFTol);      // Decode > JTTY decoding
   m_settings->setValue("JTTYLowerCase",m_jttyLowerCase);
@@ -2088,6 +2089,7 @@ void MainWindow::readSettings()
      the ini does not say: only a profile whose ini says MSK144Enabled=false has the mode greyed. */
   m_mskEnabled=m_settings->value("MSK144Enabled",true).toBool();
   m_q65Enabled=m_settings->value("Q65Enabled",false).toBool();   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's key, the same way
+  m_q65Fast=m_settings->value("Q65Fast",true).toBool();   // CE3TSK 2026-12-27 (Q65_PLAN.md 8u): no control in the GUI
   m_jttyEnabled=m_settings->value("JTTYEnabled",false).toBool();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): JTTY's key, the same way
   modeEntriesEnable (m_contest.running);
   m_mode=m_settings->value("Mode","FT8").toString();
@@ -9547,6 +9549,7 @@ void MainWindow::decode()                                       //decode()
     m_q65ClearAvg=false;
     dec_data.params.nq65threads=m_q65Threads;   // (2026-12-03) Decode > Q65 decoding > Threads
     dec_data.params.lq65pileup=q65Pileup ();    // (2026-12-14, Q65_PLAN.md 8h) Decode > Q65 decoding > Pileup
+    dec_data.params.lq65fast=m_q65Fast;         // (2026-12-27) [Common] Q65Fast: the fast routines, on unless the ini says false
   }
   if(dec_data.params.nutc < m_nutc0) m_RxLog = 1;       //Date and Time to all.txt
   m_nutc0=dec_data.params.nutc;
@@ -9581,7 +9584,7 @@ void MainWindow::decode()                                       //decode()
                    .arg (dec_data.params.nQSOProgress).arg (dec_data.params.nq65maxdrift).arg (dec_data.params.lq65eme ? 1 : 0)
                    .arg (dec_data.params.lq65single ? ",single" : "").arg (dec_data.params.lq65cqonly ? ",cqonly" : "")
                    .arg (dec_data.params.lq65pileup ? ",contest=1,pileup" : "")   // (2026-12-14) Pileup: the NA VHF number and the bit
-                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads, dec_data.params.lq65pileup))
+                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads, dec_data.params.lq65pileup, dec_data.params.lq65fast))
                    .arg (dec_data.params.nutc, 6, 10, QChar {'0'}).arg (dec_data.params.kin));
 
 //  strncpy(dec_data.params.datetime, m_dateTime.toLatin1(), 20);

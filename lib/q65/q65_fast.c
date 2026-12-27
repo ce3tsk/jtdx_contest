@@ -32,7 +32,8 @@
 // difference counted, and WSJT-X's result stands (test/decode/q65add2.sh, F's rows).
 //
 // WSJT-X's files are not touched for it but for the two lines of q65.c that ask here in front of WSJT-X's own
-// call (test/q65_verbatim). Off until asked for (jtdxjt9 --q65 -0 fast=1); the running program does not ask.
+// call (test/q65_verbatim). Nothing until asked for; since 2026-12-27 both hosts
+// of the decoder ask, unless told not to (lib/q65/q65_fast.f90).
 // On a processor that is neither an x86-64 nor a 64-bit ARM there is nothing here: q65_fast_have() says 0, F is
 // off whatever is asked, and WSJT-X's routine is called (lib/q65/q65_fast.f90). Each of D's threads decodes with a codec of
 // its own and may be here at the same time: nothing is kept between calls but the counts.

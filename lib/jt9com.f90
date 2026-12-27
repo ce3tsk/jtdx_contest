@@ -126,6 +126,7 @@
      logical(c_bool) :: lq65clearavg
      integer(c_int) :: nq65threads    ! CE3TSK 2026-12-03: Decode > Q65 decoding > Threads (commons.h)
      logical(c_bool) :: lq65pileup    ! CE3TSK 2026-12-14: Decode > Q65 decoding > Pileup (commons.h)
+     logical(c_bool) :: lq65fast      ! CE3TSK 2026-12-27: [Common] Q65Fast (commons.h)
  end type params_block
 
   type, bind(C) :: dec_data

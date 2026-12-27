@@ -978,6 +978,7 @@ private:
   void q65CallerRemove (QString const& call);                      // Ctrl+click, and a QSO logged
   void q65CallersRedo ();                                           // a decode's end: its write undid the edits made meanwhile
   int m_q65Threads = 0;          // (2026-12-03) Threads: the decoder's fine search - 0 Auto, 1 to 8 (q65mode.h threads_setting ())
+  bool m_q65Fast = true;   // CE3TSK 2026-12-27: [Common] Q65Fast, the Q65 decoder's fast routines
   bool m_q65ClearAvg = true;     // Clear Avg asked: the next decode empties the averages first (true at the start, as WSJT-X)
   int m_q65Averages = 0;         // 1000 x the even periods + the odd periods in the decoder's averages, as it last said
   QActionGroup * m_q65TRGroup = nullptr;

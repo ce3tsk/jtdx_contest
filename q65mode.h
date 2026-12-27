@@ -137,9 +137,11 @@ namespace q65
   inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
   /* the setting in the words of the decoder's file mode, for the request's line in ALL.TXT ("jtdxjt9 --q65" with
      these options prints the lines the decode gave): nothing for one thread. (2026-12-14) In Q65 Pileup the decoder
-     makes additions P and Q too (lib/q65/q65_program.f90): 512 and 1024 more */
-  inline QString threads_keys (int threads, bool pileup = false)
+     makes additions P and Q too (lib/q65/q65_program.f90): 512 and 1024 more. (2026-12-27) The fast routines are on
+     in the file mode as in the program: named only where the settings file has them off */
+  inline QString threads_keys (int threads, bool pileup = false, bool fast = true)
   {
+    if (!fast) return threads_keys (threads, pileup, true) + QStringLiteral (",fast=0");
     int const n {threads_setting (threads)};
     int const p {pileup ? 512 + 1024 : 0};
     if (1 == n) return p ? QStringLiteral (",add=%1").arg (p) : QString {};

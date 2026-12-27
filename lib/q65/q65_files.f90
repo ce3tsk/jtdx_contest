@@ -75,12 +75,13 @@
 !        fast=0|1         (2026-12-26, Q65_PLAN.md 8s; lib/q65/q65_fast.f90) F: the belief propagation, the list
 !                         search, the search for the sync symbols and the fine search's percentile with the same
 !                         arithmetic in the same order, laid out for the processor - the same lines, sooner; with D
-!                         the list search in D's threads. No addition, and no bit of add=. Not given, or 0: off.
-!                         On a processor neither x86-64 nor 64-bit ARM it is off whatever is asked. With it the run ends
-!                         with a line on the error output: how many of each of the four were made F's way, the
-!                         most threads a list search was shared out over - and, for the test below, how many of
-!                         each were made both ways and how many were not the same
-!        fasttest=K       a test's (test/decode/q65add2.sh), with fast=1: 1 - each of the four is made both ways
+!                         the list search in D's threads. No addition, and no bit of add=. ON when not given
+!                         (2026-12-27); 0: WSJT-X's own routines. On a processor neither x86-64 nor 64-bit ARM it is
+!                         off whatever is asked. Given by name - fast=1 - the run ends with a line on the error
+!                         output: how many of each of the four were made F's way, the most threads a list search was
+!                         shared out over - and, for the test below, how many of each were made both ways and how
+!                         many were not the same
+!        fasttest=K       a test's (test/decode/q65add2.sh), where F is on: 1 - each of the four is made both ways
 !                         from the same input and compared bit for bit, and the original's result stands (the
 !                         line's last counts: compared, and not the same); 2 to 5 - the same with F's result of one
 !                         of them spoilt by its last bit before it is compared (2 the belief propagation, 3 the list
@@ -126,6 +127,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_additions, only: Q65_ADD_M1,q65_scaled_counts   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, said at the end
   use q65_additions, only: Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_T_MAX   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, said at the end
   use q65_additions, only: Q65_ADD_B   ! CE3TSK 2026-12-24 (TODO.md 3.-417): what B's step read a second time, said at the end
+  use q65_fast, only: q65_fast_set,q65_fast_reported   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8u): F is on unless fast=0 is given
   use q65_fast, only: q65_fast_asked,q65_fast_on,q65_fast_counts,q65_fast_threads_most,Q65_F_KINDS   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s): what F made its way, said at the end
 
   implicit none
@@ -174,6 +176,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   opt%hisgrid=hisgrid
   neme=-1
   lagain=.false.
+  call q65_fast_set(1)   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8u): F is on by default; fast=0 among the settings takes it away
   call q65_settings(csettings,opt,neme,lagain,lok)
   if(.not.lok) return
   opt%eme=ntrperiod.eq.60
@@ -289,15 +292,15 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   call q65_scaled_counts(nagc)
   if(q65_addition(Q65_ADD_M1)) write(0,'(2(a,i0),a)')                                                          &
        'q65_files: by its level - ',nagc(1),' time steps and ',nagc(2),' symbols brought to their period''s level'
-  ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s; TODO.md 3.-431): what F made its way, for the tests - said with F on, and
-  ! whenever anything was made its way at all
+  ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s; TODO.md 3.-431): what F made its way, for the tests - said with F on where
+  ! F was named among the settings (2026-12-27: it is on unasked, and a run that did not name it says nothing)
   call q65_fast_counts(nfast,nfboth,nfdiffer)
-  if(q65_fast_on() .or. sum(nfast)+sum(nfboth).gt.0) then
+  if(q65_fast_reported() .and. q65_fast_on()) then
      write(0,'(5(a,i0),a,4(1x,i0),a,4(1x,i0))')                                                                  &
           'q65_files: laid out - ',nfast(1),' decodings, ',nfast(2),' list searches in up to ',                  &
           q65_fast_threads_most(),' threads, ',nfast(3),' sync searches, ',nfast(4),                              &
           ' percentiles; made both ways and compared',nfboth,', not the same',nfdiffer
-  else if(q65_fast_asked()) then
+  else if(q65_fast_reported() .and. q65_fast_asked()) then
      write(0,'(a)') 'q65_files: laid out - not on this processor: WSJT-X''s routines'
   endif
 
@@ -376,7 +379,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   use q65_host, only: q65_options
   use q65_additions, only: q65_additions_set,Q65_ADD_ALL   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3)
   use q65_side, only: q65_side_threads,q65_side_test   ! CE3TSK 2026-12-02 (step 3, addition D)
-  use q65_fast, only: q65_fast_set,q65_fast_test,Q65_F_KINDS   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s, F)
+  use q65_fast, only: q65_fast_set,q65_fast_test,q65_fast_report,Q65_F_KINDS   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s, F)
   implicit none
   character(len=*), intent(in) :: list
   type(q65_options), intent(inout) :: opt
@@ -438,9 +441,11 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
         case('fast')                              ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s): F, the same arithmetic laid out for the processor
            if(n.lt.0 .or. n.gt.1) go to 900
            call q65_fast_set(n)
+           call q65_fast_report()
         case('fasttest')                          ! and its test
            if(n.lt.0 .or. n.gt.Q65_F_KINDS+1) go to 900
            call q65_fast_test(n)
+           call q65_fast_report()
         case default
            print*,'jtdxjt9: -0 takes qso= drift= single avg autoclear eme= pileup contest= cqonly again add= threads= '//  &
                 'sidetest= fast= fasttest= - not '//  &

@@ -45,6 +45,9 @@
 !      (q65_additions.f90, P): a caller never heard whose first call carries the flag; and (the review of 8h, finding
 !      4) its a priori pass for a CQ expects the Pileup DX's plain CQ (Q). Off, neither is set - they do nothing
 !      outside Pileup in any case (test/decode/q65add2.sh rows 62 and 64).
+!  10. (2026-12-27, Q65_PLAN.md 8u) THE FAST ROUTINES (F, q65_fast.f90): four of the decoder's routines with the same
+!      arithmetic laid out for the processor - the same lines, sooner. On unless the block's lq65fast is off: the
+!      settings file's Q65Fast=false under [Common], for which the program has no control.
 ! Tests: test/q65_wiring.sh (the fields, one by one), tools/ui-check/q65rx.sh (the program's lines against the
 ! file mode's for the same recordings)
 module q65_program_mod
@@ -55,6 +58,7 @@ module q65_program_mod
   use prog_args, only: temp_dir
   use q65_additions, only: q65_additions_set,Q65_ADD_D,Q65_ADD_P,Q65_ADD_Q
   use q65_side, only: q65_side_threads
+  use q65_fast, only: q65_fast_set
 
   implicit none
   private
@@ -157,10 +161,10 @@ contains
 
 ! One decode asked by the program: the lines, and the line that ends them.
   subroutine q65_program(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
-       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,lpileup,mycall,hiscall,hisgrid)
+       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,lpileup,lfast,mycall,hiscall,hisgrid)
     !$ use omp_lib
     integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,nthreads
-    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,lpileup
+    logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,lpileup,lfast
     character(len=12), intent(in) :: mycall,hiscall
     character(len=6), intent(in) :: hisgrid
     type(q65_options) :: options
@@ -176,6 +180,7 @@ contains
     call q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
          laverage,lautoclear,lsingle,leme,lcqonly,lpileup,mycall,hiscall,hisgrid,options)
     call q65_program_threads(nthreads,lpileup)
+    call q65_fast_set(merge(1,0,lfast))
     ndecoded=0
     navg=0
     status=0

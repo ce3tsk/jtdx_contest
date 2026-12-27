@@ -172,6 +172,8 @@ typedef struct dec_data {
                         //   1 one search after the other (WSJT-X's), 2 to 8 [none: lib/q65/q65_side.f90 is ours]
     bool lq65pileup;    //   (2026-12-14, Q65_PLAN.md 8h) Decode > Q65 decoding > Pileup: the NA VHF contest's number
                         //   and the Pileup bit, the callers' list kept in tsil.3q [nexp_decode's 1 + 128]
+    bool lq65fast;      //   (2026-12-27, Q65_PLAN.md 8u) the decoder's fast routines, the same results sooner: on, unless
+                        //   the settings file says Q65Fast=false under [Common] [none: lib/q65/q65_fast.f90 is ours]
     } params;
 } dec_data_t;
 

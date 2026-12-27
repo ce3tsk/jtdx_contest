@@ -42,7 +42,10 @@
 ! it is compared (2 the belief propagation, 3 the list search, 4 the search for the sync symbols, 5 the
 ! percentile) - every such comparison has to be counted as not the same, and the lines stay the original's.
 !
-! OFF until asked for (jtdxjt9 --q65 -0 fast=1); the running program does not ask. F is not an addition - it
+! ON BY DEFAULT since 2026-12-27 (the operator: "yes, switch the fast routines on by default"; Q65_PLAN.md 8u): this
+! module does nothing until it is asked, and both of the decoder's hosts ask - the file mode unless it is given
+! -0 fast=0 (q65_files.f90), the running program unless its settings file says Q65Fast=false under [Common]
+! (q65_program.f90, the block's lq65fast). F is not an addition - it
 ! reads nothing that is not read without it - and is no bit of add=. ON A PROCESSOR THAT IS NEITHER AN X86-64 NOR
 ! A 64-BIT ARM F IS OFF WHATEVER IS ASKED: the belief propagation is written with those processors' instructions
 ! (ARM, Apple's processors among them, since 2026-12-26: Q65_PLAN.md 8t, test/arm/q65_arm.py).
@@ -62,6 +65,7 @@ module q65_fast
   implicit none
   private
   public :: q65_fast_set,q65_fast_asked,q65_fast_on,q65_fast_test,q65_fast_way,q65_fast_note,q65_fast_counts
+  public :: q65_fast_report,q65_fast_reported
   public :: q65_fast_spoilt,q65_fast_threads,q65_fast_threads_most
   public :: q65_fast_same,q65_fast_same_all,q65_fast_spectra
   public :: Q65_F_DECODE,Q65_F_LIST,Q65_F_SYNC,Q65_F_PCT,Q65_F_KINDS
@@ -73,6 +77,7 @@ module q65_fast
   integer, parameter :: Q65_F_KINDS=4
 
   logical, save :: asked=.false.               !F is asked for
+  logical, save :: report=.false.              !the file mode was asked about F by name: it says at its end what F did
   logical, save :: both=.false.                !the test's: every routine both ways, compared; the original's stands
   integer, save :: spoil=0                     !the test's: the kind whose result of F's is spoilt before it is compared
   integer, save :: nmade(Q65_F_KINDS)=0        !since the program began, of each kind: made F's way,
@@ -106,6 +111,15 @@ contains
   logical function q65_fast_asked()
     q65_fast_asked=asked
   end function q65_fast_asked
+
+! Whether the file mode says at its end what F did: only where fast= or fasttest= was given.
+  subroutine q65_fast_report()
+    report=.true.
+  end subroutine q65_fast_report
+
+  logical function q65_fast_reported()
+    q65_fast_reported=report
+  end function q65_fast_reported
 
 ! Asked for, and this processor has it.
   logical function q65_fast_on()
