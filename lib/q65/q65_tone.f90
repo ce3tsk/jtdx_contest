@@ -97,7 +97,7 @@ subroutine q65_tone_passes(sp1,iz,jz,ipk,jpk,LL,s3,f0,snr2,dat4,idec,decoded)
   real, parameter :: TONE_STEP=1.5         !a step, in tones of the sub-mode
   integer, parameter :: TONE_SIDE=2        !steps either side
   real, allocatable :: s3t(:,:)
-  integer :: itry,moff,nstep_bins,ipk2,i1,i2
+  integer :: itry,moff,nstep_bins,ipk2,i1,i2,ifast
   real(8) :: mark(14)
   real(8), save :: mark_was(14)=-1.d0
 
@@ -126,6 +126,7 @@ subroutine q65_tone_passes(sp1,iz,jz,ipk,jpk,LL,s3,f0,snr2,dat4,idec,decoded)
      call q65_tally(Q65_T_TONE_PASS)
      s3t=0.
      call q65_s1_to_s3(sp1,iz,jz,ipk2,jpk,LL,mode_q65,sync,s3t)
+     call q65_fast_q012(s3t,LL,snr2,dat4,idec,decoded,ifast); if(ifast.eq.0) &   !(2026-12-27, F: asked first, as WSJT-X's first step asks)
      call q65_dec_q012(s3t,LL,snr2,dat4,idec,decoded)
      if(idec.ge.0) then
         call q65_tone_keep(f0,f0 + (ipk2-ipk)*df)

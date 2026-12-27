@@ -140,6 +140,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
      call q65_s1_to_s3(sp1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3h)
      s3r=s3h                               !the symbols as they were cut: what the word read is held against
      call q65_late_symbols(s3h,LL,jpk,jk,.false.)
+     call q65_fast_q012(s3h,LL,snr2,dat4,idec,decoded,ifast); if(ifast.eq.0) &   !(F)
      call q65_dec_q012(s3h,LL,snr2,dat4,idec,decoded)
      if(idec.ge.0) then
         call q65_late_fit(s3r,LL,jpk,jk,nsubmode,(1.72**ibw)/baud,dat4,fit,np)   !(ibw: the width that decoded)

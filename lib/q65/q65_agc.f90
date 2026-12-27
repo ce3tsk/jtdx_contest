@@ -61,6 +61,7 @@ end function q65_agc_apart
 ! bins a signal's 64 tones and their margins take.
 subroutine q65_agc_spectra(s1,iz,jz,i0,LL)
   use q65_additions, only: q65_addition,Q65_ADD_M1,q65_scaled_count
+  use q65_fast, only: q65_fast_scaled   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8v): F's list search asks whether these spectra are one signal's alone
   implicit none
   integer, intent(in) :: iz,jz,i0,LL
   real, intent(inout) :: s1(iz,jz)
@@ -70,6 +71,7 @@ subroutine q65_agc_spectra(s1,iz,jz,i0,LL)
   real :: lev(jz),computed((jz+1)/2)
   logical :: moved(jz)
 
+  call q65_fast_scaled(.false.)
   if(.not.q65_addition(Q65_ADD_M1)) return
   ia=max(1,i0-64)
   ib=min(iz,i0-65+LL)
@@ -96,6 +98,7 @@ subroutine q65_agc_spectra(s1,iz,jz,i0,LL)
      if(moved(j-1) .or. moved(j+1)) s1(1:iz,j)=0.5*(s1(1:iz,j-1)+s1(1:iz,j+1))
   enddo
   call q65_scaled_count(1,nmoved)
+  call q65_fast_scaled(nmoved.gt.0)
 end subroutine q65_agc_spectra
 
 ! The fine search's symbol spectra: s3(LL,NN), NN symbols of LL bins each.

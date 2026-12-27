@@ -22,8 +22,9 @@
 !   - in the loop over the period's other signals, when the ladder comes to the first of them: every signal still
 !     to come that the ladder would not pass over, side by side, each with its passes in the ladder's order until
 !     one decodes. Their times and frequencies are the sync search's (q65's candidates) and known ahead;
-!   - with B or A on (q65_additions.f90) a signal's time and frequency are WSJT-X's first step's at that signal,
-!     found only when the ladder is there: each signal's passes are then searched side by side as it comes.
+!   - with B or A on (q65_additions.f90) the same since 2026-12-27: what B's step reads at a signal is nothing read
+!     there (TODO.md 3.-420), and the fine search behind it starts from the list's time and frequency as without B.
+!     Should it ever not, the ladder is refused what was made for another place and makes its own search.
 ! The a priori symbols of a pass are made as the ladder makes them (q65_ap, and the same conversion), in the
 ! ladder's order: where q65_ap leaves the mask of the pass before - no call of ours set, a pass that needs one -
 ! what was there depends on where the signal before stopped; a search made ahead with another mask is not used.
@@ -54,7 +55,7 @@ module q65_side
   private
   public :: q65_side_loops,q65_side_reset,q65_side_threads,q65_side_test,q65_side_counts,q65_side_threads_asked
   public :: q65_side_stopped
-  public :: q65_side_threads_now
+  public :: q65_side_threads_now,q65_side_attempts
 
   integer, parameter :: MAXSIG=20        !q65's candidates(20,3)
   integer, parameter :: MAXPASS=3        !the ladder's passes are 0 to npasses, and npasses is 1, 2 or 3
@@ -83,7 +84,7 @@ module q65_side
 
   type(side_search), save, target :: memo(0:MAXSIG,0:MAXPASS)   !signal 0 is the one at the Rx frequency
   type(side_slot), allocatable, target, save :: slot(:)
-  integer, save :: threads=0             !0: as many as the machine has, eight at most
+  integer, save :: threads=0             !0: Auto (threads_wanted)
   integer, save :: test=0                !a test's (q65_side_test)
   integer, save :: last_signal=0         !the last of the other signals the ladder asked for
   logical, save :: ahead=.true.          !the other signals are searched ahead (not once one was refused)
@@ -113,7 +114,10 @@ contains
     ahead=.true.
   end subroutine q65_side_reset
 
-! The number of threads; 0 is the machine's, eight at most.
+! The number of threads; 0 is Auto: the machine's processors up to eight, and beyond that half of them - on a machine
+! that runs two threads a core that is a thread a core. (2026-12-27; it was eight at most. Measured on eight cores
+! with sixteen threads: beyond eight nothing is sooner and the processor works a third more at twelve, two thirds
+! more at sixteen.)
   subroutine q65_side_threads(n)
     integer, intent(in) :: n
     threads=min(max(n,0),MAXTHREADS)
@@ -155,7 +159,7 @@ contains
     threads_wanted=threads
     if(threads_wanted.le.0) then
        threads_wanted=1
-       !$ threads_wanted=min(omp_get_num_procs(),8)
+       !$ threads_wanted=max(min(omp_get_num_procs(),8),omp_get_num_procs()/2)
     endif
     threads_wanted=min(threads_wanted,MAXTHREADS)
   end function threads_wanted
@@ -362,8 +366,8 @@ contains
     sjpk(1)=jpk0
     sxdt(1)=xdt0
     sf0(1)=f0
-    ! and those to come, as the ladder will take them from the sync search (not with B or A: see the head)
-    if(icand.ge.1 .and. ahead .and. .not.q65_addition(Q65_ADD_B)) then
+    ! and those to come, as the ladder will take them from the sync search (2026-12-27: with B or A too, see the head)
+    if(icand.ge.1 .and. ahead) then
        baud=6000.0/nsps2
        do k=icand+1,min(q65_work%ncand,MAXSIG)
           fk=q65_work%candidates(k,3)
@@ -686,6 +690,78 @@ contains
 
     return
   end subroutine side_bzap
+
+! CE3TSK 2026-12-27 (Q65_PLAN.md 8v; F, lib/q65/q65_fast.f90): nt decoding attempts on the same symbol spectra, side by
+! side in D's threads - the i-th with the width b90ts(i) and the a priori mask and symbols of its column. The
+! ladder makes them one after another and stops at the first that reads something: so the FIRST IN THEIR ORDER that
+! does is the one handed back (iwin; 0: none, and then what the last attempt left), whichever ended first. One that
+! comes behind an attempt that has read is not begun. ok .false.: not made - D is off, one thread, called from
+! within threads, or a codec failed - and nothing is touched.
+  subroutine q65_side_attempts(s3,LL,nsubmode,maxiters,nt,b90ts,mask,sym,iwin,esnodb,irc,dat4,nthr,ok)
+    integer, intent(in) :: LL,nsubmode,maxiters,nt,mask(13,nt),sym(13,nt)
+    real, intent(in) :: s3(LL,63),b90ts(nt)
+    integer, intent(out) :: iwin,irc,dat4(13),nthr
+    real, intent(out) :: esnodb
+    logical, intent(out) :: ok
+    integer :: i,me,first,win,ircs(nt),dats(13,nt),dat4i(13),irci,nrci
+    real :: es(nt),esi
+    character(len=13) :: recent(size(recent_calls))
+    logical :: failed
+
+    ok=.false.
+    iwin=0
+    irc=-1
+    dat4=0
+    esnodb=0.
+    nthr=0
+    if(nt.lt.1 .or. .not.q65_addition(Q65_ADD_D)) return
+    nthr=min(threads_wanted(),nt)
+    if(nthr.le.1) return
+    !$ if(omp_in_parallel()) return
+    if(q65_codec_status().ne.0) return
+    if(.not.allocated(slot)) allocate(slot(0:MAXTHREADS-1))
+    do i=1,nthr-1
+       if(.not.c_associated(slot(i)%codec)) slot(i)%codec=q65_codec_create()
+       if(.not.c_associated(slot(i)%codec)) return
+    enddo
+    recent=recent_calls                              !the unpacker's, this thread's own: as the ladder left it
+    failed=.false.
+    win=nt+1
+    !$omp parallel do num_threads(nthr) schedule(dynamic,1) default(shared) &
+    !$omp& private(i,me,first,irci,dat4i,nrci,esi)
+    do i=1,nt
+       me=0
+       !$ me=omp_get_thread_num()
+       !$omp atomic read
+       first=win
+       if(i.gt.first) cycle                          !behind one that has read: the ladder would not make it
+       if(me.gt.0) call select_q65_codec(slot(me)%codec)   !(the first thread is the ladder's own and keeps its codec)
+       call side_dec2(s3,LL,nsubmode,b90ts(i),maxiters,mask(:,i),sym(:,i),esi,irci,dat4i,nrci)
+       if(q65_codec_status().ne.0) then
+          !$omp atomic write
+          failed=.true.
+       endif
+       ircs(i)=irci
+       dats(:,i)=dat4i
+       es(i)=esi
+       if(irci.ge.0) then
+          !$omp atomic
+          win=min(win,i)
+       endif
+    enddo
+    !$omp end parallel do
+    recent_calls=recent
+    if(failed) return
+    i=nt
+    if(win.le.nt) then
+       iwin=win
+       i=win
+    endif
+    irc=ircs(i)
+    dat4=dats(:,i)
+    esnodb=es(i)
+    ok=.true.
+  end subroutine q65_side_attempts
 
 ! A test's: one input of the search recorded wrongly (q65_side_test).
   subroutine spoil(e)

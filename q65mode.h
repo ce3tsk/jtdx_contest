@@ -131,9 +131,9 @@ namespace q65
      1 to max_threads. [Common] Q65threads. The fine search is what the decoder makes when a signal is not read at
      once - the weak ones - one pass after the other in WSJT-X; this program's decoder makes the passes of a signal,
      and the signals of a period, side by side (lib/q65/q65_side.f90). What is decoded is the same at any count; the
-     time is not. Auto is a thread for every processor of the machine, eight at most; 1 is WSJT-X's one after the
+     time is not. Auto is the machine's processors up to eight and beyond that half of them; 1 is WSJT-X's one after the
      other. What is stored and is no count is Auto. */
-  constexpr int max_threads = 8;
+  constexpr int max_threads = 24;   // (2026-12-27) as FT8's menu; it was eight
   inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
   /* the setting in the words of the decoder's file mode, for the request's line in ALL.TXT ("jtdxjt9 --q65" with
      these options prints the lines the decode gave): nothing for one thread. (2026-12-14) In Q65 Pileup the decoder

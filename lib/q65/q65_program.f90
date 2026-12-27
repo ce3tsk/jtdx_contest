@@ -32,8 +32,8 @@
 !      entered, as WSJT-X's decoder process writes them (decode_q65.f90, q65_host_curves): the Wide Graph's plot
 !      "Q65_Sync" reads the file when the decode has ended.
 !   8. (2026-12-03) THE THREADS. Decode > Q65 decoding > Threads is the block's nq65threads: the fine search side
-!      by side (this program's addition D, q65_side.f90) on that many threads - 0, Auto, a thread for every
-!      processor of the machine and eight at most; 1 one search after the other, as WSJT-X makes them and with
+!      by side (this program's addition D, q65_side.f90) on that many threads - 0, Auto, the
+!      machine's processors up to eight and beyond that half of them; 1 one search after the other, as WSJT-X makes them and with
 !      no addition at all. The lines are the same at every count; the time a period takes is not. No other
 !      addition is the running program's (q65_program_threads) - but P, item 9.
 !   9. (2026-12-14, Q65_PLAN.md 8h) PILEUP. Decode > Q65 decoding > Pileup is the block's lq65pileup: the decoder is
@@ -64,7 +64,7 @@ module q65_program_mod
   private
   public :: q65_program_audio,q65_program,q65_program_forget,q65_program_options,q65_program_threads
 
-  integer, parameter, public :: Q65_PROGRAM_MAX_THREADS=8   !the menu's highest count (q65mode.h max_threads)
+  integer, parameter, public :: Q65_PROGRAM_MAX_THREADS=24   !the menu's highest count (q65mode.h max_threads)
 
   integer, parameter :: NQ65MAX=300*12000         !the longest period's samples
   integer(c_int16_t), allocatable, save :: audio(:)
@@ -140,8 +140,8 @@ contains
   end subroutine q65_program_options
 
 ! Decode > Q65 decoding > Threads, as the block carries it: 1 - one search after the other, no addition; any other
-! count - the fine search side by side (D) on that many threads, 0 for as many as the machine has processors, eight
-! at most (q65_side.f90). What is no count of the menu's is Auto. (2026-12-14) And P while Pileup is on (item 9).
+! count - the fine search side by side (D) on that many threads, 0 for Auto
+! (q65_side.f90, threads_wanted). What is no count of the menu's is Auto. (2026-12-14) And P while Pileup is on (item 9).
   subroutine q65_program_threads(nthreads,lpileup)
     integer, intent(in) :: nthreads
     logical, intent(in) :: lpileup

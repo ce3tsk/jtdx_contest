@@ -7062,7 +7062,7 @@ void MainWindow::q65MenuSetup ()
      counts read nought from now. */
   connect (ui->actionQ65_ClearAvg, &QAction::triggered, this, [this] () {m_q65ClearAvg = true; m_q65Averages = 0; q65MenuMark ();});
   /* (2026-12-03) Threads - how many threads the decoder's fine search runs on: Auto (the form's entry) and one to
-     eight, as MSK144's. The count changes the time a period takes, never what it gives (lib/q65/q65_side.f90). */
+     twenty-four, as FT8's. The count changes the time a period takes, never what it gives (lib/q65/q65_side.f90). */
   m_q65ThreadsGroup = new QActionGroup {this};
   ui->actionQ65_ThreadsAuto->setData (0); ui->actionQ65_ThreadsAuto->setActionGroup (m_q65ThreadsGroup);
   for (int n = 1; n <= q65::max_threads; ++n)

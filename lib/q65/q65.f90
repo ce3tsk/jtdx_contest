@@ -521,6 +521,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   if(q65_work%legacy_output) call q65_write_red(iz,xdt,ccf2_avg,ccf2)
 
   if(idec.lt.0 .and. (iavg.eq.0 .or. iavg.eq.2)) then
+     call q65_fast_q012(s3,LL,snr2,dat4,idec,decoded,ifast); if(ifast.eq.0) &   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8v, F): the step's own decoding attempts side by side, asked first - nothing until asked for
      call q65_dec_q012(s3,LL,snr2,dat4,idec,decoded)
   endif
   if(idec.lt.0 .and. iavg.eq.0) call q65_tone_passes(s1,iz,jz,ipk,jpk,LL,s3,f0,snr2,dat4,idec,decoded)   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition T): the step's own decode again with the tone a step higher and lower - nothing until asked for

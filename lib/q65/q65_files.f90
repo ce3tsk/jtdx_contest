@@ -65,8 +65,8 @@
 !                         decodes of it are marked q7; a line at the run's end - the times the ladder was
 !                         given the pass).
 !                         Not given, or 0: none - WSJT-X's decoder as it is
-!        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: the machine's, eight
-!                         at most. With D the run ends with a line on the error output: how often searches were made
+!        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: Auto - the machine's
+!                         processors up to eight, beyond that half of them. With D the run ends with a line on the error output: how often searches were made
 !                         ahead, how many, how many of them the ladder used and how many it was refused - and, at
 !                         its end, how many were stopped on the way because the ladder was not going to ask
 !        sidetest=K       a test's (test/decode/q65add.sh): 1 to 17 - every search D makes ahead is recorded with
@@ -83,9 +83,9 @@
 !                         many were not the same
 !        fasttest=K       a test's (test/decode/q65add2.sh), where F is on: 1 - each of the four is made both ways
 !                         from the same input and compared bit for bit, and the original's result stands (the
-!                         line's last counts: compared, and not the same); 2 to 5 - the same with F's result of one
+!                         line's last counts: compared, and not the same); 2 to 6 - the same with F's result of one
 !                         of them spoilt by its last bit before it is compared (2 the belief propagation, 3 the list
-!                         search, 4 the search for the sync symbols, 5 the percentile): each has to be counted
+!                         search, 4 the search for the sync symbols, 5 the percentile, 6 the attempts): each counted
 !
 ! The file: 12000 Hz, 16 bit, mono. It is read as WSJT-X's jt9 reads it - in blocks of 3456 samples, as many whole
 ! blocks as the period holds (a period of 30 s: 104 blocks, 359424 samples; the last 576 are left at zero), and a
@@ -127,6 +127,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_additions, only: Q65_ADD_M1,q65_scaled_counts   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, said at the end
   use q65_additions, only: Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_T_MAX   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, said at the end
   use q65_additions, only: Q65_ADD_B   ! CE3TSK 2026-12-24 (TODO.md 3.-417): what B's step read a second time, said at the end
+  use q65_fast, only: q65_fast_tries_threads,q65_fast_answers   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8v)
   use q65_fast, only: q65_fast_set,q65_fast_reported   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8u): F is on unless fast=0 is given
   use q65_fast, only: q65_fast_asked,q65_fast_on,q65_fast_counts,q65_fast_threads_most,Q65_F_KINDS   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s): what F made its way, said at the end
 
@@ -299,7 +300,11 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
      write(0,'(5(a,i0),a,4(1x,i0),a,4(1x,i0))')                                                                  &
           'q65_files: laid out - ',nfast(1),' decodings, ',nfast(2),' list searches in up to ',                  &
           q65_fast_threads_most(),' threads, ',nfast(3),' sync searches, ',nfast(4),                              &
-          ' percentiles; made both ways and compared',nfboth,', not the same',nfdiffer
+          ' percentiles; made both ways and compared',nfboth(1:4),', not the same',nfdiffer(1:4)
+     ! (2026-12-27, 8v) the steps whose attempts were made side by side, and the list searches a table answered
+     write(0,'(5(a,i0))') 'q65_files: laid out, side by side - the attempts of ',nfast(5),' steps in up to ',         &
+          q65_fast_tries_threads(0),' threads, ',nfboth(5),' compared, ',nfdiffer(5),                               &
+          ' not the same; list searches answered from a table ',q65_fast_answers()
   else if(q65_fast_reported() .and. q65_fast_asked()) then
      write(0,'(a)') 'q65_files: laid out - not on this processor: WSJT-X''s routines'
   endif
@@ -459,7 +464,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   return
 
 900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, contest 0 to 7, '//  &
-         'add 0 to 32767, threads 0 to 32, sidetest 0 to 17 or 99, fast 0 or 1, fasttest 0 to 5'
+         'add 0 to 32767, threads 0 to 32, sidetest 0 to 17 or 99, fast 0 or 1, fasttest 0 to 6'
   lok=.false.
   return
 end subroutine q65_settings
