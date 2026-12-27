@@ -54,6 +54,7 @@ module q65_side
   private
   public :: q65_side_loops,q65_side_reset,q65_side_threads,q65_side_test,q65_side_counts,q65_side_threads_asked
   public :: q65_side_stopped
+  public :: q65_side_threads_now
 
   integer, parameter :: MAXSIG=20        !q65's candidates(20,3)
   integer, parameter :: MAXPASS=3        !the ladder's passes are 0 to npasses, and npasses is 1, 2 or 3
@@ -158,6 +159,14 @@ contains
     endif
     threads_wanted=min(threads_wanted,MAXTHREADS)
   end function threads_wanted
+
+! CE3TSK 2026-12-26 (Q65_PLAN.md 8s, F; lib/q65/q65_fast.f90): the threads there are for work side by side now -
+! D's when D is asked for, one when it is not. F's list search shares its blocks of messages out over them: they
+! stand idle while WSJT-X's first step is made.
+  integer function q65_side_threads_now()
+    q65_side_threads_now=1
+    if(q65_addition(Q65_ADD_D)) q65_side_threads_now=threads_wanted()
+  end function q65_side_threads_now
 
 ! The audio's mark: a search is used only for the audio it was made from.
   subroutine audio_mark(c00,npts2,mark)
@@ -526,6 +535,7 @@ contains
     integer, intent(inout) :: dat4(13),idec,ibw,idfbest,idtbest,ndistbest,nrc
     real :: a(3)                                     !twkfreq params f,f1,f2
     integer :: LL,irc,idfmax,idtmax,maxdist,ibw0,idf,ndf,idt,ndt,jpk,ndist
+    integer :: ifast                                 !(2026-12-26, F: what WSJT-X's q65_loops asks before its percentile, asked by its copy here)
     real :: s3lim,baud,base,b90,b90ts,esnodb
     real, external :: db
     integer, intent(in) :: iask                      !not WSJT-X's: which of this time's searches this one is,
@@ -580,6 +590,7 @@ contains
           call spec64(workspace%c0(0:npts2-1),workspace%cs,npts2,nsps2,  &
                mode_q65,jpk,workspace%s3(1:LL*NN),LL,NN,workspace%plan)
           call q65_agc_symbols(workspace%s3(1:LL*NN),LL,NN)
+          call q65_fast_pctile(workspace%s3(1:LL*NN),LL*NN,40,base,ifast); if(ifast.eq.0) &
           call pctile(workspace%s3(1:LL*NN),LL*NN,40,base)
           if(base<=0.) cycle
           workspace%s3(1:LL*NN)=workspace%s3(1:LL*NN)/base

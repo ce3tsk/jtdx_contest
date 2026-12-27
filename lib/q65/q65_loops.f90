@@ -65,6 +65,7 @@ subroutine q65_loops(workspace,c00,npts2,nsps2,nsubmode,ndepth,jpk0,    &
         call spec64(workspace%c0(0:npts2-1),workspace%cs,npts2,nsps2,  &
              mode_q65,jpk,workspace%s3(1:LL*NN),LL,NN,workspace%plan)
         call q65_agc_symbols(workspace%s3(1:LL*NN),LL,NN)   ! CE3TSK: M1 - each symbol by its own level, nothing until asked for
+        call q65_fast_pctile(workspace%s3(1:LL*NN),LL*NN,40,base,ifast); if(ifast.eq.0) &   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s, decision 45, F): the percentile by selection, asked first - nothing until asked for
         call pctile(workspace%s3(1:LL*NN),LL*NN,40,base)
         if(base<=0.) cycle
         workspace%s3(1:LL*NN)=workspace%s3(1:LL*NN)/base

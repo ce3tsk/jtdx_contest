@@ -24,6 +24,7 @@
 #include <math.h>
 
 #include "q65.h"
+#include "q65_fast.h"	// CE3TSK 2026-12-26 (Q65_PLAN.md 8s, F): the belief propagation laid out for the processor, asked first below
 #include "pdmath.h"	
 
 // Minimum codeword loglikelihood for decoding
@@ -582,6 +583,7 @@ int q65_decode(q65_codec_ds *pCodec, int* pDecodedCodeword, int *pDecodedMsg,
 	// Compute the extrinsic symbols probabilities with the message-passing algorithm
 	// Stop if the extrinsics information does not converges to unity
 	// within the given number of iterations
+	if (!q65_fast_extrinsic(&rc,pQraCode,ex,ix,maxiters,pCodec->qra_v2cmsg,pCodec->qra_c2vmsg))	// CE3TSK: F - asked first; nothing until asked for
 	rc = qra_extrinsic( pQraCode,
 						ex,
 						ix,

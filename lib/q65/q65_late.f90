@@ -73,6 +73,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   real, allocatable :: s1h(:,:),s3h(:,:),s3r(:,:),ccf1h(:),ccf2h(:)
   real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb,fit
   integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc,np
+  integer :: ifast
   real(8) :: mark(14)
   real(8), save :: mark_was(14)=-1.d0
 
@@ -108,6 +109,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
      s1h(:,1:jk)=0.
      if(ncw.gt.0) then
         ccf1h=0.
+        call q65_fast_ccf_85(s1h,iz,jz,nfqso,ia,ia2,ipk,jpk,f0l,xdtl,imsg_best,better,ccf1h,ifast); if(ifast.eq.0) &   !(2026-12-26, F: asked first, as WSJT-X's first step asks)
         call q65_ccf_85(s1h,iz,jz,nfqso,ia,ia2,ipk,jpk,f0l,xdtl,imsg_best,better,ccf1h)
         if(better.ge.LATE_BETTER) then                  !(WSJT-X's first step: 1.10, and no margin in D and wider)
            s3h=0.
@@ -132,6 +134,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
         endif
      endif
      ccf2h=0.
+     call q65_fast_ccf_22(s1h,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2h,ifast); if(ifast.eq.0) &   !(F)
      call q65_ccf_22(s1h,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2h)
      s3h=0.
      call q65_s1_to_s3(sp1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3h)

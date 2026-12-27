@@ -458,6 +458,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
 ! Try list decoding via "Deep Likelihood".
      call timer('ccf_85  ',0)
 ! Try to synchronize using all 85 symbols
+     call q65_fast_ccf_85(s1,iz,jz,nfqso,ia,ia2,ipk,jpk,f0,xdt,imsg_best,better,ccf1,ifast); if(ifast.eq.0) &   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s, F): the list search laid out for the processor, asked first - nothing until asked for
      call q65_ccf_85(s1,iz,jz,nfqso,ia,ia2,ipk,jpk,f0,xdt,imsg_best,   &
           better,ccf1)
      call timer('ccf_85  ',1)
@@ -473,6 +474,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
 ! Get 2d CCF and ccf2 using sync symbols only
   if(iavg.eq.0) then
      call timer('ccf_22a ',0)
+     call q65_fast_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2,ifast); if(ifast.eq.0) &   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s, F): the search for the sync symbols laid out for the processor, asked first - nothing until asked for
      call q65_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2)
      call timer('ccf_22a ',1)
   endif
@@ -480,6 +482,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
 ! Get 2d CCF and ccf2_avg using sync symbols only
   if(iavg.ge.1) then
      call timer('ccf_22b ',0)
+     call q65_fast_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2_avg,ifast); if(ifast.eq.0) &   ! CE3TSK: F - and on the averages
      call q65_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0a,xdta,ccf2_avg)
      call timer('ccf_22b ',1)
   endif
@@ -547,6 +550,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
         ! Try list decoding via "Deep Likelihood".
         call timer('ccf_85  ',0)
         ! Try to synchronize using all 85 symbols
+        call q65_fast_ccf_85(s1w,iz,jz,nfqso,ia,ia2,ipk,jpk,f0,xdt,imsg_best,better,ccf1,ifast); if(ifast.eq.0) &   ! CE3TSK: F - and in the drift search
         call q65_ccf_85(s1w,iz,jz,nfqso,ia,ia2,ipk,jpk,f0,xdt,imsg_best,   &
              better,ccf1)
         call timer('ccf_85  ',1)

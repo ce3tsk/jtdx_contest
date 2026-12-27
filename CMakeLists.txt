@@ -466,6 +466,7 @@ set (wsjt_FSRCS
   lib/q65/q65_tone.f90
   lib/q65/q65_open.f90
   lib/q65/q65_others.f90
+  lib/q65/q65_fast.f90
   lib/q65/decode_q65.f90
   lib/q65/q65_program.f90
   lib/q65/q65_files.f90
@@ -751,6 +752,20 @@ if (CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
     PROPERTIES COMPILE_FLAGS -ffp-contract=off)
 endif ()
 
+# CE3TSK 2026-12-26 (TODO.md 3.-431, Q65_PLAN.md 8s, decision 47 - the finding of the code review of F): the same for
+# Q65's F. Its search for the sync symbols (lib/q65/q65_fast.f90) gives back the numbers of WSJT-X's own (lib/q65/q65.f90)
+# bit for bit - as long as the compiler fuses no multiply-add: in F's layout it fuses the product that is taken off
+# each sum, in WSJT-X's loop it does not (reproduced on a build with -march=x86-64-v3: every such search not the
+# same). So F's file and WSJT-X's are compiled without fusing. On a build that fuses nothing anyway - every build
+# that is published or deployed - the flag changes nothing.
+# test/q65_fusing.sh (the two files compiled with fusing allowed), test/q65_wiring.sh
+if (CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
+  set_source_files_properties (
+    lib/q65/q65_fast.f90
+    lib/q65/q65.f90
+    PROPERTIES COMPILE_FLAGS -ffp-contract=off)
+endif ()
+
 # CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): WSJT-X's own flag for this file of its - the table of 65536 sines is one
 # array constructor, and GNU Fortran's limit when none is given is one entry below that (WSJT-X 3.3.0-beta11,
 # CMake/Sources.cmake: "-fmax-array-constructor=65536"). test/jtty_wiring.sh
@@ -802,6 +817,7 @@ set (wsjt_CSRCS
   lib/q65/q65.c
   lib/q65/q65_subs.c
   lib/q65/qracodes.c
+  lib/q65/q65_fast.c
   lib/q65/qra15_65_64_irr_e23.c
   lib/q65/npfwht.c
   lib/q65/pdmath.c
