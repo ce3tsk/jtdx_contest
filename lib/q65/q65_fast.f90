@@ -43,17 +43,17 @@
 ! percentile) - every such comparison has to be counted as not the same, and the lines stay the original's.
 !
 ! OFF until asked for (jtdxjt9 --q65 -0 fast=1); the running program does not ask. F is not an addition - it
-! reads nothing that is not read without it - and is no bit of add=. ON A PROCESSOR THAT IS NOT AN X86-64 F IS OFF
-! WHATEVER IS ASKED: the belief propagation is written with that processor's instructions, and that the Fortran
-! routines give the same bits there has not been shown.
+! reads nothing that is not read without it - and is no bit of add=. ON A PROCESSOR THAT IS NEITHER AN X86-64 NOR
+! A 64-BIT ARM F IS OFF WHATEVER IS ASKED: the belief propagation is written with those processors' instructions
+! (ARM, Apple's processors among them, since 2026-12-26: Q65_PLAN.md 8t, test/arm/q65_arm.py).
 !
 ! NO FUSED MULTIPLY-ADD (2026-12-26, a code review's finding; Q65_PLAN.md decision 47). A compiler that may fuse a
 ! product and a sum into one operation - gfortran with -march=native or -mfma - rounds once where the text rounds
 ! twice, and it fuses in F's layout what it does not fuse in WSJT-X's: the product taken off each sum of the search
 ! for the sync symbols (reproduced: on such a build every one of those searches came out with other last bits than
 ! WSJT-X's, by F's own test). So this file and WSJT-X's q65.f90 are compiled without fusing (CMakeLists.txt,
-! -ffp-contract=off, as MSK144's fast searches) - which changes nothing on a build that fuses nothing, every build
-! that is published or deployed. test/q65_fusing.sh compiles the two with fusing allowed: with the build's flag
+! -ffp-contract=off, as MSK144's fast searches) - which changes nothing on a build that fuses nothing: every
+! ordinary PC build. On ARM a compiler fuses unasked; q65_fast.c has the flag too. test/q65_fusing.sh compiles the two with fusing allowed: with the build's flag
 ! F's unit passes, without it the search for the sync symbols is not WSJT-X's.
 module q65_fast
 
@@ -81,7 +81,7 @@ module q65_fast
   integer, save :: nthreads=0                  !the most threads a list search was shared out over
 
   interface
-     integer(c_int) function q65_fast_have() bind(C,name='q65_fast_have')   !lib/q65/q65_fast.c: 1 on an x86-64
+     integer(c_int) function q65_fast_have() bind(C,name='q65_fast_have')   !lib/q65/q65_fast.c: 1 on an x86-64 and a 64-bit ARM
        import :: c_int
      end function q65_fast_have
      subroutine q65_fast_c_set(mode) bind(C,name='q65_fast_c_set')         !what the belief propagation is to do

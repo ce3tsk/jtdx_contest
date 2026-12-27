@@ -76,7 +76,7 @@
 !                         search, the search for the sync symbols and the fine search's percentile with the same
 !                         arithmetic in the same order, laid out for the processor - the same lines, sooner; with D
 !                         the list search in D's threads. No addition, and no bit of add=. Not given, or 0: off.
-!                         On a processor that is not an x86-64 it is off whatever is asked. With it the run ends
+!                         On a processor neither x86-64 nor 64-bit ARM it is off whatever is asked. With it the run ends
 !                         with a line on the error output: how many of each of the four were made F's way, the
 !                         most threads a list search was shared out over - and, for the test below, how many of
 !                         each were made both ways and how many were not the same

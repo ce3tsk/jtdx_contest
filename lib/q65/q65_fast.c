@@ -10,7 +10,7 @@
 //
 // This is that routine once more with THE SAME ARITHMETIC IN THE SAME ORDER - every sum, difference and product
 // of WSJT-X's, operand for operand - laid out so that the processor does four numbers at a time, with the
-// instructions every x86-64 processor has (SSE2):
+// instructions every x86-64 processor has (SSE2) and every 64-bit ARM processor, Apple's among them, has (NEON):
 //   - the transform: its six stages are sums and differences of pairs; the first four pair whole vectors of
 //     four, the last two pair numbers inside a vector (a difference is made as the sum with the other operand's
 //     sign turned, which is the same to the last bit);
@@ -33,8 +33,8 @@
 //
 // WSJT-X's files are not touched for it but for the two lines of q65.c that ask here in front of WSJT-X's own
 // call (test/q65_verbatim). Off until asked for (jtdxjt9 --q65 -0 fast=1); the running program does not ask.
-// On a processor that is not an x86-64 there is nothing here: q65_fast_have() says 0, F is off whatever is
-// asked, and WSJT-X's routine is called (lib/q65/q65_fast.f90). Each of D's threads decodes with a codec of
+// On a processor that is neither an x86-64 nor a 64-bit ARM there is nothing here: q65_fast_have() says 0, F is
+// off whatever is asked, and WSJT-X's routine is called (lib/q65/q65_fast.f90). Each of D's threads decodes with a codec of
 // its own and may be here at the same time: nothing is kept between calls but the counts.
 //
 // THE CODEC'S C FILES STAND BY THEMSELVES (2026-12-26, found by test/q65_wsjtx_units.sh): a C program that uses
@@ -52,6 +52,41 @@
 #if defined(__SSE2__) && (defined(__x86_64__) || defined(_M_X64))
 #define Q65_FAST_HAVE 1
 #include <emmintrin.h>
+#elif defined(__aarch64__) && defined(__ARM_NEON) && __BYTE_ORDER__==__ORDER_LITTLE_ENDIAN__
+// CE3TSK 2026-12-26 (Q65_PLAN.md 8t; TODO.md 3.-432): 64-bit ARM. THE ROUTINES BELOW ARE ONE TEXT FOR BOTH
+// PROCESSORS: the few operations on four numbers they use are given here in NEON's terms under the names they have
+// on an x86-64, each doing what that one does, number for number. Two need care:
+//   - the greater of two: NEON's own (vmaxq_f32) hands on a value that is no number; the x86-64's gives the SECOND
+//     operand whenever the first is not greater. So it is made as a comparison and a choice;
+//   - _mm_shuffle_ps is given for the two patterns that are used, both of one vector with itself, and no other.
+// A PRODUCT AND A SUM MUST NOT BE FUSED here: on ARM a compiler may do that unasked, across these operations too,
+// and it rounds once where WSJT-X's text rounds twice. gcc 13 found nothing to fuse in this file; so that no other
+// compiler does, CMakeLists.txt compiles it with -ffp-contract=off.
+#define Q65_FAST_HAVE 1
+#include <arm_neon.h>
+typedef float32x4_t __m128;
+#define _MM_SHUFFLE(z,y,x,w)    (((z)<<6)|((y)<<4)|((x)<<2)|(w))
+#define _mm_shuffle_ps(a,b,p)   ((p)==_MM_SHUFFLE(3,3,1,1) ? vtrn2q_f32(a,b) : vtrn1q_f32(a,b))   // else (2,2,0,0)
+#define _mm_loadu_ps(p)         vld1q_f32(p)
+#define _mm_storeu_ps(p,a)      vst1q_f32(p,a)
+#define _mm_setzero_ps()        vdupq_n_f32(0.0f)
+#define _mm_set1_ps(x)          vdupq_n_f32(x)
+#define _mm_add_ps(a,b)         vaddq_f32(a,b)
+#define _mm_sub_ps(a,b)         vsubq_f32(a,b)
+#define _mm_mul_ps(a,b)         vmulq_f32(a,b)
+#define _mm_movelh_ps(a,b)      vcombine_f32(vget_low_f32(a),vget_low_f32(b))
+#define _mm_movehl_ps(a,b)      vcombine_f32(vget_high_f32(b),vget_high_f32(a))
+#define _mm_xor_ps(a,b)         vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32(a),vreinterpretq_u32_f32(b)))
+#define _mm_castsi128_ps(a)     vreinterpretq_f32_s32(a)
+static inline int32x4_t _mm_set_epi32(int d, int c, int b, int a)
+{
+	const int32_t t[4] = {a,b,c,d};
+	return vld1q_s32(t);
+}
+static inline __m128 _mm_max_ps(__m128 a, __m128 b)
+{
+	return vbslq_f32(vcgtq_f32(a,b),a,b);
+}
 #else
 #define Q65_FAST_HAVE 0
 #endif
@@ -93,11 +128,11 @@ static int numbers(const float *p, int n)
 
 #if Q65_FAST_HAVE
 
-// one more of what was made (0), compared (1), not the same (2) - from D's threads too
+// one more of what was made (0), compared (1), not the same (2) - from D's threads too. (2026-12-26: the compiler's
+// own atomic addition, not OpenMP's - Apple's C compiler has no OpenMP and passes over its lines without a word.)
 static void counted(int what)
 {
-	#pragma omp atomic
-	fast_counts[what]++;
+	__atomic_fetch_add(&fast_counts[what],1,__ATOMIC_RELAXED);
 }
 
 #define ADDRMSG(fp, msgidx)    PD_ROWADDR(fp,qra_M,msgidx)

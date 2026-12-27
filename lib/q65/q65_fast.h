@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-// 1 where this build has the routine (an x86-64 processor: SSE2), 0 where WSJT-X's own is all there is
+// 1 where this build has the routine (an x86-64 processor: SSE2; a 64-bit ARM, Apple's too: NEON), 0 where WSJT-X's own is all there is
 int q65_fast_have(void);
 
 // lib/q65/q65_fast.f90's: what q65_fast_extrinsic is to do - 0 nothing (WSJT-X's routine is called), 1 the routine

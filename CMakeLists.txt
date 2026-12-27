@@ -765,6 +765,12 @@ if (CMAKE_Fortran_COMPILER_ID MATCHES "GNU")
     lib/q65/q65.f90
     PROPERTIES COMPILE_FLAGS -ffp-contract=off)
 endif ()
+# CE3TSK 2026-12-26 (TODO.md 3.-432, Q65_PLAN.md 8t): and F's belief propagation, which is C, since it runs on 64-bit
+# ARM too: there a compiler may fuse a product with a sum unasked, across the vector operations as well (gcc 13 does
+# not in this file; the flag is for the others). On an ordinary PC build it changes nothing. test/arm/q65_arm.py
+if (CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  set_source_files_properties (lib/q65/q65_fast.c PROPERTIES COMPILE_FLAGS -ffp-contract=off)
+endif ()
 
 # CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): WSJT-X's own flag for this file of its - the table of 65536 sines is one
 # array constructor, and GNU Fortran's limit when none is given is one entry below that (WSJT-X 3.3.0-beta11,
