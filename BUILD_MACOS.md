@@ -494,9 +494,20 @@ with a USB stick or AirDrop (about 70 MB).
 mkdir -p ~/dev/jtdx-prefix/build && cd ~/dev/jtdx-prefix/build
 ```
 
+Set `SDKROOT` in the same shell in which you run `cmake` and `make`:
+
 ```bash
-cmake -DCMAKE_PREFIX_PATH=/opt/local/libexec/qt5 -DCMAKE_Fortran_COMPILER=/opt/local/bin/gfortran-mp-14 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DWSJT_GENERATE_DOCS=OFF -DWSJT_SKIP_MANPAGES=ON ../jtdx_contest
+export SDKROOT=$(xcrun --show-sdk-path)
 ```
+
+```bash
+cmake -DCMAKE_PREFIX_PATH=/opt/local/libexec/qt5 -DCMAKE_Fortran_COMPILER=/opt/local/bin/gfortran-mp-14 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DCMAKE_OSX_SYSROOT=$SDKROOT -DCMAKE_BUILD_RPATH=/opt/local/lib/libgcc -DCMAKE_INSTALL_RPATH=/opt/local/lib/libgcc -DWSJT_GENERATE_DOCS=OFF -DWSJT_SKIP_MANPAGES=ON ../jtdx_contest
+```
+
+- `SDKROOT` and `CMAKE_OSX_SYSROOT` point to the Command Line Tools' SDK, where the system
+  headers are. Without them, cmake stops with `Failed to find "gl.h"`.
+- The two RPATH options let packaging find MacPorts' `libgomp`, which is linked as
+  `@rpath/libgomp.1.dylib`. `BUILD_MACOS_INTEL.md`, step 7, explains why both are needed.
 
 The configure output should include `Building for for: Darwin-x86_64` and list Hamlib in
 `/usr/local`.
