@@ -63,7 +63,10 @@
 !                         and no QSO further on than our call of him, one a priori pass more: his CQ whatever
 !                         its word - a CQ's first field, his call and his locator known, the word open (X:
 !                         decodes of it are marked q7; a line at the run's end - the times the ladder was
-!                         given the pass).
+!                         given the pass); 32768 more signals of the period searched, behind WSJT-X's own list:
+!                         every peak of the sync curve, and one that stands out of its own 250 Hz to either side
+!                         where the band is louder elsewhere (N, to be used with W; a line at the run's end - the
+!                         walks made longer, the signals added, and those by their own surroundings alone).
 !                         Not given, or 0: none - WSJT-X's decoder as it is
 !        threads=N        D's threads, 1 to 32 (1: nothing is searched ahead); not given, or 0: Auto - the machine's
 !                         processors up to eight, beyond that half of them. With D the run ends with a line on the error output: how often searches were made
@@ -125,7 +128,7 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   use q65_additions, only: Q65_ADD_E
   use q65_additions, only: Q65_ADD_H,Q65_ADD_M5,q65_tally_get   ! CE3TSK 2026-12-03 (the review of 818104d): what H and M5 did, said at the end
   use q65_additions, only: Q65_ADD_M1,q65_scaled_counts   ! CE3TSK 2026-12-04 (M1's second form): what M1 scaled, said at the end
-  use q65_additions, only: Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_T_MAX   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, said at the end
+  use q65_additions, only: Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_ADD_N,Q65_T_MAX   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i): what T, K and X did, said at the end
   use q65_additions, only: Q65_ADD_B   ! CE3TSK 2026-12-24 (TODO.md 3.-417): what B's step read a second time, said at the end
   use q65_fast, only: q65_fast_tries_threads,q65_fast_answers   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8v)
   use q65_fast, only: q65_fast_set,q65_fast_reported   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8u): F is on unless fast=0 is given
@@ -293,6 +296,10 @@ subroutine q65_files(offset,nfiles,ntrperiod,nsubmode,ndepth,nrxfreq,ntol,nfa,nf
   call q65_scaled_counts(nagc)
   if(q65_addition(Q65_ADD_M1)) write(0,'(2(a,i0),a)')                                                          &
        'q65_files: by its level - ',nagc(1),' time steps and ',nagc(2),' symbols brought to their period''s level'
+  ! CE3TSK 2026-12-27 (Q65_PLAN.md 8w): what N added, for the tests - said with N on
+  if(q65_addition(Q65_ADD_N)) write(0,'(3(a,i0),a)')                                                          &
+       'q65_files: more signals - ',ntally(21),' walks made longer by ',ntally(22),' signals, ',ntally(23),     &
+       ' of them by their own surroundings alone'
   ! CE3TSK 2026-12-26 (Q65_PLAN.md 8s; TODO.md 3.-431): what F made its way, for the tests - said with F on where
   ! F was named among the settings (2026-12-27: it is on unasked, and a run that did not name it says nothing)
   call q65_fast_counts(nfast,nfboth,nfdiffer)
@@ -464,7 +471,7 @@ subroutine q65_settings(list,opt,neme,lagain,lok)
   return
 
 900 print*,'jtdxjt9: -0 '//list(i1:i2)//' - qso is 0 to 5, drift 0 to 50, contest 0 to 7, '//  &
-         'add 0 to 32767, threads 0 to 32, sidetest 0 to 17 or 99, fast 0 or 1, fasttest 0 to 6'
+         'add 0 to 65535, threads 0 to 32, sidetest 0 to 17 or 99, fast 0 or 1, fasttest 0 to 6'
   lok=.false.
   return
 end subroutine q65_settings

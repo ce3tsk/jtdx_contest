@@ -47,7 +47,7 @@ module q65_side
   use q65, only: q65_work,q65_unpack
   use q65_codec, only: q65_codec_create,select_q65_codec,q65_codec_status,q65_intrinsics_ff,q65_dec
   use q65_workspace, only: q65_workspace_type
-  use q65_additions, only: q65_addition,Q65_ADD_D,Q65_ADD_B
+  use q65_additions, only: q65_addition,Q65_ADD_D,Q65_ADD_B,Q65_MAXLIST
   use q65_additions, only: q65_fine_step,q65_fine_dist,q65_fine_normal   ! (addition M2) what q65_loops asks, asked by its copy here
   use packjt77, only: recent_calls
 
@@ -57,7 +57,7 @@ module q65_side
   public :: q65_side_stopped
   public :: q65_side_threads_now,q65_side_attempts
 
-  integer, parameter :: MAXSIG=20        !q65's candidates(20,3)
+  integer, parameter :: MAXSIG=Q65_MAXLIST   !q65's candidates (WSJT-X's 20, and N's behind them)
   integer, parameter :: MAXPASS=3        !the ladder's passes are 0 to npasses, and npasses is 1, 2 or 3
   integer, parameter :: MAXTHREADS=32
   integer, parameter :: NMARK=512        !samples of the audio that make its mark

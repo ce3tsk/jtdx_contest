@@ -59,7 +59,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
 
   use q65
   use q65_additions, only: q65_addition,Q65_ADD_H,q65_tally,Q65_T_LATE,Q65_T_LATE_AGAIN,Q65_T_LATE_PASS,Q65_T_LATE_READ
-  use q65_additions, only: q65_mark_bits,q65_mark_words
+  use q65_additions, only: q65_mark_bits,q65_mark_words,Q65_MAXLIST
   implicit none
   integer, intent(in) :: iz,jz,nfqso,ntol,ia,ia2,LL
   real :: sp1(iz,jz)                       !the period's spectra as the first step used them
@@ -71,7 +71,7 @@ subroutine q65_late_passes(sp1,iz,jz,nfqso,ntol,ia,ia2,LL,f0,xdt,snr2,dat4,idec,
   real, parameter :: LATE_FIT_ROOT=6.4           !a pass's own decode: its fit times the root of the symbols received
   real, external :: db
   real, allocatable :: s1h(:,:),s3h(:,:),s3r(:,:),ccf1h(:),ccf2h(:)
-  real :: cand0(20,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb,fit
+  real :: cand0(Q65_MAXLIST,3),drift0,f0a,xdta,f0l,xdtl,better,baud,b90,b90ts,esnodb,fit
   integer :: ih,jk,ipk,jpk,imsg_best,ncand0,nsubmode,irc,np
   integer :: ifast
   real(8) :: mark(14)

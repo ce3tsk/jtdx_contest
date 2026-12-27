@@ -57,7 +57,7 @@ module q65
     integer :: codewords(63,Q65_MAX_CODEWORDS)
     integer :: navg(0:1)
     integer :: nf0(100)
-    real :: candidates(20,3)
+    real :: candidates(60,3)   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8w, addition N): WSJT-X's 20, and room for N's 40 behind them
     real :: sync(85)
     real, pointer :: s1(:,:)=>null()
     real, pointer :: s1w(:,:)=>null()

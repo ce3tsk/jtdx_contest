@@ -126,6 +126,13 @@
 !          QRZ. Not in a contest, not in Q65 Pileup, not when a priori is for CQ alone. (Its first form left the
 !          whole first field open, 49 bits, and printed a call that was not sent: q65_open.f90.)
 !
+!   N (32768) (2026-12-27, Q65_PLAN.md 8w) more signals of the period searched (lib/q65/q65_near.f90). WSJT-X's list
+!          of the period's signals is made of the twenty highest bins of its sync curve, measured against the noise of
+!          the whole passband: where a receiver's passband falls off a plain signal in the quiet part is no signal,
+!          and a few strong stations fill the twenty. With N every peak of that curve that stands out of the band, or
+!          out of its own 250 Hz to either side, is searched too, behind WSJT-X's own. To be used with W: a signal
+!          above 3000 Hz is found by N and read by W, and by neither alone.
+!
 ! One decoder a process (decode_q65.f90), so one set of switches.
 module q65_additions
   implicit none
@@ -146,7 +153,9 @@ module q65_additions
   public :: Q65_T_MAX
   public :: Q65_ADD_B,Q65_ADD_A,Q65_ADD_C,Q65_ADD_D,Q65_ADD_E,Q65_ADD_M2,Q65_ADD_M1,Q65_ADD_M5,Q65_ADD_H,Q65_ADD_ALL
   public :: Q65_ADD_P,Q65_ADD_Q
-  public :: Q65_ADD_W,Q65_ADD_T,Q65_ADD_K,Q65_ADD_X
+  public :: Q65_ADD_W,Q65_ADD_T,Q65_ADD_K,Q65_ADD_X,Q65_ADD_N
+  public :: Q65_T_NEAR_WALK,Q65_T_NEAR_MORE,Q65_T_NEAR_OWN
+  public :: Q65_MAXLIST
 
   integer, parameter :: Q65_ADD_B=1            !the list decode at every signal of the period
   integer, parameter :: Q65_ADD_A=2            !... against the list of the station last heard there
@@ -163,8 +172,13 @@ module q65_additions
   integer, parameter :: Q65_ADD_T=4096         !(2026-12-22) the first step again with the tone a step higher and lower
   integer, parameter :: Q65_ADD_K=8192         !(2026-12-22) his directed CQ, as last heard, one message more of his list
   integer, parameter :: Q65_ADD_X=16384        !(2026-12-22) one a priori pass more: his CQ, whatever its word
+  integer, parameter :: Q65_ADD_N=32768        !(2026-12-27) more signals of the period searched: peaks by their own surroundings, and all of them
   integer, parameter :: Q65_ADD_ALL=Q65_ADD_B+Q65_ADD_A+Q65_ADD_C+Q65_ADD_D+Q65_ADD_E+Q65_ADD_M2+Q65_ADD_M1+Q65_ADD_M5+Q65_ADD_H &
-       +Q65_ADD_P+Q65_ADD_Q+Q65_ADD_W+Q65_ADD_T+Q65_ADD_K+Q65_ADD_X  !every addition there is
+       +Q65_ADD_P+Q65_ADD_Q+Q65_ADD_W+Q65_ADD_T+Q65_ADD_K+Q65_ADD_X+Q65_ADD_N  !every addition there is
+
+! The room in the decoder's list of the period's signals (q65.f90's candidates): WSJT-X's 20, and 40 of N's behind
+! them (2026-12-27). What keeps the list, or something for each of its signals, has as much.
+  integer, parameter :: Q65_MAXLIST=60
 
   integer, save :: additions=0
   integer, save :: progress=0                  !the QSO's progress of the period being decoded (M5), 0 to 5
@@ -192,7 +206,10 @@ module q65_additions
   integer, parameter :: Q65_T_STEP_KEPT=18     !   those that were kept for behind the walk
   integer, parameter :: Q65_T_STEP_NOMSG=19    !   those that were no message
   integer, parameter :: Q65_T_STEP_SAID=20     !   and the kept ones that WSJT-X's lines printed behind the walk (the others the search had read too)
-  integer, parameter :: Q65_T_MAX=20           !so many counts
+  integer, parameter :: Q65_T_NEAR_WALK=21     !N (2026-12-27): the walks that were made longer
+  integer, parameter :: Q65_T_NEAR_MORE=22     !   the signals put behind their lists
+  integer, parameter :: Q65_T_NEAR_OWN=23      !   of them, those that stand out of their own surroundings alone
+  integer, parameter :: Q65_T_MAX=23           !so many counts
   integer, save :: scaled_by_level(2)=0              !M1: the time steps and the fine search's symbols brought to their period's level
   integer, save :: tally(Q65_T_MAX)=0
 

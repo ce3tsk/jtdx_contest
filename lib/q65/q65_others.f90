@@ -29,11 +29,11 @@
 subroutine q65_others(what,stage)
 
   use q65
-  use q65_additions, only: q65_addition,Q65_ADD_B
+  use q65_additions, only: q65_addition,Q65_ADD_B,Q65_MAXLIST
   implicit none
   integer, intent(in) :: what           !1: the list and the stage as they stand are kept; 2: they are put back
   integer, intent(inout) :: stage       !the ladder's stage; behind what=1 nought with B on - the single period
-  real, save :: kept(20,3)=0.
+  real, save :: kept(Q65_MAXLIST,3)=0.
   integer, save :: nkept=-1             !(nothing kept)
   integer, save :: stage_kept=0
   real, save :: drift_kept=0.
@@ -134,8 +134,10 @@ end subroutine q65_cand_back
 ! its label 800, q65_cand_said where it prints (two places), q65_cand_places behind its list of places to look at
 ! again (test/q65_verbatim holds the lines).
 module q65_step_kept
+  use q65_additions, only: Q65_MAXLIST
   implicit none
-  integer, parameter :: MAXHELD=20         !q65's candidates(20,3): a walk keeps one decode at a signal at most
+  private :: Q65_MAXLIST
+  integer, parameter :: MAXHELD=Q65_MAXLIST   !q65's candidates (WSJT-X's 20, and N's behind them): a walk keeps one decode at a signal at most
   integer, parameter :: MAXSAID=100        !WSJT-X's decodes(100), f0decodes(100)
   real, parameter :: Q65_NO_PLACE=-1.0e9   !a frequency no signal of the list lies "within the 65 tones of"
   ! the decodes kept in this walk, in the order they were read
@@ -253,7 +255,7 @@ subroutine q65_cand_again(nutc,idec,snr1,xdt,f0,dat4,ndecodes,decodes)
      call q65_tally(Q65_T_STEP_AGAIN)
      return
   endif
-  if(n_kept.ge.MAXHELD) then            !(never: one a signal, twenty signals) no room - the step's decode stands, and is printed here
+  if(n_kept.ge.MAXHELD) then            !(never: one a signal of the list) no room - the step's decode stands, and is printed here
      write(0,'(a)') 'q65_cand_again: no room to keep a decode of the step - it is printed at its signal'
      return
   endif
@@ -369,16 +371,16 @@ end subroutine q65_cand_kept
 subroutine q65_cand_places(ndecodes,nqf)
 
   use q65_step_kept
-  use q65_additions, only: q65_addition,Q65_ADD_B
+  use q65_additions, only: q65_addition,Q65_ADD_B,Q65_MAXLIST
   implicit none
   integer, intent(in) :: ndecodes       !the decode's lines
-  integer, intent(inout) :: nqf(20)     !the places, Hz; 0: none
+  integer, intent(inout) :: nqf(Q65_MAXLIST)     !the places, Hz; 0: none
   integer :: i,k
 
   if(.not.q65_addition(Q65_ADD_B)) return
   do i=1,min(ndecodes,MAXSAID)
      if(.not.s_step(i)) cycle
-     do k=1,20
+     do k=1,Q65_MAXLIST
         if(real(nqf(k)).gt.s_freq(i)-5.0 .and. real(nqf(k)).lt.s_freq(i)+5.0) nqf(k)=0
      enddo
   enddo

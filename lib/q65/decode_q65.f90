@@ -49,7 +49,7 @@ module q65_host
   use, intrinsic :: iso_c_binding, only: c_int16_t,c_int64_t
   use q65_decode, only: q65_decoder,q65_options
   use q65_heard, only: q65_heard_period,q65_heard_note,q65_heard_clear   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3, addition A)
-  use q65_additions, only: q65_addition,Q65_ADD_C   ! CE3TSK 2026-12-02 (step 3, addition C): the second look
+  use q65_additions, only: q65_addition,Q65_ADD_N,Q65_ADD_C   ! CE3TSK 2026-12-02 (step 3, addition C): the second look
   use q65_side, only: q65_side_reset   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
   use q65_additions, only: Q65_ADD_E   ! CE3TSK 2026-12-02 (step 3, addition E): what was read is taken out, a look under it
   use q65_additions, only: q65_progress_set   ! CE3TSK 2026-12-02 (step 3, addition M5): the QSO's progress, for the averages' passes
@@ -408,7 +408,9 @@ contains
     endif
     ! (step 3, C) the second look prints what the first did not; the first look's messages are kept for that
     if(idec.ge.0) then
-       if(second_look) then
+       ! (2026-12-27, N) and the NA VHF Contest's second look, a decode of its own for every place, prints again what the
+       ! period has given already when two places lie beside one signal - with N there are more places: said once
+       if(second_look .or. q65_addition(Q65_ADD_N)) then
           if(any(seen(1:nseen).eq.decoded)) return
        endif
        if(nseen.lt.Q65_SEEN_MAX) then

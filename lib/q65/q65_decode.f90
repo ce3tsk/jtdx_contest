@@ -204,7 +204,7 @@ contains
     type(q65_options), intent(in) :: options
     integer(c_int64_t), intent(in) :: input_id
     integer, intent(out) :: status
-    integer depth,nqf(20),retry(20),navg0,i,npts,nfq,ntol,nqd
+    integer depth,nqf(60),retry(60),navg0,i,npts,nfq,ntol,nqd   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8w, addition N): the places to look at again - WSJT-X's 20, as much as the list
     logical fresh,clear,again,single
     character(len=12) mycall,hiscall
     character(len=6) hisgrid
@@ -248,7 +248,7 @@ contains
     this%consumed=.true.
     retry=nqf
     if(.not.options%repeat.and.options%contest==1.and.options%period==60.and.options%submode==0) then
-       do i=1,20
+       do i=1,size(retry)   ! CE3TSK 2026-12-27 (N): the contest's second look has as much room as the list - WSJT-X's 20
           if(retry(i)==0) cycle
           hiscall=options%hiscall
           hisgrid=options%hisgrid
@@ -313,6 +313,7 @@ contains
     use q65_additions, only: q65_addition,Q65_ADD_B,Q65_ADD_A   ! CE3TSK 2026-12-01 (Q65_PLAN.md step 3): the additions' switches
     use q65_heard, only: q65_heard_list   ! CE3TSK 2026-12-01 (step 3, addition A): who was heard where
     use q65_heard, only: q65_heard_cq   ! CE3TSK 2026-12-22 (Q65_PLAN.md 8i, addition K): his CQ with a word, as last heard
+    use q65_near, only: q65_near_new,q65_near_more   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8w, addition N): more signals of the period searched
     use q65_side, only: q65_side_loops   ! CE3TSK 2026-12-02 (step 3, addition D): the fine search side by side
     use, intrinsic :: iso_c_binding
     use q65                               !Shared variables
@@ -339,7 +340,7 @@ contains
     real f0decodes(100)
     integer dat4(13)                      !Decoded message as 12 6-bit integers
     integer dgen(13)
-    integer nqf(20)
+    integer nqf(60)   ! CE3TSK 2026-12-27 (N): WSJT-X's 20, as much as the list
     integer stageno                       !Added by W3SZ
     integer time,history_status
     integer iflagdec                      !Recovered spare 78th bit
@@ -470,6 +471,7 @@ contains
     call q65_enc(dgen,codewords)         !Initialize the Q65 codec
     nused=1
     iavg=0
+    call q65_near_new()   ! CE3TSK 2026-12-27 (Q65_PLAN.md 8w, addition N): a decode begins
 
 ! W3SZ patch: Initialize AP params here, rather than afer the call to ana64().
     call ft8apset(mycall,hiscall,ncontest,apsym0,aph10,this%state%knowledge) ! Generate ap symbols
@@ -637,6 +639,7 @@ contains
     navg0=1000*navg(0) + navg(1)
     if(single_decode .or. lagain) go to 900
 
+    call q65_near_more()   ! CE3TSK: N - behind the list the signals it has not; nothing until asked for
     do icand=1,ncand
 ! Prepare for single-period candidate decodes with iaptype = 0, 1, 2, or 4
        snr1=candidates(icand,1)

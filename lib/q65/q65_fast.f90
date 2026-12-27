@@ -562,6 +562,7 @@ end subroutine q65_fast_list_block
 subroutine q65_fast_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0,xdt,ccf2,ifast)
 
   use q65, only: q65_work,drift,ncand,candidates,q65_ccf_22
+  use q65_additions, only: Q65_MAXLIST
   use q65_fast, only: q65_fast_way,q65_fast_note,q65_fast_same,q65_fast_same_all,q65_fast_spoilt,q65_fast_spectra,Q65_F_SYNC
   implicit none
   integer, intent(in) :: iz,jz,nfqso,ntol
@@ -570,7 +571,7 @@ subroutine q65_fast_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0,xdt,ccf2,ifast)
   real, intent(inout) :: f0,xdt,ccf2(iz)
   integer, intent(out) :: ifast
   real, allocatable :: ccf2f(:),timef(:)
-  real :: f0f,xdtf,driftf,candf(20,3)
+  real :: f0f,xdtf,driftf,candf(Q65_MAXLIST,3)
   integer :: ipkf,jpkf,ncandf,way
   logical :: same
 
@@ -596,7 +597,7 @@ subroutine q65_fast_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0,xdt,ccf2,ifast)
   call q65_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0,xdt,ccf2)
   same=ipk.eq.ipkf .and. jpk.eq.jpkf .and. ncand.eq.ncandf .and. q65_fast_same(f0,f0f) .and.   &
        q65_fast_same(xdt,xdtf) .and. q65_fast_same(drift,driftf) .and. q65_fast_same_all(ccf2,ccf2f,iz) .and.   &
-       q65_fast_same_all(candidates,candf,60)
+       q65_fast_same_all(candidates,candf,3*Q65_MAXLIST)
   if(same .and. allocated(q65_work%timing)) same=q65_fast_same_all(q65_work%timing(1:iz),timef,iz)
   call q65_fast_note(Q65_F_SYNC,2)
   if(.not.same) call q65_fast_note(Q65_F_SYNC,3)
