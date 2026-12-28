@@ -37,12 +37,20 @@ subroutine q65_others(what,stage)
   integer, save :: nkept=-1             !(nothing kept)
   integer, save :: stage_kept=0
   real, save :: drift_kept=0.
+  ! (2026-12-28, TODO.md 3.-438) what the program draws: this period's sync curve and the DT are the Rx frequency's, and
+  ! the step at another signal writes its own over them - its DT, and with M1 a curve of spectra rescaled for that signal
+  real, save :: dt_kept=0.
+  real, allocatable, save :: ccf2_kept(:)
 
   if(what.eq.1) then
      kept=candidates
      nkept=ncand
      stage_kept=stage
      drift_kept=drift
+     if(q65_addition(Q65_ADD_B) .and. associated(ccf2)) then
+        dt_kept=curve_dt
+        ccf2_kept=ccf2
+     endif
      if(q65_addition(Q65_ADD_B)) stage=0
   else if(what.eq.2 .and. nkept.ge.0) then
      candidates=kept
@@ -50,6 +58,10 @@ subroutine q65_others(what,stage)
      nkept=-1
      stage=stage_kept
      if(q65_addition(Q65_ADD_B)) drift=drift_kept
+     if(q65_addition(Q65_ADD_B) .and. allocated(ccf2_kept)) then
+        curve_dt=dt_kept
+        if(size(ccf2).eq.size(ccf2_kept)) ccf2=ccf2_kept
+     endif
   endif
 
   return

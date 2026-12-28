@@ -115,6 +115,12 @@ module q65_host
   integer, save :: nlooks=0,ntaken=0,nleft=0,nfound=0
   real, save :: least_db=0.
   character(len=1), parameter :: Q65_MARK='='
+! CE3TSK 2026-12-28 (TODO.md 3.-438): THE FIRST LOOK'S SYNC CURVES, for the plot (q65_host_curves). The decoder holds the
+! curves of its last search - behind C's look those of the drift search, F Tol wide alone, behind E's those of the audio
+! with what was read taken out. The plot is the period's: its curves and their DT are kept as the first look leaves them.
+  real, allocatable, save :: first_current(:),first_average(:)
+  real, save :: first_df=0.,first_dt=0.
+  integer, save :: first_count=0,first_active=0
 
 contains
 
@@ -189,6 +195,7 @@ contains
     second_look=.false.
     call q65_side_reset()   ! (step 3, D) nothing searched ahead for another decode is kept
     call dec%decode_pcm(q65_decoded,id2,nsamples,options,input_id,status)
+    call keep_curves()   ! (2026-12-28) the plot's, before another look writes its own
     ! (step 3, C) once more with the drift search, as the Decode button decodes - unless this already is such a
     ! decode, or the operator's Max Drift is the drift search's own
     if(q65_addition(Q65_ADD_C) .and. status.eq.0 .and. .not.options%repeat .and. options%max_drift.lt.50) then
@@ -337,6 +344,17 @@ contains
     call dec%clear_averages()
   end subroutine q65_host_clear_averages
 
+! CE3TSK 2026-12-28 (TODO.md 3.-438): the decoder's sync curves as they stand, kept for the plot.
+  subroutine keep_curves()
+    integer :: even_count,odd_count
+    real :: empty_current(0),empty_average(0)
+
+    call dec%get_curves(even_count,odd_count,first_df,first_dt,empty_current,empty_average,first_count)
+    if(allocated(first_current)) deallocate(first_current,first_average)
+    allocate(first_current(first_count),first_average(first_count))
+    call dec%get_curves(even_count,odd_count,first_df,first_dt,first_current,first_average,first_count,first_active)
+  end subroutine keep_curves
+
 ! CE3TSK 2026-12-01 (Q65_PLAN.md step 1b): THE SYNC CURVES, for the program's Wide Graph (its plot "Q65_Sync").
 ! DERIVED FROM WSJT-X 3.3.0-beta11's write_q65_curves (lib/q65_host_support.f90), value for value and in WSJT-X's
 ! format, so that a file written here is one WSJT-X's own plotter draws: the first line holds the DT of the best
@@ -346,19 +364,23 @@ contains
 ! range, times 0.4. WSJT-X's routine also sends the values to its streaming program; that is not taken over.
 ! nrows: the bins written; nought - and no file touched - when the decoder has no curve (it was not entered yet,
 ! or the range holds no bin) or the file cannot be written.
+! (2026-12-28) The curves are the ones keep_curves kept behind the period's first look.
   subroutine q65_host_curves(low_frequency,high_frequency,filename,nrows)
     integer, intent(in) :: low_frequency,high_frequency
     character(len=*), intent(in) :: filename
     integer, intent(out) :: nrows
     real, allocatable :: current(:),average(:)
-    real :: df,dt,y0,y0_average,g_average,empty_current(0),empty_average(0)
-    integer :: even_count,odd_count,count,i1,i2,i,unit,status,active_count
+    real :: df,dt,y0,y0_average,g_average
+    integer :: count,i1,i2,i,unit,status,active_count
 
     nrows=0
-    call dec%get_curves(even_count,odd_count,df,dt,empty_current,empty_average,count)
+    count=first_count
+    df=first_df
+    dt=first_dt
+    active_count=first_active
     if(count<=0.or.df<=0) return
-    allocate(current(count),average(count))
-    call dec%get_curves(even_count,odd_count,df,dt,current,average,count,active_count)
+    current=first_current
+    average=first_average
     i1=max(1,nint(low_frequency/df))
     i2=min(count,int(high_frequency/df))
     if(i2<i1) return
