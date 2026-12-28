@@ -5243,6 +5243,18 @@ list. The list can be maintained in Settings (F2).</string>
       </property>
       <addaction name="actionQ65_ThreadsAuto"/>
      </widget>
+     <widget class="QMenu" name="menuQ65_preset">
+      <property name="title">
+       <string>Presets</string>
+      </property>
+      <addaction name="actionQ65PresetDefault"/>
+      <addaction name="actionQ65PresetBestValue"/>
+      <addaction name="actionQ65PresetRecommended"/>
+      <addaction name="actionQ65PresetHigh"/>
+      <addaction name="actionQ65PresetMost"/>
+     </widget>
+     <addaction name="menuQ65_preset"/>
+     <addaction name="separator"/>
      <addaction name="menuQ65_TR"/>
      <addaction name="menuQ65_Submode"/>
      <addaction name="menuQ65_FTol"/>
@@ -7968,6 +7980,46 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="text">
     <string>Auto</string>
+   </property>
+  </action>
+  <action name="actionQ65PresetDefault">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>default: WSJT-X's decoder, no additions</string>
+   </property>
+  </action>
+  <action name="actionQ65PresetBestValue">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>best value: full passband + more signals</string>
+   </property>
+  </action>
+  <action name="actionQ65PresetRecommended">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>best medium effort: full passband + more signals + second look for drift</string>
+   </property>
+  </action>
+  <action name="actionQ65PresetHigh">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>high results: full passband + more signals + second look for drift + spread signals + late starts</string>
+   </property>
+  </action>
+  <action name="actionQ65PresetMost">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</string>
    </property>
   </action>
   <action name="actionQ65_ThreadsAuto">

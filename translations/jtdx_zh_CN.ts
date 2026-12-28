@@ -8352,6 +8352,31 @@ Continue this log, or start a new one?</source>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>在优先级相同的电台中，已向我们发送信号报告的电台（它回应了我们的呼叫）会先于只是在呼叫的电台得到应答。每组内信噪比较好的优先。启用'最远距离取代最佳信噪比'时，由距离决定，此选项不起作用。</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>最佳性价比：完整通带 + 更多信号</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>中等投入最佳：完整通带 + 更多信号 + 二次查看（针对漂移）</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>较多结果：完整通带 + 更多信号 + 二次查看（针对漂移） + 展宽信号 + 迟到的发射</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>最多结果：完整通带 + 更多信号 + 二次查看（针对漂移） + 展宽信号 + 迟到的发射 + 每个信号都用列表 + 相减 + 更精细的搜索</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65 的解码设置与任何预设都不匹配</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

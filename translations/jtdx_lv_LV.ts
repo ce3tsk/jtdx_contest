@@ -8352,6 +8352,31 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Starp vienādas prioritātes stacijām stacijai, kas mums ir nosūtījusi signāla raportu (tā atbildēja uz mūsu izsaukumu), tiek atbildēts pirms stacijām, kas tikai izsauc. Katrā grupā pirmā ir stacija ar labāko SNR. Ja ir ieslēgts 'Maksimālais attālums labākā SNR vietā', izšķir attālums un šai opcijai nav nozīmes.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>labākā attiecība: visa caurlaides josla + vairāk signālu</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>labākā vidējā piepūle: visa caurlaides josla + vairāk signālu + otrs skatiens dreifam</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>augsti rezultāti: visa caurlaides josla + vairāk signālu + otrs skatiens dreifam + izplesti signāli + vēli sākumi</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>visvairāk rezultātu: visa caurlaides josla + vairāk signālu + otrs skatiens dreifam + izplesti signāli + vēli sākumi + saraksts katram signālam + atņemšana + smalkāka meklēšana</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65 dekodēšanas iestatījumi neatbilst nevienam priekšiestatījumam</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

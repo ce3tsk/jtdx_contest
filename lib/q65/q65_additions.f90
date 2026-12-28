@@ -4,7 +4,8 @@
 !
 ! This module holds the switches alone. WSJT-X's own files ask it where an addition changes what they do
 ! (q65_decode.f90, one line each, on record in test/q65_verbatim); the file mode sets it (jtdxjt9 --q65 -0 add=N).
-! The running program does not set it: step 3 is the file mode's.
+! The running program sets the ones the preset picked in Decode > Q65 decoding > Presets stands for (2026-12-27,
+! q65preset.h), D by its threads, and P and Q while Pileup is on (q65_program.f90, q65_program_threads).
 !
 !   B (1)  the list decode at every signal of the period. WSJT-X tries its list of the DX call's expected messages
 !          at the Rx frequency alone; the other signals of a period get the search with and without a priori symbols

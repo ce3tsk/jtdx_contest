@@ -8362,6 +8362,31 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Entre estacions de la mateixa prioritat, una estació que ens ha enviat un report de senyal (ha respost a la nostra crida) és atesa abans que les estacions que només criden. Dins de cada grup va primer la de millor SNR. Amb 'Max Distància en lloc de millor SNR' activat, decideix la distància i aquesta opció no té cap efecte.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>millor relació: banda de pas completa + més senyals</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>millor esforç mitjà: banda de pas completa + més senyals + segona mirada per a la deriva</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>resultats alts: banda de pas completa + més senyals + segona mirada per a la deriva + senyals eixamplats + inicis tardans</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>més resultats: banda de pas completa + més senyals + segona mirada per a la deriva + senyals eixamplats + inicis tardans + llista per a cada senyal + resta + cerca més fina</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - els paràmetres de descodificació de Q65 no coincideixen amb cap predefinició</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

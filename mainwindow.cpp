@@ -858,6 +858,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   markFT4Presets();   // CE3TSK item 67
   markFT2Presets();   // CE3TSK step 5: the same marks on FT2's tiers
   markMSK144Presets();   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): and on MSK144's presets
+  markQ65Presets();   // CE3TSK 2026-12-27 (Q65_PLAN.md 8x): and on Q65's
   ui->actionFT8PresetPipeline->setActionGroup(FT8PresetGroup);
   ui->actionFT8PresetPipelineFull->setActionGroup(FT8PresetGroup);
   ui->actionFT8PresetPipelineRun->setActionGroup(FT8PresetGroup);
@@ -950,6 +951,10 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   QActionGroup* MSK144PresetGroup = new QActionGroup(this);
   for (auto a : {ui->actionMSK144PresetDefault, ui->actionMSK144PresetBestValue, ui->actionMSK144PresetRecommended,
                  ui->actionMSK144PresetHigh, ui->actionMSK144PresetHigher, ui->actionMSK144PresetMost}) a->setActionGroup(MSK144PresetGroup);
+  connect(ui->menuQ65_decoding, &QMenu::aboutToShow, this, &MainWindow::refreshQ65Preset);   // CE3TSK 2026-12-27: and for Q65
+  QActionGroup* Q65PresetGroup = new QActionGroup(this);
+  for (auto a : {ui->actionQ65PresetDefault, ui->actionQ65PresetBestValue, ui->actionQ65PresetRecommended,
+                 ui->actionQ65PresetHigh, ui->actionQ65PresetMost}) a->setActionGroup(Q65PresetGroup);
   QActionGroup* FT2PresetGroup = new QActionGroup(this);
   for (auto a : {ui->actionFT2PresetFast, ui->actionFT2PresetDefault,
                  ui->actionFT2PresetRecommended, ui->actionFT2PresetMaxEffort}) a->setActionGroup(FT2PresetGroup);
@@ -1738,8 +1743,9 @@ void MainWindow::writeSettings()
   iniOnly ("SuperFoxFreq", m_superFoxBase, 750);
   iniOnly ("ShowOTP", m_showOTP, false);
   iniOnly ("MSK144Enabled", m_mskEnabled, true);    // CE3TSK 2026-11-19 (TODO.md 3.-277); 2026-12-17: on by default - kept where it is off, never written on
-  iniOnly ("Q65Enabled", m_q65Enabled, false);      // CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): the same
+  iniOnly ("Q65Enabled", m_q65Enabled, true);       // CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): the same; 2026-12-27: on by default, as MSK144's
   iniOnly ("Q65Fast", m_q65Fast, true);             // CE3TSK 2026-12-27 (Q65_PLAN.md 8u): the Q65 decoder's fast routines - kept where they are off, never written on
+  iniOnly ("Q65Additions", m_q65Add, q65_preset_additions (q65_start_preset ()));   // CE3TSK 2026-12-27 (Q65_PLAN.md 8x): kept where they are not the start preset's - none is kept as 0
   iniOnly ("JTTYEnabled", m_jttyEnabled, false);    // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): the same
   m_settings->setValue("JTTYFTol",m_jttyFTol);      // Decode > JTTY decoding
   m_settings->setValue("JTTYLowerCase",m_jttyLowerCase);
@@ -2088,7 +2094,7 @@ void MainWindow::readSettings()
      "let's enable MSK144 by default, i.e. remove the grey out so that it can run without any ini setting") On when
      the ini does not say: only a profile whose ini says MSK144Enabled=false has the mode greyed. */
   m_mskEnabled=m_settings->value("MSK144Enabled",true).toBool();
-  m_q65Enabled=m_settings->value("Q65Enabled",false).toBool();   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's key, the same way
+  m_q65Enabled=m_settings->value("Q65Enabled",true).toBool();   // CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65's key, the same way; 2026-12-27 (the operator: "let's enable Q65 mode by default"): on when the ini does not say
   m_q65Fast=m_settings->value("Q65Fast",true).toBool();   // CE3TSK 2026-12-27 (Q65_PLAN.md 8u): no control in the GUI
   m_jttyEnabled=m_settings->value("JTTYEnabled",false).toBool();   // CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): JTTY's key, the same way
   modeEntriesEnable (m_contest.running);
@@ -2297,6 +2303,7 @@ void MainWindow::readSettings()
     }
   jttyMenuMark ();
   m_q65Threads=q65::threads_setting(m_settings->value("Q65threads",0).toInt());   // (2026-12-03) Auto; a number that is none is Auto
+  m_q65Add=q65::additions_setting(m_settings->value("Q65Additions",q65_preset_additions(q65_start_preset())).toInt());   // (2026-12-27, Q65_PLAN.md 8x) the preset's; a value that is no sum of additions is none
   q65MenuMark ();   // (2026-12-04, the review of a3a1a69) the menu was marked before these were read: its marks are the settings' from here on
   /* (2026-11-29, step 3) the decoder's additions - (2026-12-18, MSK144_PLAN.md section 24; the operator: "For 2. The preset a
      station starts with use best medium effort") where the key is not there, the start preset's, best medium effort
@@ -5047,7 +5054,8 @@ MainWindow::ModePresets MainWindow::modePresets (QAction const * mode) const
   for (auto const& e : {ModePresets {ui->actionFT8, ui->menuFT8_preset, &MainWindow::refreshDecodePreset},
                         ModePresets {ui->actionFT4, ui->menuFT4_preset, &MainWindow::refreshFT4Preset},
                         ModePresets {ui->actionFT2, ui->menuFT2_preset, &MainWindow::refreshFT2Preset},
-                        ModePresets {ui->actionMSK144, ui->menuMSK144_preset, &MainWindow::refreshMSK144Preset}})   // CE3TSK 2026-12-18
+                        ModePresets {ui->actionMSK144, ui->menuMSK144_preset, &MainWindow::refreshMSK144Preset},   // CE3TSK 2026-12-18
+                        ModePresets {ui->actionQ65, ui->menuQ65_preset, &MainWindow::refreshQ65Preset}})   // CE3TSK 2026-12-27
     if (e.mode == mode) return e;
   return {nullptr, nullptr, nullptr};
 }
@@ -8648,6 +8656,31 @@ void MainWindow::on_actionMSK144PresetHigh_triggered() { applyMSK144Preset (MSK1
 void MainWindow::on_actionMSK144PresetHigher_triggered() { applyMSK144Preset (MSK144Preset::Higher); }
 void MainWindow::on_actionMSK144PresetMost_triggered() { applyMSK144Preset (MSK144Preset::Most); }
 
+/* CE3TSK 2026-12-27 (Q65_PLAN.md 8x; the operator: "let's create presets for it"): Q65's presets, MSK144's way - a preset
+   is a set of the decoder's additions and nothing else (q65preset.h); the period, the sub-mode, F Tol, the depth, the
+   drift, averaging and the threads stay the operator's. The next decode carries them (dec_data.params.nq65add). */
+void MainWindow::applyQ65Preset (Q65Preset p)
+{
+  m_q65Add = q65_preset_additions (p);
+  refreshQ65Preset ();
+}
+
+void MainWindow::refreshQ65Preset()
+{
+  QAction* const a[] = {ui->actionQ65PresetDefault, ui->actionQ65PresetBestValue, ui->actionQ65PresetRecommended,
+                        ui->actionQ65PresetHigh, ui->actionQ65PresetMost};
+  auto const p = q65_preset_of (m_q65Add);
+  for (auto * x : a) x->setChecked(false);
+  if (p != Q65Preset::Custom) a[static_cast<int>(p)]->setChecked(true);
+  refreshDecodePreset();   // the lamp, as refreshMSK144Preset ends
+}
+
+void MainWindow::on_actionQ65PresetDefault_triggered() { applyQ65Preset (Q65Preset::Default); }
+void MainWindow::on_actionQ65PresetBestValue_triggered() { applyQ65Preset (Q65Preset::BestValue); }
+void MainWindow::on_actionQ65PresetRecommended_triggered() { applyQ65Preset (Q65Preset::Recommended); }
+void MainWindow::on_actionQ65PresetHigh_triggered() { applyQ65Preset (Q65Preset::High); }
+void MainWindow::on_actionQ65PresetMost_triggered() { applyQ65Preset (Q65Preset::Most); }
+
 void MainWindow::on_actionFT2PresetFast_triggered() { applyFT2Preset (FT2Preset::Fast); }
 void MainWindow::on_actionFT2PresetDefault_triggered() { applyFT2Preset (FT2Preset::Default); }
 void MainWindow::on_actionFT2PresetRecommended_triggered() { applyFT2Preset (FT2Preset::Recommended); }
@@ -8794,6 +8827,29 @@ void MainWindow::markMSK144Presets()
   ui->actionMSK144PresetRecommended->setText(tr("recommended: %1").arg(ui->actionMSK144PresetRecommended->text()));
   ui->menuMSK144_preset->setToolTipsVisible(true);
   ui->menuMSK144_preset->menuAction()->setIcon(menu_dot(QColor(msk144_preset_colour(MSK144Preset::Recommended))));
+}
+
+// CE3TSK 2026-12-27 (Q65_PLAN.md 8x): the same marks on Q65's presets - the name the entry, "name: additions" its tooltip
+void MainWindow::markQ65Presets()
+{
+  struct { QAction* action; char const* name; Q65Preset preset; } const picks[] = {
+    {ui->actionQ65PresetDefault, QT_TR_NOOP("default"), Q65Preset::Default},
+    {ui->actionQ65PresetBestValue, QT_TR_NOOP("best value"), Q65Preset::BestValue},
+    {ui->actionQ65PresetRecommended, QT_TR_NOOP("best medium effort"), Q65Preset::Recommended},
+    {ui->actionQ65PresetHigh, QT_TR_NOOP("high results"), Q65Preset::High},
+    {ui->actionQ65PresetMost, QT_TR_NOOP("most results"), Q65Preset::Most}};
+  for (auto const& p : picks) {
+    if (auto const c = q65_preset_colour (p.preset)) {
+      QFont f = p.action->font(); f.setBold(true); p.action->setFont(f);
+      preset_dot(p.action, QColor(c), ui->menuBar->isNativeMenuBar());
+    }
+    p.action->setToolTip(wrap_tooltip(p.action->text()));
+    p.action->setText(tr(p.name));
+  }
+  QFont f = ui->actionQ65PresetRecommended->font(); f.setUnderline(true); ui->actionQ65PresetRecommended->setFont(f);
+  ui->actionQ65PresetRecommended->setText(tr("recommended: %1").arg(ui->actionQ65PresetRecommended->text()));
+  ui->menuQ65_preset->setToolTipsVisible(true);
+  ui->menuQ65_preset->menuAction()->setIcon(menu_dot(QColor(q65_preset_colour(Q65Preset::Recommended))));
 }
 
 void MainWindow::on_actionFT4PresetFast_triggered() { applyFT4Preset (FT4Preset::Fast); }
@@ -9108,16 +9164,19 @@ void MainWindow::refreshDecodePreset()
   bool const ft4 = m_mode=="FT4";   // item 73: in FT4 the lamp reads the FT4 preset (letters F3PROM, FT8's colour scheme)
   bool const ft2 = m_mode=="FT2";    // CE3TSK step 5: and FT2's own in FT2
   bool const msk = m_mode=="MSK144";   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): and MSK144's in MSK144
+  bool const q65 = m_mode=="Q65";   // CE3TSK 2026-12-27 (Q65_PLAN.md 8x): and Q65's in Q65
   auto const p4 = ft4_preset_of (currentFT4Recipe (), ft4Threads());
   auto const p2 = ft2_preset_of (m_ft2Recipe, ft4Threads());
   auto const pm = msk144_preset_of (m_mskAdd);
+  auto const pq = q65_preset_of (m_q65Add);
   ui->labelPreset->setAutoFillBackground(true);
-  ui->labelPreset->setEnabled(ft8 || ft4 || ft2 || msk);
+  ui->labelPreset->setEnabled(ft8 || ft4 || ft2 || msk || q65);
   if (msk) ui->labelPreset->setText(pm==MSK144Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(msk144_preset_letter(pm))));
+  else if (q65) ui->labelPreset->setText(pq==Q65Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(q65_preset_letter(pq))));
   else if (ft2) ui->labelPreset->setText(p2==FT2Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(ft2_preset_letter(p2))));
   else if (ft4) ui->labelPreset->setText(p4==FT4Preset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(ft4_preset_letter(p4))));
   else ui->labelPreset->setText(p==DecodePreset::Custom ? QString("Custom") : QString("Preset %1").arg(QChar(preset_letter(p))));   // the C of the table is never shown
-  auto const c = ft8 ? preset_colour(p) : ft4 ? ft4_preset_colour(p4) : ft2 ? ft2_preset_colour(p2) : msk ? msk144_preset_colour(pm) : nullptr;   // CE3TSK step 5: FT2's tier colours its lamp too
+  auto const c = ft8 ? preset_colour(p) : ft4 ? ft4_preset_colour(p4) : ft2 ? ft2_preset_colour(p2) : msk ? msk144_preset_colour(pm) : q65 ? q65_preset_colour(pq) : nullptr;   // CE3TSK step 5: FT2's tier colours its lamp too
   if (c) {
     QColor const bg(c);
     ui->labelPreset->setStyleSheet(QString("QLabel{color: %1; background: %2; border: 1px solid %3; border-radius: 3px; padding: 1px 4px}")
@@ -9133,6 +9192,8 @@ void MainWindow::refreshDecodePreset()
                              ui->actionFT2PresetRecommended, ui->actionFT2PresetMaxEffort};   // CE3TSK step 5
   QAction* const namesM[] = {ui->actionMSK144PresetDefault, ui->actionMSK144PresetBestValue, ui->actionMSK144PresetRecommended,
                              ui->actionMSK144PresetHigh, ui->actionMSK144PresetHigher, ui->actionMSK144PresetMost};   // CE3TSK 2026-12-18
+  QAction* const namesQ[] = {ui->actionQ65PresetDefault, ui->actionQ65PresetBestValue, ui->actionQ65PresetRecommended,
+                             ui->actionQ65PresetHigh, ui->actionQ65PresetMost};   // CE3TSK 2026-12-27
   /* CE3TSK: the four fallbacks are translated too - every other branch hands over an action's
      text, which the catalogues already carry, so these were the last English left on the lamp.
      "Custom" itself stays the English word in every language: it is what the lamp reads, and the
@@ -9140,6 +9201,8 @@ void MainWindow::refreshDecodePreset()
   /* CE3TSK 2026-12-18: in MSK144 the preset's name and, below it, its additions - the entry's own tooltip */
   QString lampTip {msk ? (pm==MSK144Preset::Custom ? tr("Custom - the MSK144 decoding settings match no preset")
                           : namesM[static_cast<int>(pm)]->text() + '\n' + namesM[static_cast<int>(pm)]->toolTip())
+                   : q65 ? (pq==Q65Preset::Custom ? tr("Custom - the Q65 decoding settings match no preset")
+                          : namesQ[static_cast<int>(pq)]->text() + '\n' + namesQ[static_cast<int>(pq)]->toolTip())
                    : ft2 ? (p2==FT2Preset::Custom ? tr("Custom - the FT2 RX / TX background controls match no preset") : names2[static_cast<int>(p2)]->text())
                    : ft4 ? (p4==FT4Preset::Custom ? tr("Custom - the FT4 RX / TX background controls match no preset") : names4[static_cast<int>(p4)]->text())
                    : !ft8 ? tr("Decoding preset - greyed in a mode without presets")   // (2026-12-18) not "FT*" any more: MSK144 has presets too
@@ -9147,7 +9210,7 @@ void MainWindow::refreshDecodePreset()
                    : !names[static_cast<int>(p)] ? tr("ensemble - the RX-only recipe of the former Ensemble preset (no menu entry)") : names[static_cast<int>(p)]->text()};
   /* CE3TSK 2026-11-08: and what its right click does (eventFilter ()), where the mode has presets - as on the mode buttons; greyed, the
      right click says No presets and the tooltip says nothing of it, as a mode button without presets */
-  if (ft8 || ft4 || ft2 || msk) lampTip += '\n' + tr("Right click: the %1 decoding presets.").arg(m_mode);
+  if (ft8 || ft4 || ft2 || msk || q65) lampTip += '\n' + tr("Right click: the %1 decoding presets.").arg(m_mode);
   ui->labelPreset->setToolTip(wrap_tooltip(lampTip));
 }
 
@@ -9550,6 +9613,7 @@ void MainWindow::decode()                                       //decode()
     dec_data.params.nq65threads=m_q65Threads;   // (2026-12-03) Decode > Q65 decoding > Threads
     dec_data.params.lq65pileup=q65Pileup ();    // (2026-12-14, Q65_PLAN.md 8h) Decode > Q65 decoding > Pileup
     dec_data.params.lq65fast=m_q65Fast;         // (2026-12-27) [Common] Q65Fast: the fast routines, on unless the ini says false
+    dec_data.params.nq65add=m_q65Add;           // (2026-12-27, Q65_PLAN.md 8x) Decode > Q65 decoding > Presets: the additions
   }
   if(dec_data.params.nutc < m_nutc0) m_RxLog = 1;       //Date and Time to all.txt
   m_nutc0=dec_data.params.nutc;
@@ -9584,7 +9648,7 @@ void MainWindow::decode()                                       //decode()
                    .arg (dec_data.params.nQSOProgress).arg (dec_data.params.nq65maxdrift).arg (dec_data.params.lq65eme ? 1 : 0)
                    .arg (dec_data.params.lq65single ? ",single" : "").arg (dec_data.params.lq65cqonly ? ",cqonly" : "")
                    .arg (dec_data.params.lq65pileup ? ",contest=1,pileup" : "")   // (2026-12-14) Pileup: the NA VHF number and the bit
-                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads, dec_data.params.lq65pileup, dec_data.params.lq65fast))
+                   .arg (dec_data.params.newdat ? "" : ",again").arg (q65::threads_keys (dec_data.params.nq65threads, dec_data.params.lq65pileup, dec_data.params.lq65fast, dec_data.params.nq65add))
                    .arg (dec_data.params.nutc, 6, 10, QChar {'0'}).arg (dec_data.params.kin));
 
 //  strncpy(dec_data.params.datetime, m_dateTime.toLatin1(), 20);

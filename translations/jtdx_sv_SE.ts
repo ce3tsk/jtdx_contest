@@ -8355,6 +8355,31 @@ Fortsätta denna logg eller börja en ny?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Bland stationer med samma prioritet besvaras en station som har skickat oss en signalrapport (den svarade på vårt anrop) före stationer som bara anropar. Inom varje grupp går bästa SNR först. Med 'Max distans i stället för bästa SNR' påslaget avgör avståndet och det här alternativet har ingen verkan.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>bästa värde: hela passbandet + fler signaler</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>bästa medelansträngning: hela passbandet + fler signaler + andra blick för drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>höga resultat: hela passbandet + fler signaler + andra blick för drift + breddade signaler + sena starter</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>flest resultat: hela passbandet + fler signaler + andra blick för drift + breddade signaler + sena starter + lista för varje signal + subtraktion + finare sökning</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65:s avkodningsinställningar matchar ingen förinställning</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

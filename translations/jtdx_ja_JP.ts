@@ -8352,6 +8352,31 @@ QSO 数：%3
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>同じ優先度の局の中では、こちらにシグナルレポートを送ってきた局（こちらの呼び出しに応答した局）に、呼び出しているだけの局より先に応答します。それぞれのグループ内ではSNRの良い局が先になります。[最も良いSNRの局ではなく最も遠い局を優先して応答]がオンのときは距離で決まり、このオプションは効果がありません。</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>最良バランス: 通過帯域全体 + 信号の追加</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>中程度の処理で最良: 通過帯域全体 + 信号の追加 + 二度目の確認（ドリフト用）</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>多い結果: 通過帯域全体 + 信号の追加 + 二度目の確認（ドリフト用） + 広がった信号 + 遅い送信開始</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>最多結果: 通過帯域全体 + 信号の追加 + 二度目の確認（ドリフト用） + 広がった信号 + 遅い送信開始 + すべての信号にリスト + 減算 + より細かい探索</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>カスタム — Q65のデコード設定がどのプリセットにも一致しません</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

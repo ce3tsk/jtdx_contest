@@ -8353,6 +8353,31 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Az azonos prioritású állomások közül az az állomás, amely riportot küldött nekünk (válaszolt a hívásunkra), előbb kap választ, mint azok, amelyek csak hívnak. Minden csoporton belül a jobb SNR kerül előre. Ha a 'Maximális távolság a legjobb SNR helyett' be van kapcsolva, a távolság dönt, és ennek az opciónak nincs hatása.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>legjobb arány: teljes áteresztősáv + több jel</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>legjobb közepes ráfordítás: teljes áteresztősáv + több jel + második pillantás a drifthez</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>magas eredmény: teljes áteresztősáv + több jel + második pillantás a drifthez + kiszélesedett jelek + késői kezdések</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>legtöbb eredmény: teljes áteresztősáv + több jel + második pillantás a drifthez + kiszélesedett jelek + késői kezdések + lista minden jelhez + kivonás + finomabb keresés</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - az Q65 dekódolási beállításai egyik előbeállításnak sem felelnek meg</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

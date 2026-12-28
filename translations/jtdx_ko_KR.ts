@@ -8353,6 +8353,31 @@ QSO 수: %3
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>우선순위가 같은 국들 중에서는 우리에게 신호 리포트를 보낸 국(우리 호출에 응답한 국)이 호출만 하고 있는 국보다 먼저 응답을 받습니다. 각 그룹 안에서는 SNR이 더 좋은 국이 먼저입니다. '최고 SNR 대신 최대 거리'가 켜져 있으면 거리가 결정하며 이 옵션은 효과가 없습니다.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>최고 가성비: 전체 통과 대역 + 신호 추가</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>중간 노력 최적: 전체 통과 대역 + 신호 추가 + 두 번째 확인(드리프트용)</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>많은 결과: 전체 통과 대역 + 신호 추가 + 두 번째 확인(드리프트용) + 퍼진 신호 + 늦은 송신 시작</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>최다 결과: 전체 통과 대역 + 신호 추가 + 두 번째 확인(드리프트용) + 퍼진 신호 + 늦은 송신 시작 + 모든 신호에 목록 + 감산 + 더 세밀한 탐색</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65의 디코딩 설정이 어떤 프리셋과도 맞지 않습니다</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

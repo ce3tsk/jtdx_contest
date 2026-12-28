@@ -8357,6 +8357,31 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Među stanicama istog prioriteta stanici koja nam je poslala raport (odgovorila je na naš poziv) odgovara se prije stanica koje samo pozivaju. Unutar svake skupine prednost ima bolji SNR. Kad je uključeno 'Maksimalna udaljenost umjesto najboljeg SNR-a', odlučuje udaljenost i ova opcija nema učinka.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>najbolji omjer: cijeli propusni opseg + više signala</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>najbolji srednji napor: cijeli propusni opseg + više signala + drugi pogled za drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>visoki rezultati: cijeli propusni opseg + više signala + drugi pogled za drift + prošireni signali + kasni počeci</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>najviše rezultata: cijeli propusni opseg + više signala + drugi pogled za drift + prošireni signali + kasni počeci + lista za svaki signal + oduzimanje + finija pretraga</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65 postavke dekodiranja ne odgovaraju nijednom predlošku</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

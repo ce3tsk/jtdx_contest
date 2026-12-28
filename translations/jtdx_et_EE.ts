@@ -8366,6 +8366,31 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Sama prioriteediga jaamade seas vastatakse jaamale, kes on meile saatnud signaaliraporti (ta vastas meie kutsele), enne jaamu, kes ainult kutsuvad. Iga rühma sees läheb ette parem SNR. Kui 'Parima SNR asemel maksimaalne vahemaa' on sees, otsustab vahemaa ja sellel valikul pole mõju.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>parim suhe: kogu pääsuriba + rohkem signaale</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>parim keskmine pingutus: kogu pääsuriba + rohkem signaale + teine pilk triivi jaoks</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>kõrged tulemused: kogu pääsuriba + rohkem signaale + teine pilk triivi jaoks + laienenud signaalid + hilised algused</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>kõige rohkem tulemusi: kogu pääsuriba + rohkem signaale + teine pilk triivi jaoks + laienenud signaalid + hilised algused + nimekiri igale signaalile + lahutamine + peenem otsing</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65 dekodeerimise seaded ei vasta ühelegi eelseadele</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

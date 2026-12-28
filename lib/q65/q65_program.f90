@@ -34,8 +34,7 @@
 !   8. (2026-12-03) THE THREADS. Decode > Q65 decoding > Threads is the block's nq65threads: the fine search side
 !      by side (this program's addition D, q65_side.f90) on that many threads - 0, Auto, the
 !      machine's processors up to eight and beyond that half of them; 1 one search after the other, as WSJT-X makes them and with
-!      no addition at all. The lines are the same at every count; the time a period takes is not. No other
-!      addition is the running program's (q65_program_threads) - but P, item 9.
+!      that addition not set. The lines are the same at every count; the time a period takes is not.
 !   9. (2026-12-14, Q65_PLAN.md 8h) PILEUP. Decode > Q65 decoding > Pileup is the block's lq65pileup: the decoder is
 !      told what WSJT-X's Pileup tells it, the NA VHF contest's number and the Pileup bit (nexp_decode 1 + 128) -
 !      the callers' list (kept in tsil.3q by the host, decode_q65.f90), the list decode of all each caller can
@@ -48,6 +47,10 @@
 !  10. (2026-12-27, Q65_PLAN.md 8u) THE FAST ROUTINES (F, q65_fast.f90): four of the decoder's routines with the same
 !      arithmetic laid out for the processor - the same lines, sooner. On unless the block's lq65fast is off: the
 !      settings file's Q65Fast=false under [Common], for which the program has no control.
+!  11. (2026-12-27, Q65_PLAN.md 8x; the operator: "let's create presets for it") THE PRESET. Decode > Q65 decoding >
+!      Presets is the block's nq65add: the sum of the additions the preset switches on (q65preset.h), as the file
+!      mode's add= takes them. D, P and Q are not a preset's: the threads and Pileup set them (items 8 and 9), whatever
+!      the sum says. None is WSJT-X's decoder.
 ! Tests: test/q65_wiring.sh (the fields, one by one), tools/ui-check/q65rx.sh (the program's lines against the
 ! file mode's for the same recordings)
 module q65_program_mod
@@ -56,7 +59,7 @@ module q65_program_mod
   use q65_host, only: decode_q65,q65_options,q65_option_problem,q65_host_reset,q65_host_clear_averages,   &
        q65_program_lines,q65_host_curves,Q65_OPTION_REFUSED
   use prog_args, only: temp_dir
-  use q65_additions, only: q65_additions_set,Q65_ADD_D,Q65_ADD_P,Q65_ADD_Q
+  use q65_additions, only: q65_additions_set,Q65_ADD_D,Q65_ADD_P,Q65_ADD_Q,Q65_ADD_ALL
   use q65_side, only: q65_side_threads
   use q65_fast, only: q65_fast_set
 
@@ -139,18 +142,19 @@ contains
     options%repeat=.false.
   end subroutine q65_program_options
 
-! Decode > Q65 decoding > Threads, as the block carries it: 1 - one search after the other, no addition; any other
+! Decode > Q65 decoding > Threads, as the block carries it: 1 - one search after the other, D not set; any other
 ! count - the fine search side by side (D) on that many threads, 0 for Auto
 ! (q65_side.f90, threads_wanted). What is no count of the menu's is Auto. (2026-12-14) And P while Pileup is on (item 9).
-  subroutine q65_program_threads(nthreads,lpileup)
-    integer, intent(in) :: nthreads
+! (2026-12-27) And the preset's additions, nadd (item 11): every one but the three this routine sets itself.
+  subroutine q65_program_threads(nthreads,lpileup,nadd)
+    integer, intent(in) :: nthreads,nadd
     logical, intent(in) :: lpileup
     integer :: n,p
 
     n=nthreads
     if(n.lt.0 .or. n.gt.Q65_PROGRAM_MAX_THREADS) n=0
-    p=0
-    if(lpileup) p=Q65_ADD_P+Q65_ADD_Q   ! (the review of 8h, finding 4) and Q: Pileup's CQ pass for a plain CQ
+    p=iand(max(nadd,0),Q65_ADD_ALL-Q65_ADD_D-Q65_ADD_P-Q65_ADD_Q)
+    if(lpileup) p=p+Q65_ADD_P+Q65_ADD_Q   ! (the review of 8h, finding 4) and Q: Pileup's CQ pass for a plain CQ
     if(n.eq.1) then
        call q65_additions_set(p)
     else
@@ -161,9 +165,9 @@ contains
 
 ! One decode asked by the program: the lines, and the line that ends them.
   subroutine q65_program(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
-       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,lpileup,lfast,mycall,hiscall,hisgrid)
+       laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,nthreads,lpileup,lfast,nadd,mycall,hiscall,hisgrid)
     !$ use omp_lib
-    integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,nthreads
+    integer, intent(in) :: nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,nthreads,nadd
     logical, intent(in) :: laverage,lautoclear,lsingle,leme,lcqonly,lclearavg,newdat,lpileup,lfast
     character(len=12), intent(in) :: mycall,hiscall
     character(len=6), intent(in) :: hisgrid
@@ -179,7 +183,7 @@ contains
     !$ t0=omp_get_wtime()
     call q65_program_options(nutc,ntrperiod,nsubmode,nfqso,ntol,nfa,nfb,ndepth,maxdrift,nqsoprogress,   &
          laverage,lautoclear,lsingle,leme,lcqonly,lpileup,mycall,hiscall,hisgrid,options)
-    call q65_program_threads(nthreads,lpileup)
+    call q65_program_threads(nthreads,lpileup,nadd)
     call q65_fast_set(merge(1,0,lfast))
     ndecoded=0
     navg=0

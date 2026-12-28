@@ -135,15 +135,25 @@ namespace q65
      other. What is stored and is no count is Auto. */
   constexpr int max_threads = 24;   // (2026-12-27) as FT8's menu; it was eight
   inline int threads_setting (int stored) { return stored >= 0 && stored <= max_threads ? stored : 0; }
+  /* CE3TSK 2026-12-27 (Q65_PLAN.md 8x): the decoder's additions (lib/q65/q65_additions.f90 says what each is and has
+     the same numbers), as the file mode's add= sums them. [Common] Q65Additions holds such a sum. Three are not a
+     preset's and not the key's: D (8) is the threads', P (512) and Q (1024) are Pileup's - the decoder's host sets them.
+     A stored sum with a bit that is none of the rest is not understood and switches nothing on. */
+  enum Addition {add_B = 1, add_A = 2, add_C = 4, add_E = 16, add_M2 = 32, add_M1 = 64, add_M5 = 128, add_H = 256,
+                 add_W = 2048, add_T = 4096, add_K = 8192, add_X = 16384, add_N = 32768};
+  constexpr int add_all = add_B | add_A | add_C | add_E | add_M2 | add_M1 | add_M5 | add_H | add_W | add_T | add_K | add_X | add_N;
+  inline int additions_setting (int stored) { return (stored & ~add_all) ? 0 : stored; }
+
   /* the setting in the words of the decoder's file mode, for the request's line in ALL.TXT ("jtdxjt9 --q65" with
      these options prints the lines the decode gave): nothing for one thread. (2026-12-14) In Q65 Pileup the decoder
      makes additions P and Q too (lib/q65/q65_program.f90): 512 and 1024 more. (2026-12-27) The fast routines are on
-     in the file mode as in the program: named only where the settings file has them off */
-  inline QString threads_keys (int threads, bool pileup = false, bool fast = true)
+     in the file mode as in the program: named only where the settings file has them off. (2026-12-27) And the
+     preset's additions (additions_setting (), q65preset.h), in the one sum */
+  inline QString threads_keys (int threads, bool pileup = false, bool fast = true, int additions = 0)
   {
-    if (!fast) return threads_keys (threads, pileup, true) + QStringLiteral (",fast=0");
+    if (!fast) return threads_keys (threads, pileup, true, additions) + QStringLiteral (",fast=0");
     int const n {threads_setting (threads)};
-    int const p {pileup ? 512 + 1024 : 0};
+    int const p {(pileup ? 512 + 1024 : 0) + additions};
     if (1 == n) return p ? QStringLiteral (",add=%1").arg (p) : QString {};
     return QStringLiteral (",add=%1,threads=%2").arg (8 + p).arg (n);
   }

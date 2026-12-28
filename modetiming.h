@@ -190,7 +190,8 @@ inline bool messages_77bit (QString const& mode)
  * ini setting") The key is ON when it is not there now (MainWindow::readSettings ()): MSK144 is offered in every
  * profile but one whose ini says [Common] MSK144Enabled=false. The rule here is the same. */
 /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1, decision 10): Q65 the same way, behind [Common] Q65Enabled - the mode is
- * being built and has not been on the air. */
+ * being built and has not been on the air. (2026-12-27, the operator: "let's enable Q65 mode by default") The key is ON
+ * when it is not there, as MSK144's: only a profile whose ini says [Common] Q65Enabled=false has the mode greyed. */
 /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1, decision 13): JTTY the same way, behind [Common] JTTYEnabled - WSJT-X has
  * not released the mode, and it is being built here. Asked without the key, the mode is not offered. */
 inline bool mode_offered (QString const& mode, bool msk144Enabled, bool q65Enabled, bool jttyEnabled = false)

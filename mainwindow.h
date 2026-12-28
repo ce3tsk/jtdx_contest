@@ -8,6 +8,7 @@
 #include "decodepreset.h"
 #include "ft2preset.h"   // CE3TSK step 5: FT2's own tiers, in FT4's fields
 #include "msk144preset.h"   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): MSK144's presets, sets of its additions
+#include "q65preset.h"      // CE3TSK 2026-12-27 (Q65_PLAN.md 8x): Q65's presets, the same way
 #include "decodebudget.h"   // CE3TSK P7   // CE3TSK
 #include "deletedlog.h"   // CE3TSK 2026-10-12: the record of the decodes the prefix-to-grid table deleted
 #include "bandhopping.h"   // CE3TSK 2026-10-20: band hopping's rules
@@ -367,6 +368,14 @@ private slots:
   void applyMSK144Preset (MSK144Preset p);
   void markMSK144Presets();
   void refreshMSK144Preset();
+  void on_actionQ65PresetDefault_triggered();      // CE3TSK 2026-12-27 (Q65_PLAN.md 8x): Q65's five presets
+  void on_actionQ65PresetBestValue_triggered();
+  void on_actionQ65PresetRecommended_triggered();
+  void on_actionQ65PresetHigh_triggered();
+  void on_actionQ65PresetMost_triggered();
+  void applyQ65Preset (Q65Preset p);
+  void markQ65Presets();
+  void refreshQ65Preset();
   void markFT2Presets();
   void refreshFT2Preset();
   void setFT2EnsembleActions();
@@ -858,8 +867,9 @@ private:
   bool m_mskEnabled = true;
   /* CE3TSK 2026-12-01 (Q65_PLAN.md step 1): Q65 - WSJT-X 3.3.0-beta11's decoder in the decoder process (lib/q65/),
      entered at each period's end as FT8's. The period and the sub-mode are the operator's (Decode > Q65 decoding);
-     q65mode.h holds the mode's numbers. [Common] Q65Enabled, no control in the GUI: off, the mode is not offered. */
-  bool m_q65Enabled = false;
+     q65mode.h holds the mode's numbers. [Common] Q65Enabled, no control in the GUI: off, the mode is not offered.
+     (2026-12-27, the operator: "let's enable Q65 mode by default") On when the ini does not say. */
+  bool m_q65Enabled = true;
   /* CE3TSK 2026-12-07 (JTTY_PLAN.md step 1): JTTY - WSJT-X's keyboard mode, with no periods. Its receiver is WSJT-X
      3.3.0-beta11's (lib/jtty), linked into this process and run in a thread of its own (jttyreceiver.h), which is
      owned as the audio thread and MSK144's are; the Detector hands it the audio without a break (Detector.hpp, the
@@ -979,6 +989,10 @@ private:
   void q65CallersRedo ();                                           // a decode's end: its write undid the edits made meanwhile
   int m_q65Threads = 0;          // (2026-12-03) Threads: the decoder's fine search - 0 Auto, 1 to 8 (q65mode.h threads_setting ())
   bool m_q65Fast = true;   // CE3TSK 2026-12-27: [Common] Q65Fast, the Q65 decoder's fast routines
+  /* CE3TSK 2026-12-27 (Q65_PLAN.md 8x): the decoder's additions that are switched on, set by Decode > Q65 decoding >
+     Presets: [Common] Q65Additions, the sum of their numbers (q65mode.h). The key not there: the start preset's
+     (q65preset.h q65_start_preset ()). 0: none, the decoder is WSJT-X's. */
+  int m_q65Add = 0;
   bool m_q65ClearAvg = true;     // Clear Avg asked: the next decode empties the averages first (true at the start, as WSJT-X)
   int m_q65Averages = 0;         // 1000 x the even periods + the odd periods in the decoder's averages, as it last said
   QActionGroup * m_q65TRGroup = nullptr;

@@ -158,7 +158,8 @@ off behind source constants (`LRTTYRU_DECODE`, `LTELEMETRY_DECODE`, `LALLCALL7_F
 Six measured tiers, marked in the menu with a coloured dot; the preset in force shows
 on the main window as the **Preset** lamp under the **Contest** lamp (`Preset R`,
 `Custom` when a control drifts; in MSK144 it shows the MSK144 presets of Decode →
-MSK144 decoding → Presets, and in the other modes it is greyed). Everything else lives
+MSK144 decoding → Presets, in Q65 the Q65 presets of Decode → Q65 decoding → Presets, and
+in the other modes it is greyed). Everything else lives
 under an *expert* submenu.
 
 | **tier** | **preset** | **gain vs stock JTDX (ALLCALL7 off)** | **CPU / period** |
@@ -471,7 +472,7 @@ so a claim can be checked, and a machine can be measured before choosing a prese
 - **Review a translation.** Native speakers can review the translations of the program and of the website at
   [https://ce3tsk.com/review/](https://ce3tsk.com/review/) and send the resulting JSON file to
   jtdx_contest@ce3tsk.com.
-- **Send recordings.** WAV file recordings of the modes still missing here — Q65, JTTY and others — and of
+- **Send recordings.** WAV file recordings of Q65, of the modes still missing here — JTTY and others — and of
   SuperFox are highly welcome. Please send them to jtdx_contest@ce3tsk.com and mention whether they may be
   shared publicly.
 

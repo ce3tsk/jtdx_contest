@@ -8357,6 +8357,31 @@ Fortsæt denne log, eller start en ny?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Blandt stationer med samme prioritet besvares en station, der har sendt os en signalrapport (den svarede på vores kald), før stationer, der kun kalder. Inden for hver gruppe kommer den bedste SNR først. Med 'Maks distance i stedet for bedste SNR' slået til afgør afstanden, og denne indstilling har ingen virkning.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>bedste værdi: hele pasbåndet + flere signaler</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>bedste middelindsats: hele pasbåndet + flere signaler + andet blik for drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>høje resultater: hele pasbåndet + flere signaler + andet blik for drift + spredte signaler + sene starter</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>flest resultater: hele pasbåndet + flere signaler + andet blik for drift + spredte signaler + sene starter + liste for hvert signal + fratrækning + finere søgning</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - Q65s afkodningsindstillinger svarer ikke til nogen forudindstilling</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

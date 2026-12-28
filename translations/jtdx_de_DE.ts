@@ -8353,6 +8353,31 @@ Dieses Log fortsetzen oder ein neues beginnen?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Unter Stationen gleicher Priorität wird eine Station, die uns einen Rapport geschickt hat (sie hat auf unseren Anruf geantwortet), vor Stationen beantwortet, die nur anrufen. Innerhalb jeder Gruppe geht das bessere SNR vor. Ist 'Maximale Entfernung statt bestem SNR' eingeschaltet, entscheidet die Entfernung, und diese Option hat keine Wirkung.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>bestes Verhältnis: ganzer Durchlassbereich + mehr Signale</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>bester mittlerer Aufwand: ganzer Durchlassbereich + mehr Signale + zweiter Blick für Drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>hohe Ergebnisse: ganzer Durchlassbereich + mehr Signale + zweiter Blick für Drift + verbreiterte Signale + späte Starts</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>meiste Ergebnisse: ganzer Durchlassbereich + mehr Signale + zweiter Blick für Drift + verbreiterte Signale + späte Starts + Liste für jedes Signal + Subtraktion + feinere Suche</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - die Q65-Dekodiereinstellungen passen zu keiner Voreinstellung</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

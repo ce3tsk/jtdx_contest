@@ -174,6 +174,8 @@ typedef struct dec_data {
                         //   and the Pileup bit, the callers' list kept in tsil.3q [nexp_decode's 1 + 128]
     bool lq65fast;      //   (2026-12-27, Q65_PLAN.md 8u) the decoder's fast routines, the same results sooner: on, unless
                         //   the settings file says Q65Fast=false under [Common] [none: lib/q65/q65_fast.f90 is ours]
+    int nq65add;        //   (2026-12-27, Q65_PLAN.md 8x) the decoder's additions a preset switches on, as the sum of their
+                        //   numbers (Decode > Q65 decoding > Presets, q65preset.h) [none: lib/q65/q65_additions.f90 is ours]
     } params;
 } dec_data_t;
 

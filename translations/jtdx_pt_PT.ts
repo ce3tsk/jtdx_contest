@@ -8343,6 +8343,31 @@ Continuar este log ou começar um novo?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Entre estações com a mesma prioridade, uma estação que nos enviou um relatório de sinal (respondeu à nossa chamada) é respondida antes das estações que estão apenas a chamar. Dentro de cada grupo, o melhor SNR vem primeiro. Com 'Distância máxima em vez do melhor SNR' ativado, decide a distância e esta opção não tem efeito.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>melhor relação: banda passante completa + mais sinais</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>melhor esforço médio: banda passante completa + mais sinais + segundo olhar para a deriva</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>resultados altos: banda passante completa + mais sinais + segundo olhar para a deriva + sinais alargados + inícios tardios</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>mais resultados: banda passante completa + mais sinais + segundo olhar para a deriva + sinais alargados + inícios tardios + lista para cada sinal + subtração + procura mais fina</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - as definições de descodificação do Q65 não correspondem a nenhuma predefinição</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

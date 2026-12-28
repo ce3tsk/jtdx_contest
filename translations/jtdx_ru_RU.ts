@@ -8367,6 +8367,31 @@ QSO в нём: %3
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Среди станций с одинаковым приоритетом станции, которая прислала нам рапорт (ответила на наш вызов), отвечают раньше, чем станциям, которые только вызывают. Внутри каждой группы первой идёт станция с лучшим SNR. Если включено 'Максимальное расстояние вместо лучшего SNR', решает расстояние, и эта опция не действует.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>лучшее соотношение: вся полоса пропускания + больше сигналов</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>лучшие средние усилия: вся полоса пропускания + больше сигналов + второй взгляд для дрейфа</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>высокие результаты: вся полоса пропускания + больше сигналов + второй взгляд для дрейфа + уширенные сигналы + поздние начала</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>больше всего результатов: вся полоса пропускания + больше сигналов + второй взгляд для дрейфа + уширенные сигналы + поздние начала + список для каждого сигнала + вычитание + более точный поиск</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - настройки декодирования Q65 не совпадают ни с одним пресетом</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

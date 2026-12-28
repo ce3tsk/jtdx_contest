@@ -8353,6 +8353,31 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <source>Among stations of the same priority, a station that has sent us a signal report (it answered our call) is answered before stations that are only calling. Within each group the better SNR goes first. With 'Max distance instead of best SNR' on, the distance decides and this option has no effect.</source>
         <translation>Onder stations met dezelfde prioriteit wordt een station dat ons een signaalrapport heeft gestuurd (het antwoordde op onze aanroep) eerder beantwoord dan stations die alleen roepen. Binnen elke groep gaat de beste SNR voor. Met 'Maximale afstand in plaats van beste SNR' aan beslist de afstand en heeft deze optie geen effect.</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best value: full passband + more signals</source>
+        <translation>beste verhouding: hele doorlaatband + meer signalen</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>best medium effort: full passband + more signals + second look for drift</source>
+        <translation>beste gemiddelde inspanning: hele doorlaatband + meer signalen + tweede blik voor drift</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>high results: full passband + more signals + second look for drift + spread signals + late starts</source>
+        <translation>hoge resultaten: hele doorlaatband + meer signalen + tweede blik voor drift + verbrede signalen + late starts</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>most results: full passband + more signals + second look for drift + spread signals + late starts + list for every signal + subtraction + finer search</source>
+        <translation>meeste resultaten: hele doorlaatband + meer signalen + tweede blik voor drift + verbrede signalen + late starts + lijst voor elk signaal + aftrekken + fijner zoeken</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp"/>
+        <source>Custom - the Q65 decoding settings match no preset</source>
+        <translation>Custom - de Q65-decodeerinstellingen passen bij geen enkele voorinstelling</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
