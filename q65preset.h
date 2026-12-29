@@ -7,7 +7,8 @@
  * the preset lamp. MSK144's way (msk144preset.h):
  *
  * A preset is a set of this program's additions to WSJT-X's decoder (q65mode.h, q65::Addition) and nothing else: the
- * period, the sub-mode, F Tol, the depth, Max Drift, averaging and the threads stay the operator's. Each is the one
+ * period, the sub-mode, F Tol, Max Drift, averaging and the threads stay the operator's - and the depth (Fast, Normal,
+ * Deep) with the default preset; with any other it is Deep (q65_depth_in_force ()). Each is the one
  * below it and more, ranked on the recordings received (Q65_PLAN.md 8x, by path):
  *
  *   default             none - WSJT-X's decoder
@@ -55,6 +56,13 @@ inline Q65Preset q65_preset_of (int additions)
     if (additions == q65_preset_additions (p)) return p;
   return Q65Preset::Custom;
 }
+
+/* CE3TSK 2026-12-29 (the operator: "it can only be changed from deep when default preset is selected"): the depth a decode
+   is asked for. Fast and Normal are WSJT-X's own levels of effort, a choice for its decoder - the default preset -; the
+   others were ranked at Deep, and are decoded at Deep whatever was picked before. The pick is kept and is in force again
+   with the default preset. Custom - additions set in the ini by hand - is not the default preset. */
+inline bool q65_depth_is_free (int additions) { return Q65Preset::Default == q65_preset_of (additions); }
+inline int q65_depth_in_force (int additions, int depth) { return q65_depth_is_free (additions) ? depth : 3; }
 
 // the lamp's letter, "Preset R" as in the other modes: MSK144's letters for the same names
 inline char q65_preset_letter (Q65Preset p)

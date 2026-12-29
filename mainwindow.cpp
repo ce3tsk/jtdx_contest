@@ -121,6 +121,7 @@
 #include <QHBoxLayout>
 #include <QCheckBox>
 #include <QGridLayout>
+#include <QStandardItemModel>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPlainTextEdit>
@@ -859,6 +860,8 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   markFT2Presets();   // CE3TSK step 5: the same marks on FT2's tiers
   markMSK144Presets();   // CE3TSK 2026-12-18 (MSK144_PLAN.md section 24): and on MSK144's presets
   markQ65Presets();   // CE3TSK 2026-12-27 (Q65_PLAN.md 8x): and on Q65's
+  q65PageSetup ();   // CE3TSK 2026-12-28: page "Q", from the menu's entries as they read now
+  mskPageSetup ();   // CE3TSK 2026-12-29: and page "M", MSK144's
   ui->actionFT8PresetPipeline->setActionGroup(FT8PresetGroup);
   ui->actionFT8PresetPipelineFull->setActionGroup(FT8PresetGroup);
   ui->actionFT8PresetPipelineRun->setActionGroup(FT8PresetGroup);
@@ -3639,6 +3642,7 @@ void MainWindow::keyPressEvent( QKeyEvent *e )                //keyPressEvent
         // CE3TSK 2026-10-20 (review 3.-155 7): the message tab shown first - with Tab 3 in front the field was cleared out
         // of sight and could not take the focus
         if (ui->tabWidget->currentWidget () == m_hopTab) ui->tabWidget->setCurrentIndex (messageTab ());
+        if (ui->tabWidget->currentWidget () == m_q65Page || ui->tabWidget->currentWidget () == m_mskPage) ui->tabWidget->setCurrentIndex (messageTab ());   // CE3TSK 2026-12-28: nor page "Q" or "M"
         if(messageTab ()==0) { ui->tx5->clearEditText(); ui->tx5->setFocus(); }
         else { ui->freeTextMsg->clearEditText(); ui->freeTextMsg->setFocus(); }
         return;
@@ -5648,6 +5652,8 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)  //eventFilter()
       break;
 
     case QEvent::Wheel:
+      // CE3TSK 2026-12-28: the wheel over page "Q" or "M" picks nothing - a T/R period or a sub-mode changed ends a transmission
+      if (object->parent () && (object->parent () == m_q65Page || object->parent () == m_mskPage)) return true;
       // CE3TSK: the wheel over the dial frequency tunes it
       if (object == ui->labDialFreq && dialFrequencyWheel (static_cast<QWheelEvent *> (event))) return true;
       break;
@@ -6578,7 +6584,7 @@ void MainWindow::mskPost (int k)
   w.k = k;
   w.ftol = m_mskFtol;
   w.rxFreq = 1500;                     // the decoder's band is fixed around 1500 Hz (WSJT-X: the Rx box is set to it)
-  w.depth = m_mskDepth;
+  w.depth = msk144_depth_in_force (m_mskAdd, m_mskDepth);   // (2026-12-29) Deep but for the default preset
   w.myCall = m_config.my_callsign ();
   w.hisCall = m_hisCall;
   w.shMsgs = mskShInEffect ();          // (2026-11-18) the decoder looks for his short messages too
@@ -6991,11 +6997,22 @@ void MainWindow::mskBandPeriod (QString const& band)
   if (m_mskActive) mskApplyPeriod ();   // not on the way into the mode (its slot applies the period itself), nor at
 }                                       // the program's start before the slot has run
 
+// CE3TSK 2026-12-29 (the operator): Q65's rule, q65DepthMark () - the depth in force, to be picked with the default preset alone
+void MainWindow::mskDepthMark ()
+{
+  if (!m_mskDepthGroup) return;
+  for (auto a : m_mskDepthGroup->actions ())
+    {
+      a->setChecked (a->data ().toInt () == msk144_depth_in_force (m_mskAdd, m_mskDepth));
+      a->setEnabled (msk144_depth_is_free (m_mskAdd));
+    }
+}
+
 void MainWindow::mskMenuMark ()
 {
   for (auto a : m_mskTRGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskTR);
   for (auto a : m_mskFtolGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskFtol);
-  for (auto a : m_mskDepthGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskDepth);
+  mskDepthMark ();
   ui->actionMSK144_Sh->setChecked (m_mskSh);
   for (auto a : m_mskThreadsGroup->actions ()) a->setChecked (a->data ().toInt () == m_mskThreads);
 }
@@ -7082,6 +7099,249 @@ void MainWindow::q65MenuSetup ()
   q65MenuMark ();
 }
 
+/* CE3TSK 2026-12-28: a page of the message tabs with the most used settings of one mode - "Q" for Q65, "M" for MSK144
+   (2026-12-29). No setting is kept or judged on it: a control shows entries of the Decode menu - their words, their marks,
+   which of them are greyed - and a pick presses the entry. Whatever changes an entry (the menu, a band's own period, a
+   preset from the mode button) is seen here through QAction::changed. No control takes the keyboard, and none asks for
+   width: the main window's minimum stays, a label may be cut and stands whole in its tip. */
+namespace
+{
+  // the pages that are among the tabs in their mode alone - J, M and Q - carry this property: their tabs are coloured
+  char const * const mode_page {"modePage"};
+
+  /* (2026-12-29, the operator: "highlighted and make it easier to select it") the colour of those tabs, laid over the tab bar:
+     the light style draws the tabs itself and the dark style's sheet draws them, and a tab has no background to set in
+     either. The layer takes no click, and is as large as the bar. */
+  class ModeTabColour final
+    : public QWidget
+  {
+  public:
+    ModeTabColour (QTabWidget * tabs, bool const& dark)
+      : QWidget {tabs->tabBar ()}
+      , tabs_ {tabs}
+      , dark_ (dark)
+    {
+      setAttribute (Qt::WA_TransparentForMouseEvents);
+      tabs->tabBar ()->installEventFilter (this);
+      setGeometry (tabs->tabBar ()->rect ());
+    }
+
+  protected:
+    bool eventFilter (QObject * object, QEvent * event) override
+    {
+      if (event->type () == QEvent::Resize) setGeometry (tabs_->tabBar ()->rect ());
+      return QWidget::eventFilter (object, event);
+    }
+
+    void paintEvent (QPaintEvent *) override
+    {
+      QPainter painter {this};
+      painter.setRenderHint (QPainter::Antialiasing);
+      auto * const bar = tabs_->tabBar ();
+      for (int i = 0; i < tabs_->count (); ++i)
+        {
+          if (!tabs_->widget (i)->property (mode_page).toBool ()) continue;
+          // the triangular tab at the left side: its slopes run over a third of the height each
+          QRectF const r {bar->tabRect (i)};
+          qreal const slope {r.height () / 3.};
+          auto const shape = QPolygonF {} << r.topRight () << QPointF {r.left () + 2., r.top () + slope}
+                                          << QPointF {r.left () + 2., r.bottom () - slope} << r.bottomRight ();
+          if (!dark_)
+            {
+              // blended: the letter and the outline stay black
+              painter.setPen (Qt::NoPen);
+              painter.setBrush (QColor {255, 200, 80});
+              painter.setCompositionMode (QPainter::CompositionMode_Multiply);
+              painter.drawPolygon (shape);
+              continue;
+            }
+          // (2026-12-29) the dark style: a blend with the lighter ground of the tab in front came out pale, its letter hard to read
+          painter.setPen (QColor {224, 225, 227});   // the sheet's text
+          painter.setBrush (i == tabs_->currentIndex () ? QColor {176, 108, 0} : QColor {128, 78, 0});
+          // a little larger than the light one's: over the outline the style has drawn
+          qreal const cover {r.height () / 4.};
+          painter.drawPolygon (QPolygonF {} << r.topRight () << QPointF {r.left () + 1., r.top () + cover}
+                               << QPointF {r.left () + 1., r.bottom () - cover} << r.bottomRight ());
+          painter.save ();
+          painter.setFont (bar->font ());
+          painter.translate (r.center ());
+          painter.rotate (-90.);
+          painter.drawText (QRectF {-r.height () / 2., -r.width () / 2., r.height (), r.width ()}, Qt::AlignCenter, tabs_->tabText (i));
+          painter.restore ();
+        }
+    }
+
+  private:
+    QTabWidget * tabs_;
+    bool const& dark_;       // the main window's, as it is at the moment of painting
+  };
+
+  QString menu_words (QString text) { return text.remove ('&'); }
+
+  struct ModePage
+  {
+    QWidget * page;
+    QObject * wheel;       // swallows the wheel over the lists (eventFilter ())
+    QVBoxLayout * lines;
+
+    ModePage (QWidget * page, QObject * wheel)
+      : page {page}
+      , wheel {wheel}
+      , lines {new QVBoxLayout {page}}
+    {
+      page->setProperty (mode_page, true);
+      lines->setContentsMargins (4, 2, 4, 2);   // no higher than page 1: the window stays as it is when the page comes and goes
+      lines->setSpacing (2);
+    }
+
+    static void prepare (QWidget * w, QString const& name)
+    {
+      w->setObjectName (name);
+      w->setFocusPolicy (Qt::NoFocus);
+      w->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Fixed);
+    }
+
+    QHBoxLayout * line ()
+    {
+      auto * const row = new QHBoxLayout;
+      row->setSpacing (4);
+      lines->addLayout (row);
+      return row;
+    }
+
+    // a menu of entries of which one is in force: its title and a list
+    void pick (QHBoxLayout * row, char const * name, QMenu * menu)
+    {
+      auto const label = menu_words (menu->title ());
+      auto const entries = menu->actions ();
+      row->addWidget (new QLabel {label, page});
+      auto * const box = new QComboBox {page};
+      prepare (box, name);
+      box->installEventFilter (wheel);
+      for (int i = 0; i < entries.size (); ++i) box->addItem (QString {});
+      auto const show = [box, entries, label] {
+          int marked {-1};              // no entry marked - additions that are no preset's -: the box is empty
+          auto * const model = qobject_cast<QStandardItemModel *> (box->model ());
+          for (int i = 0; i < entries.size (); ++i)
+            {
+              box->setItemText (i, menu_words (entries.at (i)->text ()));
+              if (model) model->item (i)->setEnabled (entries.at (i)->isEnabled ());
+              if (entries.at (i)->isChecked ()) marked = i;
+            }
+          box->setCurrentIndex (marked);
+          box->setToolTip (wrap_tooltip (label + ": " + box->currentText ()));
+        };
+      for (auto * const entry : entries) QObject::connect (entry, &QAction::changed, box, show);
+      QObject::connect (box, QOverload<int>::of (&QComboBox::activated), box, [entries, show] (int i) {
+          if (!entries.at (i)->isChecked ()) entries.at (i)->trigger ();
+          show ();
+        });
+      show ();
+      row->addWidget (box, 1);
+    }
+
+    // one entry: a check box, or a button where it is none
+    QAbstractButton * button (QAction * entry)
+    {
+      QAbstractButton * button;
+      if (entry->isCheckable ()) button = new QCheckBox {page};
+      else button = new QPushButton {page};
+      prepare (button, "page_" + entry->objectName ());
+      auto const show = [button, entry] {
+          button->setText (menu_words (entry->text ()));
+          button->setEnabled (entry->isEnabled ());
+          if (entry->isCheckable ()) button->setChecked (entry->isChecked ());
+          button->setToolTip (wrap_tooltip (menu_words (entry->text ()) + "\n" + entry->toolTip ()));
+        };
+      QObject::connect (entry, &QAction::changed, button, show);
+      QObject::connect (button, &QAbstractButton::clicked, button, [entry, show] { entry->trigger (); show (); });
+      show ();
+      return button;
+    }
+  };
+}
+
+/* CE3TSK 2026-12-28 (the operator: the most important Q65 settings on "a Q tab for Q65", as WSJT-X has them on its main
+   window): page "Q" of the message tabs, entries of Decode > Q65 decoding. The depth is not on it (2026-12-29): the
+   presets are the effort to pick here. */
+void MainWindow::q65PageSetup ()
+{
+  m_q65Page = new QWidget {ui->tabWidget};
+  m_q65Page->hide ();   // no page of the message tabs until the mode is on (modePages ())
+  ModePage page {m_q65Page, this};
+  auto * row = page.line ();
+  page.pick (row, "q65PagePeriod", ui->menuQ65_TR);
+  page.pick (row, "q65PageSubmode", ui->menuQ65_Submode);
+  row = page.line ();
+  page.pick (row, "q65PageFTol", ui->menuQ65_FTol);
+  page.pick (row, "q65PageMaxDrift", ui->menuQ65_MaxDrift);
+  page.pick (page.line (), "q65PagePreset", ui->menuQ65_preset);
+
+  auto * const grid = new QGridLayout;
+  grid->setHorizontalSpacing (4);
+  grid->setVerticalSpacing (2);
+  grid->setColumnStretch (0, 3);
+  grid->setColumnStretch (1, 2);
+  // the long labels stand in the left column, the wide one; the longest, in most languages, has its row to itself
+  struct { QAction * entry; int row; int column; int columns; } const places[] = {
+    {ui->actionQ65_Averaging, 0, 0, 1}, {ui->actionQ65_Repeat73, 0, 1, 1},
+    {ui->actionQ65_AutoClearAvg, 1, 0, 2},
+    {ui->actionQ65_Single, 2, 0, 1}, {ui->actionQ65_Pileup, 2, 1, 1},
+    {ui->actionQ65_Eme, 3, 0, 1}, {ui->actionQ65_ClearAvg, 3, 1, 1}};
+  for (auto const& place : places) grid->addWidget (page.button (place.entry), place.row, place.column, 1, place.columns);
+  page.lines->addLayout (grid);
+  page.lines->addStretch (1);
+}
+
+/* CE3TSK 2026-12-29 (the operator: "a M tab ... when MSK144 mode is selected and put there T/R period and F Tol and Short
+   messages (Sh)"): page "M" of the message tabs, entries of Decode > MSK144 decoding */
+void MainWindow::mskPageSetup ()
+{
+  m_mskPage = new QWidget {ui->tabWidget};
+  m_mskPage->hide ();
+  ModePage page {m_mskPage, this};
+  auto * row = page.line ();
+  page.pick (row, "mskPagePeriod", ui->menuMSK144_TR);
+  page.pick (row, "mskPageFTol", ui->menuMSK144_FTol);
+  page.lines->addWidget (page.button (ui->actionMSK144_Sh));
+  page.lines->addStretch (1);
+  new ModeTabColour {ui->tabWidget, m_useDarkStyle};   // the tab bar's child: over the tabs of J, M and Q, whichever is there
+}
+
+/* into a mode or out of it. Page "Q" is among the message tabs in Q65 and page "M" in MSK144, and in no other mode (the
+   operator, 2026-12-28: "instead of being disabled it is hidden") - taken out and put back, since QTabWidget hides a tab only
+   from Qt 5.15 on. Left with the page in front, the messages' page is shown: Qt by itself would show the one beside it. Coming
+   into the mode the page in front stays: the messages are what is worked with. */
+void MainWindow::modePages ()
+{
+  struct { QWidget * page; char const * mode; char const * letter; } const pages[] = {{m_q65Page, "Q65", "Q"}, {m_mskPage, "MSK144", "M"}};
+  for (auto const& p : pages)
+    {
+      int const tab {ui->tabWidget->indexOf (p.page)};
+      if (m_mode == p.mode)
+        {
+          if (tab < 0) ui->tabWidget->addTab (p.page, p.letter);
+          continue;
+        }
+      if (tab < 0) continue;
+      if (ui->tabWidget->currentWidget () == p.page) ui->tabWidget->setCurrentIndex (messageTab ());
+      ui->tabWidget->removeTab (tab);
+    }
+  if (m_mode == "Q65") refreshQ65Preset ();   // the presets' marks are otherwise made when their menu opens
+}
+
+/* CE3TSK 2026-12-29 (the operator): Fast, Normal and Deep show the depth in force and can be picked with the default preset
+   alone; with any other they are greyed and Deep is marked (q65preset.h, q65_depth_in_force ()) */
+void MainWindow::q65DepthMark ()
+{
+  if (!m_q65DepthGroup) return;
+  for (auto a : m_q65DepthGroup->actions ())
+    {
+      a->setChecked (a->data ().toInt () == q65_depth_in_force (m_q65Add, m_q65Depth));
+      a->setEnabled (q65_depth_is_free (m_q65Add));
+    }
+}
+
 // the marks of Decode > Q65 decoding; the sub-modes the period has not are greyed; Clear Avg carries the two counts
 void MainWindow::q65MenuMark ()
 {
@@ -7094,7 +7354,7 @@ void MainWindow::q65MenuMark ()
     }
   for (auto a : m_q65FtolGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65FTol);
   for (auto a : m_q65DriftGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65MaxDrift);
-  for (auto a : m_q65DepthGroup->actions ()) a->setChecked (a->data ().toInt () == m_q65Depth);
+  q65DepthMark ();
   ui->actionQ65_Averaging->setChecked (m_q65Averaging);
   ui->actionQ65_AutoClearAvg->setChecked (m_q65AutoClear);
   ui->actionQ65_Single->setChecked (m_q65Single);
@@ -8646,6 +8906,7 @@ void MainWindow::refreshMSK144Preset()
   auto const p = msk144_preset_of (m_mskAdd);
   for (auto * x : a) x->setChecked(false);
   if (p != MSK144Preset::Custom) a[static_cast<int>(p)]->setChecked(true);
+  mskDepthMark ();         // CE3TSK 2026-12-29
   refreshDecodePreset();   // the lamp, as refreshFT2Preset ends
 }
 
@@ -8657,8 +8918,8 @@ void MainWindow::on_actionMSK144PresetHigher_triggered() { applyMSK144Preset (MS
 void MainWindow::on_actionMSK144PresetMost_triggered() { applyMSK144Preset (MSK144Preset::Most); }
 
 /* CE3TSK 2026-12-27 (Q65_PLAN.md 8x; the operator: "let's create presets for it"): Q65's presets, MSK144's way - a preset
-   is a set of the decoder's additions and nothing else (q65preset.h); the period, the sub-mode, F Tol, the depth, the
-   drift, averaging and the threads stay the operator's. The next decode carries them (dec_data.params.nq65add). */
+   is a set of the decoder's additions and nothing else (q65preset.h); the period, the sub-mode, F Tol, the drift,
+   averaging and the threads stay the operator's, the depth with the default preset alone (2026-12-29). The next decode carries them (dec_data.params.nq65add). */
 void MainWindow::applyQ65Preset (Q65Preset p)
 {
   m_q65Add = q65_preset_additions (p);
@@ -8672,6 +8933,7 @@ void MainWindow::refreshQ65Preset()
   auto const p = q65_preset_of (m_q65Add);
   for (auto * x : a) x->setChecked(false);
   if (p != Q65Preset::Custom) a[static_cast<int>(p)]->setChecked(true);
+  q65DepthMark ();         // CE3TSK 2026-12-29
   refreshDecodePreset();   // the lamp, as refreshMSK144Preset ends
 }
 
@@ -9602,7 +9864,7 @@ void MainWindow::decode()                                       //decode()
     dec_data.params.ntol=m_q65FTol;
     dec_data.params.nq65submode=m_q65Submode;
     dec_data.params.nq65maxdrift=m_q65MaxDrift;
-    dec_data.params.nq65depth=m_q65Depth;
+    dec_data.params.nq65depth=q65_depth_in_force (m_q65Add, m_q65Depth);   // (2026-12-29) Deep but for the default preset
     dec_data.params.lq65average=m_q65Averaging;
     dec_data.params.lq65autoclear=m_q65AutoClear;
     dec_data.params.lq65single=m_q65Single;
@@ -13392,7 +13654,9 @@ void MainWindow::jttyTxSetup ()
   qRegisterMetaType<TxAudioQueueDrainState> ("TxAudioQueueDrainState");
   qRegisterMetaType<TxAudioQueueEnqueueFailure> ("TxAudioQueueEnqueueFailure");
 
-  m_jttyTab = new QWidget;
+  m_jttyTab = new QWidget {ui->tabWidget};
+  m_jttyTab->hide ();   // CE3TSK 2026-12-28: no page of the message tabs until the mode is on (jttyTxMode ())
+  m_jttyTab->setProperty (mode_page, true);   // CE3TSK 2026-12-29: its tab is coloured (ModeTabColour)
   auto * const layout = new QVBoxLayout {m_jttyTab};
   layout->setContentsMargins (4, 4, 4, 4);
   layout->setSpacing (4);
@@ -13415,7 +13679,6 @@ void MainWindow::jttyTxSetup ()
   row->addWidget (m_jttyCount, 1);
   layout->addWidget (m_jttyBox, 1);
   layout->addLayout (row);
-  ui->tabWidget->addTab (m_jttyTab, "J");
 
   m_jttyTxQueue = std::make_shared<TxAudioQueue> ();
   m_jttyTxStream = new JttyTxStream {m_jttyTxQueue};
@@ -13751,24 +14014,27 @@ void MainWindow::jttyTxMode ()
   m_jttyTx->setEnabled (on);
   if (m_jttyMacros) m_jttyMacros->setEnabled (on);   // (step 2b) and the mode's keys with it
   int const page {ui->tabWidget->indexOf (m_jttyTab)};
-  /* asked before the page is greyed: Qt shows the page beside a page that is greyed while shown, and what was
-     asked behind that was never true - the page before the mode was not brought back (found by the mutation run:
-     the row that held it had that very neighbour for the page before) */
+  /* CE3TSK 2026-12-28 (the operator: "instead of being disabled it is hidden"): the page is among the message tabs while the
+     mode is on, and in no other mode - as page "Q" (modePages ()). Asked before it is taken out: Qt then shows the page beside it */
   bool const shown {ui->tabWidget->currentWidget () == m_jttyTab};
-  ui->tabWidget->setTabEnabled (page, on);
   // the pages by themselves, never by a number: the band-hopping page has made the numbers unsteady (messageTab ())
   if (on)
     {
       if (!shown)
         {
           m_jttyPageBefore = ui->tabWidget->currentWidget ();
+          if (page < 0) ui->tabWidget->addTab (m_jttyTab, "J");
           ui->tabWidget->setCurrentWidget (m_jttyTab);
         }
     }
-  else if (shown)
+  else
     {
-      if (m_jttyPageBefore) ui->tabWidget->setCurrentWidget (m_jttyPageBefore);
-      else ui->tabWidget->setCurrentIndex (messageTab ());
+      if (shown)
+        {
+          if (m_jttyPageBefore) ui->tabWidget->setCurrentWidget (m_jttyPageBefore);
+          else ui->tabWidget->setCurrentIndex (messageTab ());
+        }
+      if (page >= 0) ui->tabWidget->removeTab (page);
     }
   jttyTxChanged ();
 }
@@ -14215,6 +14481,7 @@ void MainWindow::on_actionWSPR_2_triggered()
   m_wideGraph->setMode(m_mode);
   m_wideGraph->setModeTx(m_modeTx);
   mskModeState ();   // CE3TSK 2026-11-17: out of MSK144 - this slot does not come through commonActions ()
+  modePages ();    // CE3TSK 2026-12-28: and out of Q65
   jttyModeState ();  // CE3TSK 2026-12-07: and out of JTTY
   ui->TxFreqSpinBox->setValue(ui->WSPRfreqSpinBox->value());
   ui->pbTxMode->setText(tr("Tx WSPR"));
@@ -14285,6 +14552,7 @@ void MainWindow::commonActions ()
   if (m_mode=="FT2") m_nsps=3456;   // CE3TSK: half the block, so the waterfall keeps its rate in a half-length period
   if (m_mode=="MSK144") m_nsps=msk144::window;   // CE3TSK 2026-11-17: the Detector's block is half of it, 3584 - a window ends at each
   mskModeState ();                               // the Fast Graph is MSK144's alone, and so are the frequency boxes at 1500 Hz
+  modePages ();                                // CE3TSK 2026-12-28: before JTTY's, which remembers the page that is in front
   jttyModeState ();                              // CE3TSK 2026-12-07 (JTTY step 1a): the Detector's continuous feed is JTTY's alone
   m_FFTSize = m_nsps / 2;
   if (m_tci) Q_EMIT m_config.transceiver_blocksize(m_FFTSize);

@@ -7,7 +7,8 @@
  * mode button, the preset lamp.
  *
  * A preset is a set of this program's additions to WSJT-X's decoder (msk144feed.h, msk144::Addition) and nothing
- * else: the depth, F Tol, Sh and the threads stay the operator's. The six are the rungs the HamSCI Meteor Scatter
+ * else: F Tol, Sh and the threads stay the operator's - and the depth (Fast, Normal, Deep) with the default preset;
+ * with any other it is Deep (msk144_depth_in_force ()). The six are the rungs the HamSCI Meteor Scatter
  * QSO Party recordings ranked (MSK144_PLAN.md sections 22 and 23k), each the one below it and one addition more:
  *
  *   default             none - WSJT-X's decoder
@@ -57,6 +58,12 @@ inline MSK144Preset msk144_preset_of (int additions)
     if ((additions & msk144::add_all) == msk144_preset_additions (p)) return p;
   return MSK144Preset::Custom;
 }
+
+/* CE3TSK 2026-12-29 (the operator, Q65's rule "for MSK144 too"): the depth a window is decoded at - the one picked with
+   the default preset, WSJT-X's decoder; Deep, where the others were ranked, with any other and with Custom. The pick is
+   kept and is in force again with the default preset (q65preset.h). */
+inline bool msk144_depth_is_free (int additions) { return MSK144Preset::Default == msk144_preset_of (additions); }
+inline int msk144_depth_in_force (int additions, int depth) { return msk144_depth_is_free (additions) ? depth : 3; }
 
 /* the lamp's letter, "Preset R" as in FT8, FT4 and FT2: D default (FT2's), V best value and R recommended (FT8's), H
    high results, X higher results, O most results (FT8's) - letters of the preset names, none of the additions' */

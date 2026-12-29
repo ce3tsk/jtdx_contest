@@ -1665,6 +1665,13 @@ QTabBar::tab:left, QDockWidget QTabBar::tab:left {
   min-height: 5px;
 }
 
+/* JTDX: the main window's message tabs (1, 2, 3 and J, M, Q) are triangular: their slopes need the room the light style
+   gives them, or they run through the letter */
+#tabWidget > QTabBar::tab:left {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
 QTabBar::tab:left:selected, QDockWidget QTabBar::tab:left:selected {
   background-color: #54687A;
   border-right: 3px solid #259AE9;

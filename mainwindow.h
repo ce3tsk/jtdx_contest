@@ -1010,6 +1010,14 @@ private:
   void q65BandRemember ();
   void q65MenuSetup ();
   void q65MenuMark ();
+  void q65DepthMark ();          // CE3TSK 2026-12-29: Fast, Normal, Deep - the one in force, free with the default preset alone
+  /* CE3TSK 2026-12-28 (the operator: "it would be a Q tab for Q65"): page "Q" of the message tabs, behind "J" - the most used
+     entries of Decode > Q65 decoding in the main window. Each control stands for entries of that menu and presses them */
+  QWidget * m_q65Page = nullptr;
+  void q65PageSetup ();
+  QWidget * m_mskPage = nullptr;   // (2026-12-29) and "M", MSK144's
+  void mskPageSetup ();
+  void modePages ();        // each among the tabs in its mode alone
   void q65Apply ();
   void q65PileupApply ();   // (2026-12-14) Pileup in force or not: the rules, Skip Tx1, the Tx1 row, the label, the flag
   void q65SaveRecording (QDateTime const& now);
@@ -1058,6 +1066,7 @@ private:
   void mskSaveRecording (Msk144Window const& of);
   void mskMenuSetup ();
   void mskApplyPeriod ();
+  void mskDepthMark ();          // CE3TSK 2026-12-29: Q65's q65DepthMark () for MSK144
   void mskMenuMark ();
   int m_ft2BgMargin;           // tenths, as FT4's
   int m_nDecodesRx;            // decodes of the period's own decode, before the background
