@@ -7101,8 +7101,8 @@ void MainWindow::q65MenuSetup ()
 
 /* CE3TSK 2026-12-28: a page of the message tabs with the most used settings of one mode - "Q" for Q65, "M" for MSK144
    (2026-12-29). No setting is kept or judged on it: a control shows entries of the Decode menu - their words, their marks,
-   which of them are greyed - and a pick presses the entry. Whatever changes an entry (the menu, a band's own period, a
-   preset from the mode button) is seen here through QAction::changed. No control takes the keyboard, and none asks for
+   which of them are greyed - and a pick presses the entry. Whatever changes an entry (the menu, a band's own period)
+   is seen here through QAction::changed. No control takes the keyboard, and none asks for
    width: the main window's minimum stays, a label may be cut and stands whole in its tip. */
 namespace
 {
@@ -7117,10 +7117,11 @@ namespace
     : public QWidget
   {
   public:
-    ModeTabColour (QTabWidget * tabs, bool const& dark)
+    ModeTabColour (QTabWidget * tabs, bool const& dark, bool const& tips)
       : QWidget {tabs->tabBar ()}
       , tabs_ {tabs}
       , dark_ (dark)
+      , tips_ (tips)
     {
       setAttribute (Qt::WA_TransparentForMouseEvents);
       tabs->tabBar ()->installEventFilter (this);
@@ -7138,7 +7139,7 @@ namespace
           auto const * const help = static_cast<QHelpEvent *> (event);
           int const tab {tabs_->tabBar ()->tabAt (help->pos ())};
           auto const text = tab < 0 ? QString {} : tabs_->widget (tab)->property (tab_tip).toString ();
-          if (text.isEmpty ()) QToolTip::hideText ();
+          if (!tips_ || text.isEmpty ()) QToolTip::hideText ();
           else QToolTip::showText (help->globalPos (), wrap_tooltip (text), tabs_->tabBar (), tabs_->tabBar ()->tabRect (tab));
           return true;
         }
@@ -7186,6 +7187,7 @@ namespace
   private:
     QTabWidget * tabs_;
     bool const& dark_;       // the main window's, as it is at the moment of painting
+    bool const& tips_;       // View > the main window's tooltips: this filter is asked before the window's own (its eventFilter ())
   };
 
   QString menu_words (QString text) { return text.remove ('&'); }
@@ -7232,7 +7234,7 @@ namespace
       box->installEventFilter (wheel);
       for (int i = 0; i < entries.size (); ++i) box->addItem (QString {});
       auto const show = [box, entries, label] {
-          int marked {-1};              // no entry marked - additions that are no preset's -: the box is empty
+          int marked {-1};              // no entry marked: the box is empty
           auto * const model = qobject_cast<QStandardItemModel *> (box->model ());
           for (int i = 0; i < entries.size (); ++i)
             {
@@ -7274,8 +7276,8 @@ namespace
 }
 
 /* CE3TSK 2026-12-28 (the operator: the most important Q65 settings on "a Q tab for Q65", as WSJT-X has them on its main
-   window): page "Q" of the message tabs, entries of Decode > Q65 decoding. The depth is not on it (2026-12-29): the
-   presets are the effort to pick here. */
+   window): page "Q" of the message tabs, entries of Decode > Q65 decoding. The depth and the
+   presets are not on it (2026-12-29, the operator): they stay in the menu, the presets on the lamp's right click too. */
 void MainWindow::q65PageSetup ()
 {
   m_q65Page = new QWidget {ui->tabWidget};
@@ -7287,7 +7289,6 @@ void MainWindow::q65PageSetup ()
   row = page.line ();
   page.pick (row, "q65PageFTol", ui->menuQ65_FTol);
   page.pick (row, "q65PageMaxDrift", ui->menuQ65_MaxDrift);
-  page.pick (page.line (), "q65PagePreset", ui->menuQ65_preset);
 
   auto * const grid = new QGridLayout;
   grid->setHorizontalSpacing (4);
@@ -7322,12 +7323,13 @@ void MainWindow::mskPageSetup ()
   m_hopTab->setProperty (tab_tip, m_hopButton->text ());
   m_q65Page->setProperty (tab_tip, menu_words (ui->menuQ65_decoding->title ()));
   m_mskPage->setProperty (tab_tip, menu_words (ui->menuMSK144_decoding->title ()));
-  new ModeTabColour {ui->tabWidget, m_useDarkStyle};   // the tab bar's child: over the tabs of J, M and Q, whichever is there
+  new ModeTabColour {ui->tabWidget, m_useDarkStyle, m_showTooltips};   // the tab bar's child: over the tabs of J, M and Q, whichever is there
 }
 
 /* into a mode or out of it. Page "Q" is among the message tabs in Q65 and page "M" in MSK144, and in no other mode (the
    operator, 2026-12-28: "instead of being disabled it is hidden") - taken out and put back, since QTabWidget hides a tab only
-   from Qt 5.15 on. Left with the page in front, the messages' page is shown: Qt by itself would show the one beside it. Coming
+   from Qt 5.15 on. Left with the page in front, tab "1" is shown (the
+   operator, 2026-12-29), and its messages are the ones sent: Qt by itself would show the page beside it. Coming
    into the mode the page in front stays: the messages are what is worked with. */
 void MainWindow::modePages ()
 {
@@ -7341,10 +7343,9 @@ void MainWindow::modePages ()
           continue;
         }
       if (tab < 0) continue;
-      if (ui->tabWidget->currentWidget () == p.page) ui->tabWidget->setCurrentIndex (messageTab ());
+      if (ui->tabWidget->currentWidget () == p.page) ui->tabWidget->setCurrentIndex (0);
       ui->tabWidget->removeTab (tab);
     }
-  if (m_mode == "Q65") refreshQ65Preset ();   // the presets' marks are otherwise made when their menu opens
 }
 
 /* CE3TSK 2026-12-29 (the operator): Fast, Normal and Deep show the depth in force and can be picked with the default preset
@@ -14040,18 +14041,13 @@ void MainWindow::jttyTxMode ()
     {
       if (!shown)
         {
-          m_jttyPageBefore = ui->tabWidget->currentWidget ();
           if (page < 0) ui->tabWidget->addTab (m_jttyTab, "J");
           ui->tabWidget->setCurrentWidget (m_jttyTab);
         }
     }
   else
     {
-      if (shown)
-        {
-          if (m_jttyPageBefore) ui->tabWidget->setCurrentWidget (m_jttyPageBefore);
-          else ui->tabWidget->setCurrentIndex (messageTab ());
-        }
+      if (shown) ui->tabWidget->setCurrentIndex (0);   // CE3TSK 2026-12-29 (the operator): tab "1", as from "Q" and "M"
       if (page >= 0) ui->tabWidget->removeTab (page);
     }
   jttyTxChanged ();

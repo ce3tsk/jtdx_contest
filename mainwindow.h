@@ -904,7 +904,6 @@ private:
   QPushButton * m_jttyPtt = nullptr;
   QLabel * m_jttyLamp = nullptr;
   QLabel * m_jttyCount = nullptr;
-  QWidget * m_jttyPageBefore = nullptr;   // the page that was shown when the mode was entered
   /* (step 2b, jttymacros.h) the macros and the keys: the object, and its panel on the page - the three styles'
      buttons, the editor's, the sixteen keys' (the eight of Shift only while the set in use has one), two options */
   JttyMacros * m_jttyMacros = nullptr;
