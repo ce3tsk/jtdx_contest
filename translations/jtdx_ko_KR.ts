@@ -1043,6 +1043,10 @@ Format:
         <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
         <translation>JTDX_contest가 관리자로 실행 중이므로 시작하는 모든 TQSL도 관리자로 실행됩니다 - TQSL은 그렇게 실행되면 안 되며 계속할지 묻습니다. JTDX_contest를 닫고 관리자가 아닌 바로 가기에서 다시 시작하십시오. 관리자로 실행해야 한다면(OmniRig에 필요할 수 있음) 대신 TQSL에서 'Always allow running as Administrator'를 한 번 선택하십시오.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC member list.</source>
+        <translation>다운로드한 파일은 DMC 회원 목록이 아닙니다.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -3254,6 +3258,10 @@ Format:
         <location filename="../displaytext.cpp"/>
         <source>Confirmed in LoTW already? The program downloads your confirmations from LoTW itself every 12 hours: a QSL received since the last download shows after the next one.</source>
         <translation>이미 LoTW에서 확인되었나요? 프로그램은 12시간마다 LoTW 자체에서 확인을 내려받습니다. 마지막 다운로드 이후에 받은 QSL은 다음 다운로드 후에 나타납니다.</translation>
+    </message>
+    <message>
+        <source>New DMC station: %1</source>
+        <translation>새 DMC 국: %1</translation>
     </message>
 </context>
 <context>
@@ -12832,6 +12840,22 @@ Only QSOs logged from now on: sign older ones in TQSL with its Sign a log.</sour
         <location filename="../Configuration.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International 콘테스트입니다. 160 m에서 FT8만 사용합니다. 일반 QSO로, Tx1에 내 그리드를 보내고 그다음 리포트를 교환하므로 Tx 1 건너뛰기는 꺼져 있으며 켤 수 없습니다. QSO는 두 4자 그리드 스퀘어 중심 사이의 거리 1 km마다 1점이며, 같은 스퀘어에서는 10점입니다. 같은 국은 콘테스트 전체에서 한 번만 계산됩니다. 멀티플라이어는 4자 그리드 스퀘어이며, 각 스퀘어는 콘테스트 전체에서 한 번 계산됩니다.&lt;/p&gt;&lt;p&gt;이 항목이 선택된 동안 아래의 그리드 강조는 4자 그리드 스퀘어 기준의 밴드별로 고정되며 직접 바꿀 수 없습니다. 없음으로 되돌리면 원래 설정이 복원됩니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC WW FT8 contest</source>
+        <translation>DMC WW FT8 콘테스트</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Digital Modes Club의 DMC WW FT8 콘테스트입니다. 160, 80, 40, 20, 15, 10 m에서 FT8만 사용합니다. 일반 QSO로, Tx1에 내 그리드를 보내고 그다음 리포트를 교환하므로 Tx 1 건너뛰기는 꺼져 있으며 켤 수 없습니다. QSO는 두 4자 그리드 스퀘어 중심 사이의 거리 1 km마다 1점이며, 같은 스퀘어에서는 10점입니다. 클럽 회원과의 QSO는 50점이 추가됩니다. 같은 국은 밴드와 관계없이 콘테스트 전체에서 한 번만 계산됩니다. 멀티플라이어는 4자 그리드 스퀘어, DXCC 국가, 콜사인이 DMC로 끝나는 국이며 각각 밴드별로 한 번 계산됩니다.&lt;/p&gt;&lt;p&gt;회원 목록은 설정 &gt; 일반 &gt; 데이터 파일에서 업데이트합니다.&lt;/p&gt;&lt;p&gt;이 항목이 선택된 동안 아래의 그리드 및 DXCC 강조는 밴드별로 고정되고 새 콜사인은 모든 밴드를 통틀어 한 번 강조되며, 직접 바꿀 수 없습니다. 없음으로 되돌리면 원래 설정이 복원됩니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC members:</source>
+        <translation>DMC 회원:</translation>
+    </message>
+    <message>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
+        <translation>digitalmodes.club에서 Digital Modes Club의 최신 회원 목록을 다운로드합니다. DMC WW FT8 콘테스트에서는 회원과의 QSO에 50점이 추가됩니다. 회원이 가입하면 클럽이 목록을 업데이트하므로 콘테스트 직전에 다시 다운로드하십시오.</translation>
     </message>
 </context>
 <context>

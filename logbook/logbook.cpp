@@ -39,6 +39,8 @@ void LogBook::init(const QString mycall,const QString mygrid,const QString mydat
       _countries.loadLicenses (CountryDat::fileToUse (dataPath, licenseFileName, &LicenseStates::version));
       /* CE3TSK 2026-11-04: the YBDXPI members: the one in the data directory if there is one, else the bundled one */
       _countries.loadMembers (CountryDat::fileToUse (dataPath, QStringLiteral ("ybdxpi.txt"), &ContestMembers::version));
+      /* CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's, the newer of the downloaded and the bundled list */
+      _countries.loadDmcMembers (CountryDat::fileToUse (dataPath, QStringLiteral ("dmc-members.txt"), &DmcMembers::version));
     }
 
   /* CE3TSK 2026-11-22 (TODO.md 3.-280): no name, no file - an empty book (the windows' confirmations when no source's file
@@ -137,7 +139,7 @@ void LogBook::matchDXCC(/*in*/const QString call,
             countryName = countries().find(call);
         }
         if (!countryName.isEmpty () && countryName.left(5) != "  ,?,") { //  is there, do checks
-            QStringList items = countryName.split(',');
+            QStringList items = countedCountry (countryName).split(',');   /* CE3TSK 2026-12-29: Sicily is Italy in the DMC WW FT8; countryName stays */
             QString country = items[0]+','+items[1]+','+items[2];
             WorkedBefore = _log.matchCountry(country, "", "");
             if (!WorkedBefore) {

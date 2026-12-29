@@ -15,6 +15,7 @@
 #include <QStringList>
 #include "contestscore.h"
 #include "Radio.hpp"
+#include "logbook/dmcmembers.h"   // home_call ()
 
 namespace contest_qso
 {
@@ -58,6 +59,36 @@ namespace contest_qso
         if (!country.isEmpty ()) keys << "C " + country;
         return keys;
       });
+  }
+
+  /* CE3TSK 2026-12-29 (TODO.md 3.-445): the DMC WW FT8 contest (https://digitalmodes.club/dmc-ww-ft8-contest/rules/ 8). The points: the
+     distance's (contest_points ()), and 50 more for a member of the Digital Modes Club ("adds 50 points", to a valid QSO: none to one with
+     no grid). Multipliers, each once on each band: the 4 character square, the DXCC country, and each station whose callsign ends in DMC -
+     by the home call, as the member list is compared: GM1DMC/P is GM1DMC. */
+  int const DMC_MEMBER_BONUS {50};
+  inline bool dmc_station (QString const& call)
+  {
+    QString const home = DmcMembers::home_call (call);
+    return home.size () > 3 && home.endsWith ("DMC");
+  }
+  inline int dmc_points (int distancePoints, bool member)
+  {
+    return distancePoints > 0 ? distancePoints + (member ? DMC_MEMBER_BONUS : 0) : 0;
+  }
+
+  // distancePoints: what a QSO with this grid scores by its distance
+  template <class Countries, class DistancePoints>
+  inline contest_score::Score dmc_score (QList<contest_score::Qso> const& qsos, Countries& countries, DistancePoints distancePoints)
+  {
+    return contest_score::sum_by_call (qsos,
+      [&] (contest_score::Qso const& q) {return dmc_points (distancePoints (q.grid), countries.isDmcMember (q.call));},
+      [&] (contest_score::Qso const& q) {
+        QStringList keys {"G " + q.grid.left (4).toUpper ()};   // sum_by_call () passes a QSO with no square over
+        QString const country = country_key (countries.dxcc (countries.find (q.call)));   // Sicily is Italy: DXCC countries
+        if (!country.isEmpty ()) keys << "C " + country;
+        if (dmc_station (q.call)) keys << "D " + DmcMembers::home_call (q.call);
+        return keys;
+      }, true);
   }
 }
 

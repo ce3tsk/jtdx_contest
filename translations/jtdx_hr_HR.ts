@@ -1043,6 +1043,10 @@ Format:
         <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
         <translation>JTDX_contest radi kao administrator, pa tako i svaki TQSL koji pokrene - TQSL ne smije tako raditi i pita treba li nastaviti. Zatvorite JTDX_contest i ponovno ga pokrenite preko njegovog prečaca, ne kao administrator. Ako mora raditi kao administrator (OmniRig to može zahtijevati), umjesto toga u TQSL-u jednom odaberite „Always allow running as Administrator“.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC member list.</source>
+        <translation>Preuzeta datoteka nije popis članova DMC-a.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -3254,6 +3258,10 @@ Format:
         <location filename="../displaytext.cpp"/>
         <source>Confirmed in LoTW already? The program downloads your confirmations from LoTW itself every 12 hours: a QSL received since the last download shows after the next one.</source>
         <translation>Već potvrđeno u LoTW-u? Program svakih 12 sati preuzima vaše potvrde izravno s LoTW-a: QSL primljen nakon zadnjeg preuzimanja pojavit će se nakon sljedećeg.</translation>
+    </message>
+    <message>
+        <source>New DMC station: %1</source>
+        <translation>Nova DMC stanica: %1</translation>
     </message>
 </context>
 <context>
@@ -12840,6 +12848,22 @@ Samo QSO-i upisani od sada: starije potpišite u samom TQSL-u s „Sign a log“
         <location filename="../Configuration.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International natjecanje, samo FT8, na 160 m. Uobičajeni QSO: vaš lokator u Tx1, zatim izvješća o signalu, stoga je Preskoči TX1 isključeno i ne može se uključiti. QSO vrijedi 1 bod za svaki km između središta dvaju kvadrata lokatora od 4 znaka, a u istom kvadratu 10 bodova. Stanica se računa jednom u cijelom natjecanju. Množitelj je kvadrat lokatora od 4 znaka, svaki jednom u cijelom natjecanju.&lt;/p&gt;&lt;p&gt;Dok je ovo odabrano, isticanje lokatora ispod postavljeno je po pojasu na kvadrat lokatora od 4 znaka i ne može se mijenjati ručno. Vaše vlastite postavke vraćaju se kada se vratite na Ništa.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC WW FT8 contest</source>
+        <translation>DMC WW FT8 natjecanje</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 natjecanje kluba Digital Modes Club, samo FT8, na 160, 80, 40, 20, 15 i 10 m. Uobičajeni QSO: vaš lokator u Tx1, zatim izvješća o signalu, stoga je Preskoči TX1 isključeno i ne može se uključiti. QSO vrijedi 1 bod za svaki km između središta dvaju kvadrata lokatora od 4 znaka, a u istom kvadratu 10 bodova. QSO s članom kluba vrijedi 50 bodova više. Stanica se računa jednom u cijelom natjecanju, bez obzira na pojas. Množitelji, svaki jednom po pojasu, su kvadrati lokatora od 4 znaka, DXCC zemlje i stanice čiji pozivni znak završava na DMC.&lt;/p&gt;&lt;p&gt;Popis članova ažurira se u Postavke &gt; Općenito &gt; Datoteke podataka.&lt;/p&gt;&lt;p&gt;Dok je ovo odabrano, isticanje lokatora i DXCC-a ispod postavljeno je po pojasu, novi pozivni znakovi ističu se jednom za sve pojaseve i ništa od toga ne može se mijenjati ručno. Vaše vlastite postavke vraćaju se kada se vratite na Ništa.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC members:</source>
+        <translation>Članovi DMC-a:</translation>
+    </message>
+    <message>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
+        <translation>Preuzmi najnoviji popis članova kluba Digital Modes Club s digitalmodes.club. U DMC WW FT8 natjecanju QSO s članom vrijedi 50 bodova više. Klub dopunjuje popis kako se članovi učlanjuju, stoga ga preuzmite ponovno neposredno prije natjecanja.</translation>
     </message>
 </context>
 <context>

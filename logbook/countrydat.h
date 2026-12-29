@@ -21,6 +21,7 @@
 #include <QDir>
 #include "licensestates.h"   /* CE3TSK 2026-10-03 */
 #include "contestmembers.h"   /* CE3TSK 2026-11-04 */
+#include "dmcmembers.h"       /* CE3TSK 2026-12-29 */
 
 class CountryDat
 {
@@ -33,6 +34,10 @@ public:
   void init(const QString filename,const QString filename2,bool translated = false);
   void load();
   QString find(const QString prefix); // return country name or ""
+  /* CE3TSK 2026-12-29 (TODO.md 3.-445, the code review): the DXCC entity of an answer of find (). cty.dat also lists six regions other contests
+     count apart, their prefix marked "*" - Sicily, African Italy, European Turkey, Shetland, Bear Island, the Vienna centre: the
+     DXCC entity they belong to is answered for them, any other answer as it is. For the contest that counts DXCC countries, the DMC WW FT8 */
+  QString dxcc (QString const& country);
   bool loaded () const {return !_data.isEmpty ();}   // CE3TSK: cty.dat was read - see MainWindow::countryUnknown
   /* CE3TSK 2026-11-16 (TODO.md 3.-260, stage 4): an entity's name as the decode windows write it - cty.dat's own
      shortened ("Spratly Is.") and, when Settings says so, in the program's language - for the Reception map */
@@ -59,6 +64,10 @@ public:
   void loadMembers (QString const& filename) {_members.load (filename);}
   bool isMember (QString const& call) const {return _members.contains (call);}
   int memberCount () const {return _members.size ();}
+  /* CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's members, the same way */
+  void loadDmcMembers (QString const& filename) {_dmcMembers.load (filename);}
+  bool isDmcMember (QString const& call) const {return _dmcMembers.contains (call);}
+  int dmcMemberCount () const {return _dmcMembers.size ();}
    
 private:
   QString _extractName(const QString line);
@@ -76,6 +85,7 @@ private:
   bool _translated = false;   /* CE3TSK: see tr() */
   LicenseStates _licenses;    /* CE3TSK 2026-10-03: see licenseState () */
   ContestMembers _members;
+  DmcMembers _dmcMembers;
 };
 
 #endif

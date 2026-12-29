@@ -1044,6 +1044,10 @@ Formatera:
         <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
         <translation>JTDX_contest körs som administratör, och därmed även varje TQSL det startar - TQSL får inte köras så och frågar om det ska fortsätta. Stäng JTDX_contest och starta det igen från dess genväg, inte som administratör. Måste det köras som administratör (OmniRig kan kräva det), välj i stället en gång ”Tillåt alltid att köra som administratör” i TQSL.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC member list.</source>
+        <translation>Den hämtade filen är inte DMC:s medlemslista.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -3255,6 +3259,10 @@ Formatera:
         <location filename="../displaytext.cpp"/>
         <source>Confirmed in LoTW already? The program downloads your confirmations from LoTW itself every 12 hours: a QSL received since the last download shows after the next one.</source>
         <translation>Redan bekräftat i LoTW? Programmet hämtar dina bekräftelser direkt från LoTW var 12:e timme: en QSL som kommit sedan senaste hämtningen syns efter nästa.</translation>
+    </message>
+    <message>
+        <source>New DMC station: %1</source>
+        <translation>Ny DMC-station: %1</translation>
     </message>
 </context>
 <context>
@@ -12838,6 +12846,22 @@ Bara QSO som loggas från och med nu: signera äldre i TQSL självt med ”Signe
         <location filename="../Configuration.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International-tävling, endast FT8, på 160 m. Den vanliga QSO:n: din lokator i Tx1, sedan signalrapporterna, så Hoppa över Tx 1 är avstängt och kan inte slås på. En QSO ger 1 poäng per km mellan mittpunkterna i de två lokatorrutorna med 4 tecken, och 10 poäng i samma ruta. En station räknas en gång i hela tävlingen. Multiplikatorn är lokatorrutan med 4 tecken, var och en en gång i hela tävlingen.&lt;/p&gt;&lt;p&gt;Medan detta är valt sätts lokatormarkeringen nedan till per band på lokatorrutan med 4 tecken och kan inte ändras för hand. Dina egna inställningar återställs när du växlar tillbaka till Ingen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC WW FT8 contest</source>
+        <translation>DMC WW FT8-tävling</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8-tävling från Digital Modes Club, endast FT8, på 160, 80, 40, 20, 15 och 10 m. Den vanliga QSO:n: din lokator i Tx1, sedan signalrapporterna, så Hoppa över Tx 1 är avstängt och kan inte slås på. En QSO ger 1 poäng per km mellan mittpunkterna i de två lokatorrutorna med 4 tecken, och 10 poäng i samma ruta. En QSO med en klubbmedlem ger 50 poäng extra. En station räknas en gång i hela tävlingen, oavsett band. Multiplikatorerna, var och en en gång per band, är lokatorrutorna med 4 tecken, DXCC-länderna och de stationer vars anropssignal slutar på DMC.&lt;/p&gt;&lt;p&gt;Medlemslistan uppdateras under Inställningar &gt; Allmän &gt; Datafiler.&lt;/p&gt;&lt;p&gt;Medan detta är valt sätts markeringen av lokator och DXCC nedan till per band, nya anropssignaler markeras en gång för alla band och inget av detta kan ändras för hand. Dina egna inställningar återställs när du växlar tillbaka till Ingen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC members:</source>
+        <translation>DMC-medlemmar:</translation>
+    </message>
+    <message>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
+        <translation>Hämta den senaste medlemslistan för Digital Modes Club från digitalmodes.club. I DMC WW FT8-tävlingen ger en QSO med en medlem 50 poäng extra. Klubben uppdaterar listan när medlemmar tillkommer, så hämta den igen strax före tävlingen.</translation>
     </message>
 </context>
 <context>

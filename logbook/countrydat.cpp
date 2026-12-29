@@ -615,6 +615,15 @@ QString CountryDat::find(const QString prefix)
 	 }
 	 return "  ,?,"+_name.value("where?","where?")+",  ,  ";
 }	   
+
+// CE3TSK 2026-12-29 (TODO.md 3.-445): see countrydat.h. The parent by a prefix of it that cty.dat lists itself
+QString CountryDat::dxcc (QString const& country)
+{
+  static QHash<QString, QString> const parents {{"*IT9", "I"}, {"*IG9", "I"}, {"*TA1", "TA"}, {"*GM/S", "GM"}, {"*JW/B", "JW"}, {"*4U1V", "OE"}};
+  QString const parent {_data.value (parents.value (country.section (',', 1, 1).trimmed ()))};
+  return parent.isEmpty () ? country : parent;
+}
+
 // return last lotw date else ""
 QString CountryDat::find2(const QString call)
 {

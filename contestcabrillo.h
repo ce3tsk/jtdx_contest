@@ -153,6 +153,29 @@ namespace cabrillo
     return c;
   }
 
+  /* CE3TSK 2026-12-29 (TODO.md 3.-445): the DMC WW FT8 contest (https://digitalmodes.club/dmc-ww-ft8-contest/rules/ 5 and 7). The tag and the
+     GRID-LOCATOR line are its own converter's (.../adif-to-cabrillo/); the line is the FT Challenge's: QSO: 14074 DG 2027-02-27 1234 GM0QAB -10 IO85
+     DL1ABC -12 JO62. Its rules name no header lines for the category (the entrant picks it on the upload page), so they are said in Cabrillo's own
+     words: single or multi operator, one or more transmitters, all bands or one, HIGH, LOW or QRP, 24 or 12 hours, Youth for multi-operators alone.
+     Its LF and HF groups have no word in Cabrillo: ALL here, and the upload page. No LOCATION. */
+  inline Contest dmc_ft8 ()
+  {
+    Contest c;
+    c.name = "DMC-WW-FT8";
+    c.reportInExchange = true;
+    c.bands = QStringList {"ALL", "160M", "80M", "40M", "20M", "15M", "10M"};
+    c.powers = QStringList {"LOW", "HIGH", "QRP"};
+    c.transmitters = QStringList {"ONE", "UNLIMITED"};
+    c.operators = QStringList {"SINGLE-OP", "MULTI-OP"};
+    c.stations.clear ();
+    c.overlays = QStringList {"", "YOUTH"};
+    c.times = QStringList {"24-HOURS", "12-HOURS"};
+    c.noLocation = true;
+    c.classes = QStringList {"SINGLE-OP|LOW|", "SINGLE-OP|HIGH|", "SINGLE-OP|QRP|", "MULTI-OP|LOW|", "MULTI-OP|HIGH|", "MULTI-OP|QRP|",
+                             "MULTI-OP|LOW|YOUTH", "MULTI-OP|HIGH|YOUTH", "MULTI-OP|QRP|YOUTH"};
+    return c;
+  }
+
   // (2026-12-18, TODO.md 3.-398) whether an operator, a power and an overlay ("" for none) make a category of the contest's rules
   inline bool is_class (Contest const& c, QString const& op, QString const& power, QString const& overlay)
   {

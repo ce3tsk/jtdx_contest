@@ -242,6 +242,9 @@ namespace
   // CE3TSK 2026-10-03: the US licence states (licensestates.h), rebuilt from the FCC's file and published by the project
   char const * const license_url {"https://ce3tsk.com/download/us-license-states.txt"};
   char const * const license_file_name {"us-license-states.txt"};
+  // CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's members (logbook/dmcmembers.h), kept up to date by the club at this address
+  char const * const dmc_url {"https://digitalmodes.club/dmc-members.txt"};
+  char const * const dmc_file_name {"dmc-members.txt"};
 
   // these undocumented flag values when stored in (Qt::UserRole - 1)
   // of a ComboBox item model index allow the item to be enabled or
@@ -537,6 +540,7 @@ private:
       case SpecialOperatingActivity::FT_CHALLENGE: return ui_->rbSpecialOpFTChallenge;
       case SpecialOperatingActivity::FT4_FIELD_DAY: return ui_->rbSpecialOpFT4FieldDay;   // CE3TSK 2026-12-15 (TODO.md 3.-392)
       case SpecialOperatingActivity::FT8_160M: return ui_->rbSpecialOpFT8160m;
+      case SpecialOperatingActivity::DMC_FT8: return ui_->rbSpecialOpDMCFT8;   // CE3TSK 2026-12-29 (TODO.md 3.-445)
       default: return ui_->rbSpecialOpWWDigi;
       }
   }
@@ -680,6 +684,7 @@ private:
   Q_SLOT void on_license_download_push_button_clicked (bool);   // CE3TSK 2026-10-03
   Q_SLOT void on_call3_download_push_button_clicked (bool);   // CE3TSK 2026-10-23 (TODO.md 3.-199)
   Q_SLOT void on_eqsl_download_push_button_clicked (bool);    // CE3TSK 2026-11-23 (TODO.md 3.-283, stage 2)
+  Q_SLOT void on_dmc_download_push_button_clicked (bool);     // CE3TSK 2026-12-29 (TODO.md 3.-445)
   void start_data_file_download (FileDownload&, char const * url, char const * file_name,
                                  QDate (* version_of) (QByteArray const&), QString const& not_that_file);
   void data_file_download_failed (char const * file_name, FileDownload::Failure, QString const& detail);
@@ -808,6 +813,7 @@ private:
   Q_SLOT void on_rbSpecialOpFTChallenge_toggled(bool checked);   /* CE3TSK 2026-11-07 */
   Q_SLOT void on_rbSpecialOpFT4FieldDay_toggled(bool checked);   /* CE3TSK 2026-12-15 (TODO.md 3.-392) */
   Q_SLOT void on_rbSpecialOpFT8160m_toggled(bool checked);
+  Q_SLOT void on_rbSpecialOpDMCFT8_toggled(bool checked);   /* CE3TSK 2026-12-29 (TODO.md 3.-445) */
   Q_SLOT void on_newPotential_check_box_clicked(bool checked);
 
   Q_SLOT void on_eqsluser_edit_textEdited(const QString &arg1);
@@ -886,6 +892,7 @@ private:
   FileDownload license_download_;   // CE3TSK 2026-10-03
   FileDownload call3_download_;     // CE3TSK 2026-10-23 (TODO.md 3.-199)
   FileDownload eqsl_download_;      // CE3TSK 2026-11-23 (TODO.md 3.-283, stage 2): eQSL's member list
+  FileDownload dmc_download_;       // CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's member list
   bool eqsl_members_automatic_ {false};   // (3.-286) the last download started is the program's own (set at each start): its failure on the row, no message box
   QString eqsl_members_error_;            // (3.-286) the last automatic download's failure, worded; "" after a good one
   FileDownload clublog_download_;   // CE3TSK 2026-11-21 (TODO.md 3.-280)
@@ -1401,6 +1408,12 @@ private:
     if ((&Ui::configuration_dialog::newPx_check_box == t.self.box || &Ui::configuration_dialog::newDXCC_check_box == t.self.box)
         && contest_rules_of (activity).prefixCountryMultipliers)
       return (&o == &t.self || &o == &t.band) ? Forced::On : Forced::Off;
+    /* (2026-12-29, TODO.md 3.-445) the DXCC country on each band a multiplier beside the square (the DMC WW FT8): its tier the same way */
+    if (&Ui::configuration_dialog::newDXCC_check_box == t.self.box && contest_rules_of (activity).countryMultipliers)
+      return (&o == &t.self || &o == &t.band) ? Forced::On : Forced::Off;
+    /* and a station counts once in the whole contest: "new call" is new on every band or not at all */
+    if (&Ui::configuration_dialog::newCall_check_box == t.self.box && &o == &t.band && contest_rules_of (activity).oncePerContest)
+      return Forced::Off;
     return o.contest;
   }
   SpecialOpSettings own_settings () const;  // the operator's own set, as the members hold it
@@ -1864,6 +1877,7 @@ QString Configuration::special_op_name () const
     case SpecialOperatingActivity::FT_CHALLENGE: return QString {"FT-Challenge"};
     case SpecialOperatingActivity::FT4_FIELD_DAY: return QString {"FT4-Field-Day"};   // CE3TSK 2026-12-15 (TODO.md 3.-392)
     case SpecialOperatingActivity::FT8_160M: return QString {"160m-FT8"};
+    case SpecialOperatingActivity::DMC_FT8: return QString {"DMC-WW-FT8"};   // CE3TSK 2026-12-29 (TODO.md 3.-445)
     case SpecialOperatingActivity::NONE:
     case SpecialOperatingActivity::NA_VHF:
     case SpecialOperatingActivity::EU_VHF:
@@ -1888,7 +1902,8 @@ QString Configuration::special_op_cq_direction () const
     /* CE3TSK 2026-12-15 (TODO.md 3.-392, decision 1): plain CQ in both - their rules name no word, and every station counts; not "FD",
        the ARRL Field Day's, whose own messages WSJT-X sends in that mode */
     case SpecialOperatingActivity::FT4_FIELD_DAY:
-    case SpecialOperatingActivity::FT8_160M: return QString {};
+    case SpecialOperatingActivity::FT8_160M:
+    case SpecialOperatingActivity::DMC_FT8: return QString {};   // (2026-12-29) "No special contest mode is needed", and anyone counts: plain CQ too
     case SpecialOperatingActivity::NONE:
     case SpecialOperatingActivity::NA_VHF:
     case SpecialOperatingActivity::EU_VHF:
@@ -1910,6 +1925,7 @@ contest_rules::Rules contest_rules_of (Configuration::SpecialOperatingActivity a
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return contest_rules::ft_challenge ();
     case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY: return contest_rules::ft4_field_day ();   // CE3TSK 2026-12-15 (TODO.md 3.-392)
     case Configuration::SpecialOperatingActivity::FT8_160M: return contest_rules::ft8_160m ();
+    case Configuration::SpecialOperatingActivity::DMC_FT8: return contest_rules::dmc_ft8 ();   // CE3TSK 2026-12-29 (TODO.md 3.-445)
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -1942,7 +1958,9 @@ int contest_points (Configuration::SpecialOperatingActivity activity, int distan
        up to about half a percent apart. Two squares the same are 0 km apart and two different ones about 111 km or more (near the poles
        less, never 0), so 0 km is the same square. */
     case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY:
-    case Configuration::SpecialOperatingActivity::FT8_160M: return 0 == distanceKm ? 10 : distanceKm;
+    case Configuration::SpecialOperatingActivity::FT8_160M:
+    /* (2026-12-29, TODO.md 3.-445) and the DMC WW FT8's rule 8, word for word; a member's 50 are added by the call (contestpoints.h dmc_points ()) */
+    case Configuration::SpecialOperatingActivity::DMC_FT8: return 0 == distanceKm ? 10 : distanceKm;
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -1958,14 +1976,17 @@ int contest_points (Configuration::SpecialOperatingActivity activity, int distan
        36 to 119 as ARRL Digi has been since 2026-11-04; no multiplier tier stands above them in this contest.
      the 160m FT8 (decision 2): 1 + one for each full 1000 km, at most 8 - so 51 with LoTW, under the new square's 52 (NewField): a
        new square heads the chain, then the distance, finer than WW Digi's 3000 km steps, under which nearly every 160 m QSO would rank
-       alike. */
-int contest_rank_points (Configuration::SpecialOperatingActivity activity, int distanceKm)
+       alike.
+     the DMC WW FT8 (2026-12-29, TODO.md 3.-445): how many new multipliers first (square, country, DMC station: each adds the whole sum of the
+       points once more), then the 160m's steps of the distance: 9 for each multiplier + 1 to 8 - ranked 36 to 105, from 54 with a multiplier. */
+int contest_rank_points (Configuration::SpecialOperatingActivity activity, int distanceKm, int newMultipliers)
 {
   switch (activity)
     {
     case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY:
       return distanceKm < 0 ? 0 : contest_points (Configuration::SpecialOperatingActivity::ARRL_DIGI, distanceKm);
     case Configuration::SpecialOperatingActivity::FT8_160M: return distanceKm < 0 ? 0 : qMin (8, 1 + distanceKm / 1000);
+    case Configuration::SpecialOperatingActivity::DMC_FT8: return distanceKm < 0 ? 0 : 9 * newMultipliers + qMin (8, 1 + distanceKm / 1000);
     case Configuration::SpecialOperatingActivity::WW_DIGI:
     case Configuration::SpecialOperatingActivity::ARRL_DIGI:
     case Configuration::SpecialOperatingActivity::YBDXPI:
@@ -2017,7 +2038,8 @@ QString contest_grid (QString const& grid, bool fourCharOnly)
 std::vector<Configuration::SpecialOperatingActivity> contests_offered ()
 {
   return {Configuration::SpecialOperatingActivity::WW_DIGI, Configuration::SpecialOperatingActivity::ARRL_DIGI, Configuration::SpecialOperatingActivity::YBDXPI, Configuration::SpecialOperatingActivity::FT_CHALLENGE
-          , Configuration::SpecialOperatingActivity::FT4_FIELD_DAY, Configuration::SpecialOperatingActivity::FT8_160M};   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+          , Configuration::SpecialOperatingActivity::FT4_FIELD_DAY, Configuration::SpecialOperatingActivity::FT8_160M   // CE3TSK 2026-12-15 (TODO.md 3.-392)
+          , Configuration::SpecialOperatingActivity::DMC_FT8};   // CE3TSK 2026-12-29 (TODO.md 3.-445)
 }
 
 /* CE3TSK 2026-11-05 (TODO.md 3.-235): what a contest's Cabrillo file says. Exhaustive switch, no default. */
@@ -2031,6 +2053,7 @@ cabrillo::Contest contest_cabrillo (Configuration::SpecialOperatingActivity acti
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return cabrillo::ft_challenge ();   // CE3TSK 2026-11-07: its exchange has the report too
     case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY: return cabrillo::ft4_field_day ();   // CE3TSK 2026-12-15 (TODO.md 3.-392)
     case Configuration::SpecialOperatingActivity::FT8_160M: return cabrillo::ft8_160m ();
+    case Configuration::SpecialOperatingActivity::DMC_FT8: return cabrillo::dmc_ft8 ();   // CE3TSK 2026-12-29 (TODO.md 3.-445)
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -2043,6 +2066,8 @@ cabrillo::Contest contest_cabrillo (Configuration::SpecialOperatingActivity acti
 contest_score::Score contest_log_score (contest_rules::Rules const& rules, Configuration::SpecialOperatingActivity activity, QList<contest_score::Qso> const& qsos
                                          , CountryDat& countries, QString const& myCall, QString const& myGrid)
 {
+  if (rules.dmcScore)   /* CE3TSK 2026-12-29 (TODO.md 3.-445): from the distance and the call */
+    return contest_qso::dmc_score (qsos, countries, [&] (QString const& g) {return contest_points (activity, grid_distance_km (myGrid, g, true));});
   return rules.prefixCountryMultipliers   /* CE3TSK 2026-11-04: its points come from the call */
     ? contest_qso::ybdxpi_score (qsos, countries, myCall)
     : contest_score::sum (qsos, [&] (QString const& g) {
@@ -2061,6 +2086,7 @@ QString contest_log_slug (Configuration::SpecialOperatingActivity activity)
     case Configuration::SpecialOperatingActivity::FT_CHALLENGE: return QString {"ft-challenge"};
     case Configuration::SpecialOperatingActivity::FT4_FIELD_DAY: return QString {"ft4-field-day"};   // CE3TSK 2026-12-15 (TODO.md 3.-392)
     case Configuration::SpecialOperatingActivity::FT8_160M: return QString {"160m-ft8"};
+    case Configuration::SpecialOperatingActivity::DMC_FT8: return QString {"dmc-ww-ft8"};   // CE3TSK 2026-12-29 (TODO.md 3.-445)
     case Configuration::SpecialOperatingActivity::NONE:
     case Configuration::SpecialOperatingActivity::NA_VHF:
     case Configuration::SpecialOperatingActivity::EU_VHF:
@@ -2608,7 +2634,7 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
   on_countryName_check_box_clicked (countryName_);
 
   // CE3TSK: data file updates - exactly one of complete() or error() arrives per download
-  for (FileDownload * download : {&cty_download_, &lotw_download_, &license_download_, &call3_download_, &eqsl_download_})
+  for (FileDownload * download : {&cty_download_, &lotw_download_, &license_download_, &call3_download_, &eqsl_download_, &dmc_download_})
     {
       connect (download, &FileDownload::complete, this, [this, download] (QString const& file) {
           if (download == &call3_download_)   // (3.-202) the version a download brought, for the label (call3file.h)
@@ -2651,6 +2677,7 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
           data_file_download_failed (download == &cty_download_ ? cty_file_name
                                      : download == &lotw_download_ ? lotw_file_name
                                      : download == &license_download_ ? license_file_name
+                                     : download == &dmc_download_ ? dmc_file_name
                                      : download == &eqsl_download_ ? eqsl_members::file_name : call3_file::file_name, failure, detail);
         });
     }
@@ -3439,6 +3466,7 @@ Radio::convert_dark("#fafbfe",useDarkStyle_),Radio::convert_dark("#dcdef1",useDa
     case SpecialOperatingActivity::FT_CHALLENGE: ui_->rbSpecialOpFTChallenge->setChecked (true); break;
     case SpecialOperatingActivity::FT4_FIELD_DAY: ui_->rbSpecialOpFT4FieldDay->setChecked (true); break;   // CE3TSK 2026-12-15
     case SpecialOperatingActivity::FT8_160M: ui_->rbSpecialOpFT8160m->setChecked (true); break;
+    case SpecialOperatingActivity::DMC_FT8: ui_->rbSpecialOpDMCFT8->setChecked (true); break;   // CE3TSK 2026-12-29
     default: ui_->rbSpecialOpNone->setChecked (true); break;
   }
   next_specialOp_ = specialOp_;
@@ -4019,7 +4047,7 @@ void Configuration::impl::read_settings ()
       stored = legacy ? static_cast<int> (SpecialOperatingActivity::WW_DIGI)
                       : static_cast<int> (SpecialOperatingActivity::NONE);
     }
-    if (stored < 0 || stored > static_cast<int> (SpecialOperatingActivity::FT8_160M)) stored = 0;   // (2026-12-15) the last one offered
+    if (stored < 0 || stored > static_cast<int> (SpecialOperatingActivity::DMC_FT8)) stored = 0;   // (2026-12-29) the last one offered
     specialOp_ = static_cast<SpecialOperatingActivity> (stored);
   }
   /* CE3TSK: SpecialOpGridSaved was the flag of the first interlock, which parked only the
@@ -5623,6 +5651,14 @@ void Configuration::impl::on_license_download_push_button_clicked (bool)   // CE
                             tr ("The downloaded file is not a list of US license states."));
 }
 
+/* CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's member list, for the DMC WW FT8 contest's 50 points. The logs are read again
+   behind it (data_files_updated ()), and the score with them */
+void Configuration::impl::on_dmc_download_push_button_clicked (bool)
+{
+  start_data_file_download (dmc_download_, dmc_url, dmc_file_name, &DmcMembers::version,
+                            tr ("The downloaded file is not the DMC member list."));
+}
+
 /* CE3TSK 2026-10-23 (TODO.md 3.-199, call3file.h): CALL3.TXT from where WSJT-X and WS take theirs. The copy in use is
    kept beside it first, as CALL3_backup.TXT: calls added with Add are in it, and the download replaces the whole file
    (only a good one: a refused or failed download leaves the copy in use as it was) */
@@ -6954,6 +6990,7 @@ void Configuration::impl::update_data_file_labels ()
   show (ui_->cty_file_status_label, ui_->cty_download_push_button, cty_download_, cty_file_name, &CountryDat::ctyVersion);
   show (ui_->lotw_file_status_label, ui_->lotw_download_push_button, lotw_download_, lotw_file_name, &CountryDat::lotwVersion);
   show (ui_->license_file_status_label, ui_->license_download_push_button, license_download_, license_file_name, &LicenseStates::version);
+  show (ui_->dmc_file_status_label, ui_->dmc_download_push_button, dmc_download_, dmc_file_name, &DmcMembers::version);   // CE3TSK 2026-12-29
 
   /* (2026-11-23, TODO.md 3.-283) eQSL's member list: the copy in the log directory alone - none is bundled - its newest
      upload, or none yet. Before CALL3.TXT's row, which returns while its download runs. (3.-286) An automatic download's
@@ -7761,6 +7798,15 @@ void Configuration::impl::on_rbSpecialOpFT8160m_toggled(bool checked)
 {
   if (!checked) return;
   next_specialOp_ = SpecialOperatingActivity::FT8_160M;
+  show_contest_frequencies (next_specialOp_);
+  show_colors_of (next_specialOp_);
+  apply_special_op_lock (true);
+}
+
+void Configuration::impl::on_rbSpecialOpDMCFT8_toggled(bool checked)   // CE3TSK 2026-12-29 (TODO.md 3.-445)
+{
+  if (!checked) return;
+  next_specialOp_ = SpecialOperatingActivity::DMC_FT8;
   show_contest_frequencies (next_specialOp_);
   show_colors_of (next_specialOp_);
   apply_special_op_lock (true);
@@ -9190,6 +9236,11 @@ Configuration::impl::contest_default_frequencies (SpecialOperatingActivity activ
       list << FrequencyList_v2::Item {Frequency {1840000ull}, Modes::FT8, IARURegions::ALL, true};
       for (auto f : {1841000ull, 1842000ull})
         list << FrequencyList_v2::Item {Frequency {f}, Modes::FT8, IARURegions::ALL, false};
+      break;
+    case SpecialOperatingActivity::DMC_FT8:
+      /* CE3TSK 2026-12-29 (TODO.md 3.-445): FT8 alone on its six bands, "the usual FT8 calling frequencies" */
+      for (auto f : {1840000ull, 3573000ull, 7074000ull, 14074000ull, 21074000ull, 28074000ull})
+        list << FrequencyList_v2::Item {Frequency {f}, Modes::FT8, IARURegions::ALL, true};
       break;
     case SpecialOperatingActivity::NONE:
     case SpecialOperatingActivity::NA_VHF:

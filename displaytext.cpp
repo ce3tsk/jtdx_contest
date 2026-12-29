@@ -605,6 +605,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
     int cntryDoubtFrom = -1;
     bool workedOnBand = false;   // CE3TSK 2026-11-04: asked of the log below, for a contest where that QSO scores nothing
     bool newCountryOnBand = false, newPrefixOnBand = false;   // the same: the multipliers of a contest that has those
+    bool newSquareOnBand = false;   // (2026-12-29) and the 4 character square, for the DMC WW FT8
     if (!decodedText->isDebug() && app_mode != "WSPR-2") {
         c_time = decodedText->timeInSeconds();
         if (c_time != 0 && c_time != max_r_time) {
@@ -929,6 +930,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                 workedOnBand = callB4BandMode;
                 newCountryOnBand = !countryB4BandMode;
                 newPrefixOnBand = !pxB4BandMode;
+                newSquareOnBand = !gridB4BandMode;
             }
 
             /* CE3TSK 2026-11-21 (TODO.md 3.-280, QSL_CONFIRMATIONS_PLAN.md D3, D4, D7, D8, D9): a LoTW user worked but not
@@ -1045,8 +1047,18 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                    multiplier (contest_score::sum ()), so it does not head the chain. It may only be a phantom's wrong grid anyway. */
                 /* (2026-12-15, TODO.md 3.-392) or the 4 character square, the 160m FT8's multiplier: matchGrid asked the square (its last
                    argument fieldMultipliers false), and the new square heads the chain as the field does */
-                if ((contest_.fieldMultipliers || contest_.squareMultipliers) && !(contest_.workedRanksLast && workedOnBand) && ((displayNewGrid_ && !gridB4)
-                                || ((displayNewGridBand_ || displayNewGridBandMode_) && !gridB4BandMode))) {
+                /* (2026-12-29, TODO.md 3.-445) where the country is a multiplier beside the square (the DMC WW FT8), a new country on the band goes
+                   to its own tier below: a new country nearly always brings a new square, and its colour would never be seen */
+                bool const countryHeads {contest_.countryMultipliers && newCountryOnBand};
+                /* and a station already worked, on another band too, brings nothing: his country, new on this band, is no new one from him */
+                bool const countrySpent {contest_.countryMultipliers && workedOnBand};
+                /* CE3TSK 2026-12-29 (TODO.md 3.-445, the operator): a station whose call ends in DMC, not yet worked, is a multiplier of its own: in the
+                   new grid's colour too, where neither his country nor his square is new; the tooltip then names the station */
+                bool const dmcStation {contest_.dmcScore && displayNewGrid_ && contest_qso::dmc_station (checkCall)};
+                bool const dmcAlone {dmcStation && gridB4 && gridB4BandMode};
+                if ((contest_.fieldMultipliers || contest_.squareMultipliers) && !countryHeads && !(contest_.workedRanksLast && workedOnBand) && ((displayNewGrid_ && !gridB4)
+                                || ((displayNewGridBand_ || displayNewGridBandMode_) && !gridB4BandMode)
+                                || dmcStation)) {
                     if ((displayPotential_ && std_type == 3) || std_type != 3) {
                         forceBold = true;
                         bgColor = color_NewGrid_;
@@ -1141,7 +1153,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                         else priority = dp::NewITUZBand;
                         new_marker = true;
                     }
-                } else if (displayNewDXCC_ && !countryB4) {
+                } else if (displayNewDXCC_ && !countryB4 && !countrySpent) {
                     if ((displayPotential_ && std_type == 3) || std_type != 3) {
                         forceBold = true;
                         bgColor = color_NewDXCC_;
@@ -1160,7 +1172,7 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                         else priority = dp::NewDXCC;
                         new_marker = true;
                     }
-                } else if ((displayNewDXCCBand_ || displayNewDXCCBandMode_) && !countryB4BandMode) {
+                } else if ((displayNewDXCCBand_ || displayNewDXCCBandMode_) && !countryB4BandMode && !countrySpent) {
                     if ((displayPotential_ && std_type == 3) || std_type != 3) {
                         forceBold = true;
                         bgColor = color_NewDXCCBand_;
@@ -1350,13 +1362,14 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                 case dp::NewField:   // (review) one tier for never worked and new on this band: the band named for the second
                     value = worked = grid.trimmed ().left (contest_.squareMultipliers ? 4 : 2);   // (2026-12-15) the 160m FT8's square
                     if (!(displayNewGrid_ && !gridB4)) {band = displayNewGridBand_; mode = displayNewGridBandMode_;}
+                    if (dmcAlone) value = worked = checkCall;   // (2026-12-29)
                     break;
                 case dp::NewCQZBand: band = displayNewCQZBand_; mode = displayNewCQZBandMode_; Q_FALLTHROUGH ();
                 case dp::NewCQZ: value = countryName.section (',', 3, 3).trimmed (); worked = tr ("CQ zone %1").arg (value); break;
                 case dp::NewITUZBand: band = displayNewITUZBand_; mode = displayNewITUZBandMode_; Q_FALLTHROUGH ();
                 case dp::NewITUZ: value = countryName.section (',', 4, 4).trimmed (); worked = tr ("ITU zone %1").arg (value); break;
                 case dp::NewDXCCBand: band = displayNewDXCCBand_; mode = displayNewDXCCBandMode_; Q_FALLTHROUGH ();
-                case dp::NewDXCC: value = worked = countryName.section (',', 2, 2).trimmed (); break;
+                case dp::NewDXCC: value = worked = logBook.countedCountry (countryName).section (',', 2, 2).trimmed (); break;   // (2026-12-29) the DMC WW FT8's: Sicily is Italy
                 case dp::NewPxBand: band = displayNewPxBand_; mode = displayNewPxBandMode_; Q_FALLTHROUGH ();
                 case dp::NewPx: value = Radio::striped_prefix (Radio::effective_prefix (checkCall)); worked = tr ("prefix %1").arg (value); break;
                 case dp::NewCallBand: band = displayNewCallBand_; mode = displayNewCallBandMode_; Q_FALLTHROUGH ();
@@ -1371,7 +1384,8 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                 if (mode) where << checkMode;
                 where.removeAll (QString {});
                 /* (2026-12-15) the 160m FT8's square at the field's level is told as a new grid, in the words the grid tier has */
-                if (!value.isEmpty ()) tierTip = tierSentence (contest_.squareMultipliers && dp::NewField == level ? int (dp::NewGridBand) : level, value, where.join (' '));
+                if (dmcAlone && dp::NewField == level) tierTip = tr ("New DMC station: %1").arg (value);   // (2026-12-29)
+                else if (!value.isEmpty ()) tierTip = tierSentence (contest_.squareMultipliers && dp::NewField == level ? int (dp::NewGridBand) : level, value, where.join (' '));
                 else workedTip = judged && dp::noNewTier (priority)   // (review) where a tier could be drawn at all: else a new
                                  && ((displayPotential_ && std_type == 3) || std_type != 3 || otherMessagesMarker_);   // one goes unseen
                 /* CE3TSK 2026-11-22 (TODO.md 3.-280, D12; the operator: "only if the call sign appears as worked considering
@@ -1675,10 +1689,16 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
            still counts 1 point, ZZ00 in the contest log. */
         int const km {grid_distance_km (myGrid_, grid, true)};
         contestPts = contest_points (specialOp_, km);
+        /* CE3TSK 2026-12-29 (TODO.md 3.-445): the DMC WW FT8: 50 more for a member; and what the QSO would add to the multipliers on this band */
+        int newMultipliers = 0;
+        if (contest_.dmcScore) {
+            contestPts = contest_qso::dmc_points (contestPts, logBook.isDmcMember (checkCall));
+            newMultipliers = (newSquareOnBand ? 1 : 0) + (newCountryOnBand ? 1 : 0) + (contest_qso::dmc_station (checkCall) ? 1 : 0);
+        }
         /* (2026-11-04, the operator) a station already worked on the band: his points are shown, the rank alone falls, "simply because it was answered before" */
         if (contestPts > 0 && !(contest_.workedRanksLast && workedOnBand)) {
             /* (2026-12-15, TODO.md 3.-392) the rank by the contest's scale: the points, or where a point is a kilometre a step of the distance */
-            int const pp = dp::ContestPointsBase + 2 * contest_rank_points (specialOp_, km) + (lotw.isEmpty () ? 0 : 1);
+            int const pp = dp::ContestPointsBase + 2 * contest_rank_points (specialOp_, km, newMultipliers) + (lotw.isEmpty () ? 0 : 1);
             if (pp > priority) priority = pp;
         }
     }

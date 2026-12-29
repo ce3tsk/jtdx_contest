@@ -1043,6 +1043,10 @@ Format:
         <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
         <translation>JTDX_contest działa jako administrator, więc każdy uruchamiany przez niego TQSL też - TQSL nie może tak działać i pyta, czy kontynuować. Zamknij JTDX_contest i uruchom go ponownie ze skrótu, nie jako administrator. Jeśli musi działać jako administrator (może tego wymagać OmniRig), wybierz zamiast tego raz w TQSL „Zawsze zezwalaj na uruchamianie jako administrator”.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC member list.</source>
+        <translation>Pobrany plik nie jest listą członków DMC.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -3254,6 +3258,10 @@ Format:
         <location filename="../displaytext.cpp"/>
         <source>Confirmed in LoTW already? The program downloads your confirmations from LoTW itself every 12 hours: a QSL received since the last download shows after the next one.</source>
         <translation>Już potwierdzone w LoTW? Program co 12 godzin pobiera twoje potwierdzenia bezpośrednio z LoTW: QSL otrzymany po ostatnim pobraniu pojawi się po następnym.</translation>
+    </message>
+    <message>
+        <source>New DMC station: %1</source>
+        <translation>Nowa stacja DMC: %1</translation>
     </message>
 </context>
 <context>
@@ -12836,6 +12844,22 @@ Tylko QSO zapisane od teraz: starsze podpisz w samym TQSL przyciskiem „Podpisz
         <location filename="../Configuration.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Zawody 160m FT8 International, tylko FT8, na 160 m. Zwykłe QSO: twój lokator w Tx1, potem raporty sygnału, dlatego Pomiń Tx 1 jest wyłączone i nie można go włączyć. QSO jest warte 1 punkt za każdy km między środkami dwóch 4-znakowych kwadratów lokatora, a w tym samym kwadracie 10 punktów. Stacja liczy się raz w całych zawodach. Mnożnikiem jest 4-znakowy kwadrat lokatora, każdy raz w całych zawodach.&lt;/p&gt;&lt;p&gt;Gdy to jest wybrane, wyróżnianie lokatorów poniżej jest ustawione na według pasma dla 4-znakowego kwadratu lokatora i nie można go zmienić ręcznie. Twoje własne ustawienia zostaną przywrócone po powrocie do Brak.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC WW FT8 contest</source>
+        <translation>Zawody DMC WW FT8</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Zawody DMC WW FT8 klubu Digital Modes Club, tylko FT8, na 160, 80, 40, 20, 15 i 10 m. Zwykłe QSO: twój lokator w Tx1, potem raporty sygnału, dlatego Pomiń Tx 1 jest wyłączone i nie można go włączyć. QSO jest warte 1 punkt za każdy km między środkami dwóch 4-znakowych kwadratów lokatora, a w tym samym kwadracie 10 punktów. QSO z członkiem klubu jest warte o 50 punktów więcej. Stacja liczy się raz w całych zawodach, niezależnie od pasma. Mnożnikami, każdy raz na pasmo, są 4-znakowe kwadraty lokatora, kraje DXCC i stacje, których znak kończy się na DMC.&lt;/p&gt;&lt;p&gt;Listę członków aktualizuje się w Ustawienia &gt; Ogólne &gt; Pliki danych.&lt;/p&gt;&lt;p&gt;Gdy to jest wybrane, wyróżnianie lokatorów i DXCC poniżej jest ustawione na według pasma, nowe znaki są wyróżniane raz dla wszystkich pasm i niczego z tego nie można zmienić ręcznie. Twoje własne ustawienia zostaną przywrócone po powrocie do Brak.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC members:</source>
+        <translation>Członkowie DMC:</translation>
+    </message>
+    <message>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
+        <translation>Pobierz z digitalmodes.club najnowszą listę członków klubu Digital Modes Club. W zawodach DMC WW FT8 QSO z członkiem jest warte o 50 punktów więcej. Klub uzupełnia listę, gdy przybywa członków, więc pobierz ją ponownie krótko przed zawodami.</translation>
     </message>
 </context>
 <context>

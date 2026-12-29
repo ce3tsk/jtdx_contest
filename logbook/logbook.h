@@ -32,6 +32,9 @@ public:
               bool translatedCountryNames = false);
     CountryDat* countryData ();   /* CE3TSK: to share with a contest logbook */
     QList<contest_score::Qso> contestQsos ();   /* CE3TSK: for the contest score */
+    /* CE3TSK 2026-12-29 (TODO.md 3.-445): the DMC WW FT8's log, before init (), see adif.h; matchDXCC () then asks the DXCC entity */
+    void oncePerContest (bool on) {_oncePerContest = on; _log.oncePerContest (on);}
+    QString countedCountry (QString const& country) {return _oncePerContest ? countries ().dxcc (country) : country;}   // the country such a log counts
     /* CE3TSK 2026-11-22 (TODO.md 3.-280, the operator): for the book beside the confirmations (Club Log's LoTW QSLs) -
        they judge only the QSOs they can hold. Club Log has only what its LoTW Sync fetched, by hand now and then, so the
        newest confirmed QSO's day is as far as they surely reach: every QSO of `log` from that day on is taken HERE, in
@@ -87,6 +90,7 @@ public:
     /* CE3TSK 2026-10-03: the state of the call's US licence (CountryDat::licenseState), "" when it has none */
     QString licenseState (QString const& call) {return countries ().licenseState (call);}
     bool isContestMember (QString const& call) {return countries ().isMember (call);}   /* CE3TSK 2026-11-04: the YBDXPI members */
+    bool isDmcMember (QString const& call) {return countries ().isDmcMember (call);}   /* CE3TSK 2026-12-29: the Digital Modes Club's */
     void matchPX(/*in*/ const QString call,
               /*out*/ QString &countryName,
                       bool &WorkedBefore,
@@ -113,6 +117,7 @@ private:
    CountryDat* _shared = nullptr;                        /* CE3TSK */
    CountryDat& countries () { return _shared ? *_shared : _countries; }
    ADIF _log;
+   bool _oncePerContest = false;   /* CE3TSK 2026-12-29 */
 };
 
 #endif // LOGBOOK_H

@@ -50,6 +50,11 @@ class ADIF
         /* CE3TSK: contest scoring (contestscore.h). This log holds only contest QSOs: all of them,
            the oldest first for each call, for the score to tell which count. */
         QList<contest_score::Qso> contestQsos () const;
+        /* CE3TSK 2026-12-29 (TODO.md 3.-445): a contest where a station counts once whatever the band (the DMC WW FT8), set before load ():
+           only a QSO the score counts (contest_score::counted ()) marks its call, country and square as worked. A repeat on another band
+           brings no multiplier, and marked it would hide a real one there; a QSO with no square or on a band the contest does not use
+           scores nothing, and marked it would hide the station's first valid one (the code review). The country is the DXCC one. */
+        void oncePerContest (bool on) {_oncePerContest = on;}
         /* CE3TSK 2026-11-22 (TODO.md 3.-280): the newest QSO's day as QSO_DATE gives it ("yyyyMMdd"), "" for none; and
            every QSO of `from` on that day or later added here, as add () adds one (the number added) */
         QString newestDate () const;
@@ -93,6 +98,8 @@ class ADIF
 
         QHash<QString, int> _counts;
         QMultiHash<QString, QSO> _data;
+        bool _oncePerContest = false;   /* CE3TSK 2026-12-29 (TODO.md 3.-445): see oncePerContest () */
+        bool bringsMultipliers (QSO const&) const;   // asked before the QSO is in _data
         QHash<QString, int> _cqzWorked;
         QHash<QString, int> _ituzWorked;
         QHash<QString, int> _countriesWorked;

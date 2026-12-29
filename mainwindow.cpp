@@ -8516,6 +8516,7 @@ void MainWindow::openContestLog (QString const& want, bool reload)
   m_contestLogFile = want;
   if (!want.isEmpty () && (reload || changed))
     {
+      m_contestLog.oncePerContest (m_contest.oncePerContest);   // CE3TSK 2026-12-29 (TODO.md 3.-445): which QSOs mark a multiplier as worked
       m_contestLog.init (m_config.callNotif () ? m_config.my_callsign () : "",
                          m_config.gridNotif () ? m_config.my_grid () : "",
                          m_config.timeFrom (), want, m_logBook.countryData ());
@@ -10145,6 +10146,7 @@ void MainWindow::process_Auto()
         namespace dp = decode_priority;
         if (m_contest.prefixCountryMultipliers && prio >= dp::ContestCountry) StrPriority = " New DXCC on band ";   /* (TODO.md 3.-232) */
         else if (m_contest.prefixCountryMultipliers && prio >= dp::ContestPrefix) StrPriority = " New prefix on band ";
+        else if (prio >= dp::NewField && m_contest.countryMultipliers) StrPriority = " New multiplier ";   /* (2026-12-29) the DMC WW FT8: a square, a country or a DMC station */
         else if (prio >= dp::NewField && m_contest.squareMultipliers) StrPriority = " New Grid Square ";   /* (2026-12-15) the 160m FT8's multiplier */
         else if (prio >= dp::NewField && (m_contest.fieldMultipliers || !m_contest.running)) StrPriority = " New Grid Field "; /* CE3TSK: WW Digi multiplier; ARRL Digi's points go past it */
         /* (2026-12-15) where a point is a kilometre, the rank's step (contest_rank_points ()), not the points */
@@ -13299,6 +13301,9 @@ void MainWindow::on_logQSOButton_clicked()
      a contest whose points come from the call asks here, for the call being logged. A QSO with no grid scores nothing. */
   /* (2026-11-07, TODO.md 3.-231) a contest where a QSO with no grid still counts: from the grid logged, which may not be the box's, and 1 with none */
   int const pointsLogged = m_contest.missingGridScores ? m_config.special_op_points (grid_distance_km (m_config.my_grid (), hisGridLogged, true))
+    /* (2026-12-29, TODO.md 3.-445) the DMC WW FT8: the distance to the grid logged, and a member's 50 */
+    : m_contest.dmcScore ? contest_qso::dmc_points (m_config.special_op_points (grid_distance_km (m_config.my_grid (), hisGridLogged, true))
+                                                    , m_contestLog.isDmcMember (m_hisCall))
     : !m_contest.prefixCountryMultipliers ? m_dxPoints
     : hisGridLogged.length () < 4 ? 0
     : contest_qso::ybdxpi_points_of (*m_contestLog.countryData (), m_hisCall, m_config.my_callsign ());

@@ -443,7 +443,7 @@ void ExportCabrillo::updateSelection ()
   LogFile const& f = logs_[shown_];
   selection_ = cabrillo::select (f.log.records, call_->currentText ());
   auto const rules = contest_rules_of (f.activity);
-  noClaim_ = rules.prefixCountryMultipliers && !countries_->loaded ();   // the points come from the country, and in WSPR the program has not read cty.dat: no claim rather than 0
+  noClaim_ = (rules.prefixCountryMultipliers || rules.countryMultipliers) && !countries_->loaded ();   // the points come from the country, and in WSPR the program has not read cty.dat: no claim rather than 0
   auto const score = contest_log_score (rules, f.activity, cabrillo::score_qsos (selection_.qsos), *countries_, call_->currentText (), cabrillo::own_grid (selection_.qsos));
   loading_ = true;
   claimed_->setText (selection_.qsos.isEmpty () || noClaim_ ? QString {} : QString::number (score.total ()));

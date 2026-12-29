@@ -80,12 +80,13 @@ public:
 
   /* CE3TSK: special operating activity, selected on the Special operating tab. The full
      WSJT-X set is declared so that stored values keep their meaning if more are
-     implemented later; NONE, WW_DIGI, ARRL_DIGI, YBDXPI, FT_CHALLENGE, FT4_FIELD_DAY and FT8_160M are offered in the dialog today,
+     implemented later; NONE, WW_DIGI, ARRL_DIGI, YBDXPI, FT_CHALLENGE, FT4_FIELD_DAY, FT8_160M and DMC_FT8 are offered in the dialog today,
      the rest are shown disabled. Stored as an integer, so do not renumber existing entries. FIELD_DAY is WSJT-X's, the ARRL Field Day;
-     FT4_FIELD_DAY is the FT4 Field Day International contest (2026-12-15, TODO.md 3.-392), and FT8_160M the 160m FT8 International contest. */
+     FT4_FIELD_DAY is the FT4 Field Day International contest (2026-12-15, TODO.md 3.-392), and FT8_160M the 160m FT8 International contest;
+     DMC_FT8 the Digital Modes Club's DMC WW FT8 contest (2026-12-29, TODO.md 3.-445). */
   enum class SpecialOperatingActivity {NONE = 0, NA_VHF = 1, EU_VHF = 2, FIELD_DAY = 3,
                                        RTTY = 4, WW_DIGI = 5, ARRL_DIGI = 6, YBDXPI = 7, FT_CHALLENGE = 8,
-                                       FT4_FIELD_DAY = 9, FT8_160M = 10};
+                                       FT4_FIELD_DAY = 9, FT8_160M = 10, DMC_FT8 = 11};
 
   explicit Configuration (QNetworkAccessManager * network_manager, QSettings * settings, QWidget * parent = nullptr);
   ~Configuration ();
@@ -536,8 +537,9 @@ Q_DECLARE_METATYPE (Configuration::Type2MsgGen);
 int contest_points (Configuration::SpecialOperatingActivity, int distanceKm);
 /* CE3TSK 2026-12-15 (TODO.md 3.-392): what the rank reads of a QSO's distance - the points where they are small (every contest before
    these two), a scale of its own where a point is a kilometre (the FT4 Field Day, the 160m FT8): the rank is ContestPointsBase + 2 x this
-   (priorities.h), and kilometres would pass every tier, a new square too */
-int contest_rank_points (Configuration::SpecialOperatingActivity, int distanceKm);
+   (priorities.h), and kilometres would pass every tier, a new square too. (2026-12-29) newMultipliers: how many multipliers the QSO would
+   bring, where a contest ranks by them (the DMC WW FT8, up to three: square, country, DMC station) */
+int contest_rank_points (Configuration::SpecialOperatingActivity, int distanceKm, int newMultipliers = 0);
 /* (2026-12-15) the digits of the largest points the contest gives, the antipodes': the points tag's width */
 int contest_points_digits (Configuration::SpecialOperatingActivity);
 /* CE3TSK 2026-11-03: the row of contestrules.h for an activity */

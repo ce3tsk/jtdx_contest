@@ -1043,6 +1043,10 @@ Format:
         <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
         <translation>JTDX_contest läuft als Administrator, und damit auch jedes TQSL, das es startet - TQSL darf so nicht laufen und fragt, ob es weitermachen soll. Schließen Sie JTDX_contest und starten Sie es erneut über seine Verknüpfung, nicht als Administrator. Muss es als Administrator laufen (OmniRig kann das verlangen), wählen Sie stattdessen einmal in TQSL „Immer als Administrator ausführen“.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC member list.</source>
+        <translation>Die heruntergeladene Datei ist nicht die DMC-Mitgliederliste.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -3254,6 +3258,10 @@ Format:
         <location filename="../displaytext.cpp"/>
         <source>Confirmed in LoTW already? The program downloads your confirmations from LoTW itself every 12 hours: a QSL received since the last download shows after the next one.</source>
         <translation>Schon in LoTW bestätigt? Das Programm lädt Ihre Bestätigungen alle 12 Stunden direkt von LoTW herunter: eine seit dem letzten Download eingegangene QSL erscheint nach dem nächsten.</translation>
+    </message>
+    <message>
+        <source>New DMC station: %1</source>
+        <translation>Neue DMC-Station: %1</translation>
     </message>
 </context>
 <context>
@@ -12835,6 +12843,22 @@ Nur QSOs, die ab jetzt geloggt werden: ältere signieren Sie in TQSL selbst mit 
         <location filename="../Configuration.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International Contest, nur FT8, auf 160 m. Das normale QSO: Ihr Locator in Tx1, danach die Rapporte, daher ist 'Tx 1 überspringen' aus und lässt sich nicht einschalten. Ein QSO zählt 1 Punkt je km zwischen den Mittelpunkten der beiden vierstelligen Locator-Quadrate, im selben Quadrat 10 Punkte. Eine Station zählt einmal im ganzen Contest. Der Multiplikator ist das vierstellige Locator-Quadrat, jedes einmal im ganzen Contest.&lt;/p&gt;&lt;p&gt;Solange dies gewählt ist, steht die Locator-Hervorhebung unten fest auf 'je Band' für das vierstellige Locator-Quadrat und kann nicht von Hand geändert werden. Ihre eigenen Einstellungen werden wiederhergestellt, sobald Sie auf Keiner zurückschalten.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC WW FT8 contest</source>
+        <translation>DMC WW FT8 Contest</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 Contest des Digital Modes Club, nur FT8, auf 160, 80, 40, 20, 15 und 10 m. Das normale QSO: Ihr Locator in Tx1, danach die Rapporte, daher ist 'Tx 1 überspringen' aus und lässt sich nicht einschalten. Ein QSO zählt 1 Punkt je km zwischen den Mittelpunkten der beiden vierstelligen Locator-Quadrate, im selben Quadrat 10 Punkte. Ein QSO mit einem Clubmitglied zählt 50 Punkte mehr. Eine Station zählt einmal im ganzen Contest, gleich auf welchem Band. Die Multiplikatoren, jeder einmal je Band, sind die vierstelligen Locator-Quadrate, die DXCC-Länder und die Stationen, deren Rufzeichen auf DMC endet.&lt;/p&gt;&lt;p&gt;Die Mitgliederliste wird unter Einstellungen &gt; Allgemein &gt; Datendateien aktualisiert.&lt;/p&gt;&lt;p&gt;Solange dies gewählt ist, steht die Hervorhebung von Locator und DXCC unten fest auf 'je Band', neue Rufzeichen werden einmal für alle Bänder hervorgehoben, und nichts davon kann von Hand geändert werden. Ihre eigenen Einstellungen werden wiederhergestellt, sobald Sie auf Keiner zurückschalten.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC members:</source>
+        <translation>DMC-Mitglieder:</translation>
+    </message>
+    <message>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
+        <translation>Die neueste Mitgliederliste des Digital Modes Club von digitalmodes.club herunterladen. Im DMC WW FT8 Contest zählt ein QSO mit einem Mitglied 50 Punkte mehr. Der Club ergänzt die Liste, sobald Mitglieder beitreten; laden Sie sie daher kurz vor dem Contest noch einmal herunter.</translation>
     </message>
 </context>
 <context>

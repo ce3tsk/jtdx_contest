@@ -1,7 +1,7 @@
 # JTDX\_CONTEST by CE3TSK
 
 A fork of **JTDX v2.2.159** (itself derived from **WSJT-X**) with an enhanced FT8
-and rebuilt FT4 decoder, and built-in support for the **WW Digi, ARRL Digi, YBDXPI FT8, International FT Challenge, FT4 Field Day International and 160m FT8 International contests**.
+and rebuilt FT4 decoder, and built-in support for the **WW Digi, ARRL Digi, YBDXPI FT8, International FT Challenge, FT4 Field Day International, 160m FT8 International and DMC WW FT8 contests**.
 The GUI has been repaired throughout and the dark style now works.
 
 Designed, built and measured by **Tihomir Sokcevic, CE3TSK** — Santiago de Chile,
@@ -200,31 +200,32 @@ tiers already rank by distance bracket).
 
 come from it. Contest frequencies kept apart from the everyday band plan.
 
-### ARRL Digi, YBDXPI FT8, International FT Challenge, FT4 Field Day International and 160m FT8 International contests (Settings → Contest)
+### ARRL Digi, YBDXPI FT8, International FT Challenge, FT4 Field Day International, 160m FT8 International and DMC WW FT8 contests (Settings → Contest)
 
-Five more contests on the same switch. ARRL Digi and YBDXPI have the same 4-character grid exchange as WW Digi;
-the International FT Challenge, the FT4 Field Day International and the 160m FT8 International have the normal FT8 or
+Six more contests on the same switch. ARRL Digi and YBDXPI have the same 4-character grid exchange as WW Digi;
+the International FT Challenge, the FT4 Field Day International, the 160m FT8 International and the DMC WW FT8 have the normal FT8 or
 FT4 QSO, the grid in Tx1 and then the signal reports. Each has its own log, its own frequency list and its own score.
 
-| | WW Digi | ARRL Digi | YBDXPI FT8 | FT Challenge | FT4 Field Day | 160m FT8 |
-|---|---|---|---|---|---|---|
-| Modes | FT8, FT4 | FT8, FT4 | FT8 | FT8, FT4, on 80-10 m | FT4, on 160-10 m | FT8, on 160 m |
-| Exchange | the grid | the grid | the grid | the grid in Tx1, then reports; *Skip Tx1* off | as the FT Challenge | as the FT Challenge |
-| CQ | `CQ WW` | `CQ TEST` | `CQ WW` | plain `CQ` | plain `CQ` | plain `CQ` |
-| QSO points | 1 + km/3000 | 1 + 1 for each started 500 km | member 5, own country 1, own continent 2, another 3 | 1 + km/3000, 1 with no grid | 1 a km, 10 in the same square | 1 a km, 10 in the same square |
-| Multipliers | the 2-character field, per band | none | the WPX prefix and the DXCC country, per band | the 2-character field, per band | none | the 4-character square, once in the contest |
-| Autoselect prefers | a new field, then points | the most points | a new DXCC, a new prefix, then points | a new field, then points | the farthest, in 500 km steps | a new square, then the farthest, in 1000 km steps |
+| | WW Digi | ARRL Digi | YBDXPI FT8 | FT Challenge | FT4 Field Day | 160m FT8 | DMC WW FT8 |
+|---|---|---|---|---|---|---|---|
+| Modes | FT8, FT4 | FT8, FT4 | FT8 | FT8, FT4, on 80-10 m | FT4, on 160-10 m | FT8, on 160 m | FT8, on 160-10 m |
+| Exchange | the grid | the grid | the grid | the grid in Tx1, then reports; *Skip Tx1* off | as the FT Challenge | as the FT Challenge | as the FT Challenge |
+| CQ | `CQ WW` | `CQ TEST` | `CQ WW` | plain `CQ` | plain `CQ` | plain `CQ` | plain `CQ` |
+| QSO points | 1 + km/3000 | 1 + 1 for each started 500 km | member 5, own country 1, own continent 2, another 3 | 1 + km/3000, 1 with no grid | 1 a km, 10 in the same square | 1 a km, 10 in the same square | 1 a km, 10 in the same square, 50 more with a club member |
+| Multipliers | the 2-character field, per band | none | the WPX prefix and the DXCC country, per band | the 2-character field, per band | none | the 4-character square, once in the contest | the 4-character square, the DXCC country and each station whose call ends in DMC, per band |
+| Autoselect prefers | a new field, then points | the most points | a new DXCC, a new prefix, then points | a new field, then points | the farthest, in 500 km steps | a new square, then the farthest, in 1000 km steps | the most new multipliers, then the farthest, in 1000 km steps |
 
 The distance is the program's own, between the centres of the 4-character squares; the FT4 Field Day's and the 160m's
 rules measure on a sphere, so their organisers' figure can differ by a few kilometres a QSO. Their organisers score the logs.
 
-In all six a QSO under way finishes first, up to the sequencing counters in Settings, which a contest holds on and
+In all seven a QSO under way finishes first, up to the sequencing counters in Settings, which a contest holds on and
 greyed at 4, 4, 5 and 4; yours come back afterwards. A station that keeps calling CQ is given up by its counter too,
 whatever its points. A station already worked
 on the band keeps its points on the screen but ranks below every new call, since it adds nothing to the score.
 *AnsB4* stays on and *Hide FT contest messages* off while a contest runs; both come back as they were afterwards.
 Each contest has its own notification colours, starting at the recommended ones; yours come back when you switch it off.
-The YBDXPI member list is bundled with the program. File > Export Cabrillo log... writes a contest's log as the file its sponsors ask for: every QSO in the log, the organisers doing the checking, the end of each QSO as its time, and says what it could not include and why.
+In the DMC WW FT8 a station counts once in the contest, whatever the band: worked on one band, it ranks last on every other.
+The YBDXPI and Digital Modes Club member lists are bundled with the program; the club's is updated with a button in Settings > General > Data files. File > Export Cabrillo log... writes a contest's log as the file its sponsors ask for: every QSO in the log, the organisers doing the checking, the end of each QSO as its time, and says what it could not include and why.
 In the FT Challenge a station that sends no grid still counts, for 1 point: its contest log says `ZZ00` for the grid, as the
 contest asks, and the everyday log stays without one. Its Cabrillo file carries the reports with the grids, and offers the
 Classic overlay.

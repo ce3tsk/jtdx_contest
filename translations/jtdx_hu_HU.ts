@@ -1043,6 +1043,10 @@ Formátum:
         <source>JTDX_contest runs as Administrator, so each TQSL it starts does too - TQSL must not run that way and asks whether to go on. Close JTDX_contest and start it again from its shortcut, not as Administrator. If it must run as Administrator (OmniRig may need that), choose "Always allow running as Administrator" in TQSL once instead.</source>
         <translation>A JTDX_contest rendszergazdaként fut, így minden általa indított TQSL is - a TQSL nem futhat így, és megkérdezi, folytassa-e. Zárja be a JTDX_contest programot, és indítsa újra a parancsikonjáról, ne rendszergazdaként. Ha rendszergazdaként kell futnia (az OmniRig megkövetelheti), válassza inkább egyszer a TQSL-ben az „Always allow running as Administrator” lehetőséget.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC member list.</source>
+        <translation>A letöltött fájl nem a DMC taglistája.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -3254,6 +3258,10 @@ Formátum:
         <location filename="../displaytext.cpp"/>
         <source>Confirmed in LoTW already? The program downloads your confirmations from LoTW itself every 12 hours: a QSL received since the last download shows after the next one.</source>
         <translation>Már visszaigazolva a LoTW-ben? A program 12 óránként közvetlenül a LoTW-ről tölti le a visszaigazolásokat: az utolsó letöltés óta érkezett QSL a következő után jelenik meg.</translation>
+    </message>
+    <message>
+        <source>New DMC station: %1</source>
+        <translation>Új DMC-állomás: %1</translation>
     </message>
 </context>
 <context>
@@ -12831,6 +12839,22 @@ Csak a mostantól naplózott QSO-k: a régebbieket magában a TQSL-ben írja al�
         <location filename="../Configuration.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International contest, FT8 only, on 160 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, and 10 points in the same square. A station counts once in the contest. The multiplier is the 4 character grid square, each once in the contest.&lt;/p&gt;&lt;p&gt;While this is selected the grid highlighting below is set to per band on the 4 character grid square, and cannot be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;160m FT8 International verseny, csak FT8, a 160 m-es sávon. A szokásos QSO: a saját lokátor a Tx1-ben, utána a jelentések, ezért az Ugrás Tx 1 ki van kapcsolva, és nem kapcsolható be. Egy QSO kilométerenként 1 pontot ér a két 4 karakteres lokátornégyzet középpontja között, ugyanabban a négyzetben 10 pontot. Egy állomás az egész versenyben egyszer számít. A szorzó a 4 karakteres lokátornégyzet, mindegyik egyszer az egész versenyben.&lt;/p&gt;&lt;p&gt;Amíg ez van kiválasztva, az alábbi lokátorkiemelés sávonkéntire van állítva a 4 karakteres lokátornégyzeten, és kézzel nem módosítható. A saját beállításai visszaállnak, amikor visszavált a Nincs értékre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC WW FT8 contest</source>
+        <translation>DMC WW FT8 verseny</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A Digital Modes Club DMC WW FT8 versenye, csak FT8, a 160, 80, 40, 20, 15 és 10 m-es sávon. A szokásos QSO: a saját lokátor a Tx1-ben, utána a jelentések, ezért az Ugrás Tx 1 ki van kapcsolva, és nem kapcsolható be. Egy QSO kilométerenként 1 pontot ér a két 4 karakteres lokátornégyzet középpontja között, ugyanabban a négyzetben 10 pontot. Egy klubtaggal folytatott QSO 50 ponttal többet ér. Egy állomás az egész versenyben egyszer számít, sávtól függetlenül. A szorzók, mindegyik sávonként egyszer, a 4 karakteres lokátornégyzetek, a DXCC-országok és azok az állomások, amelyek hívójele DMC-re végződik.&lt;/p&gt;&lt;p&gt;A taglista itt frissíthető: Beállítások &gt; Általános &gt; Adatfájlok.&lt;/p&gt;&lt;p&gt;Amíg ez van kiválasztva, az alábbi lokátor- és DXCC-kiemelés sávonkéntire van állítva, az új hívójelek az összes sávra egyszer vannak kiemelve, és ezek kézzel nem módosíthatók. A saját beállításai visszaállnak, amikor visszavált a Nincs értékre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>DMC members:</source>
+        <translation>DMC-tagok:</translation>
+    </message>
+    <message>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
+        <translation>A Digital Modes Club legújabb taglistájának letöltése a digitalmodes.club oldalról. A DMC WW FT8 versenyen egy taggal folytatott QSO 50 ponttal többet ér. A klub új tagok belépésekor frissíti a listát, ezért röviddel a verseny előtt töltse le újra.</translation>
     </message>
 </context>
 <context>

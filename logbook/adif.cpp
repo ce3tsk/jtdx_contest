@@ -127,18 +127,22 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
                 q.gridsquare = adif_read_gridsquare (_extractField(record,"GRIDSQUARE:"));   /* CE3TSK 2026-11-07: ZZ00 is no grid */
                 q.name = _extractField(record,"NAME:");
                 if (!q.call.isEmpty ()) {
+                    bool const brings {bringsMultipliers (q)};   /* CE3TSK 2026-12-29 */
                     _data.insert(q.call,q);
-                    _callsWorked.insert(q.call,_callsWorked.value(q.call,0)+1);
-                    _callsbandWorked.insert(q.call+q.band,_callsbandWorked.value(q.call+q.band,0)+1);
-                    _callsmodeWorked.insert(q.call+q.mode,_callsmodeWorked.value(q.call+q.mode,0)+1);
-                    _callsbandmodeWorked.insert(q.call+q.band+q.mode,_callsbandmodeWorked.value(q.call+q.band+q.mode,0)+1);
+                    if (brings) {   /* CE3TSK 2026-12-29: worked by a QSO that counts, see adif.h */
+                        _callsWorked.insert(q.call,_callsWorked.value(q.call,0)+1);
+                        _callsbandWorked.insert(q.call+q.band,_callsbandWorked.value(q.call+q.band,0)+1);
+                        _callsmodeWorked.insert(q.call+q.mode,_callsmodeWorked.value(q.call+q.mode,0)+1);
+                        _callsbandmodeWorked.insert(q.call+q.band+q.mode,_callsbandmodeWorked.value(q.call+q.band+q.mode,0)+1);
+                    }
                     _pxsWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call)), _pxsWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call)),0)+1);
                     _pxsbandWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band, _pxsbandWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band,0)+1);
                     _pxsmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode, _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode,0)+1);
                     _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode, _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode,0)+1);
                     _counts.insert(q.mode,_counts.value(q.mode,0)+1);
                     QString country = _countries.find(q.call);
-                    if (!country.isEmpty ()) { //  country was found
+                    if (_oncePerContest) country = _countries.dxcc (country);   /* CE3TSK 2026-12-29 */
+                    if (brings && !country.isEmpty ()) { //  country was found
                         QStringList items = country.split(',');
                         _countriesWorked.insert(items[0]+','+items[1]+','+items[2], _countriesWorked.value(items[0]+','+items[1]+','+items[2],0)+1);
                         _countriesbandWorked.insert(items[0]+','+items[1]+','+items[2]+q.band, _countriesbandWorked.value(items[0]+','+items[1]+','+items[2]+q.band,0)+1);   /* CE3TSK: its own count (review) */
@@ -154,7 +158,7 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
                         _ituzbandmodeWorked.insert(items[4]+q.band+q.mode,_ituzbandmodeWorked.value(items[4]+q.band+q.mode,0)+1);
                         addState (items[1], q.call, q.gridsquare, q.band, q.mode);   /* CE3TSK: Worked All States */
                     }
-                    if (q.gridsquare.length() > 3) { // grid exists
+                    if (brings && q.gridsquare.length() > 3) { // grid exists
                         _gridsWorked.insert(q.gridsquare.left(4).toUpper(),_gridsWorked.value(q.gridsquare.left(4).toUpper(),0)+1);
                         _gridsbandWorked.insert(q.gridsquare.left(4).toUpper()+q.band,_gridsbandWorked.value(q.gridsquare.left(4).toUpper()+q.band,0)+1);
                         _gridsmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.mode,_gridsmodeWorked.value(q.gridsquare.left(4).toUpper()+q.mode,0)+1);
@@ -204,6 +208,16 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
 }
 
 
+/* CE3TSK 2026-12-29 (TODO.md 3.-445): see adif.h - every QSO, but in a contest that counts a station once the first that counts alone */
+bool ADIF::bringsMultipliers (QSO const& q) const
+{
+    if (!_oncePerContest) return true;
+    auto const counts = [] (QSO const& x) {return contest_score::is_square (x.gridsquare) && contest_score::is_contest_band (x.band);};
+    if (!counts (q)) return false;
+    for (auto const& before : _data.values (q.call)) if (counts (before)) return false;
+    return true;
+}
+
 void ADIF::add(const QString call, const QString band, const QString mode, const QString date, const QString gridsquare, const QString name)
 {
     QSO q;
@@ -217,18 +231,22 @@ void ADIF::add(const QString call, const QString band, const QString mode, const
     q.date = date;
     q.gridsquare = gridsquare;
     q.name = name;
+    bool const brings {bringsMultipliers (q)};   /* CE3TSK 2026-12-29 */
     _data.insert(q.call,q);
-    _callsWorked.insert(q.call,_callsWorked.value(q.call,0)+1);
-    _callsbandWorked.insert(q.call+q.band,_callsbandWorked.value(q.call+q.band,0)+1);
-    _callsmodeWorked.insert(q.call+q.mode,_callsmodeWorked.value(q.call+q.mode,0)+1);
-    _callsbandmodeWorked.insert(q.call+q.band+q.mode,_callsbandmodeWorked.value(q.call+q.band+q.mode,0)+1);
+    if (brings) {   /* CE3TSK 2026-12-29: worked by a QSO that counts, see adif.h */
+        _callsWorked.insert(q.call,_callsWorked.value(q.call,0)+1);
+        _callsbandWorked.insert(q.call+q.band,_callsbandWorked.value(q.call+q.band,0)+1);
+        _callsmodeWorked.insert(q.call+q.mode,_callsmodeWorked.value(q.call+q.mode,0)+1);
+        _callsbandmodeWorked.insert(q.call+q.band+q.mode,_callsbandmodeWorked.value(q.call+q.band+q.mode,0)+1);
+    }
     _pxsWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call)), _pxsWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call)),0)+1);
     _pxsbandWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band, _pxsbandWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band,0)+1);
     _pxsmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode, _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode,0)+1);
     _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode, _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode,0)+1);
     _counts.insert(q.mode,_counts.value(q.mode,0)+1);
     QString country = _countries.find(q.call);
-    if (!country.isEmpty ()) {
+    if (_oncePerContest) country = _countries.dxcc (country);   /* CE3TSK 2026-12-29 */
+    if (brings && !country.isEmpty ()) {
         QStringList items = country.split(',');
         _countriesWorked.insert(items[0]+','+items[1]+','+items[2], _countriesWorked.value(items[0]+','+items[1]+','+items[2],0)+1);
         _countriesbandWorked.insert(items[0]+','+items[1]+','+items[2]+q.band, _countriesbandWorked.value(items[0]+','+items[1]+','+items[2]+q.band,0)+1);   /* CE3TSK: its own count (review) */
@@ -244,7 +262,7 @@ void ADIF::add(const QString call, const QString band, const QString mode, const
         _ituzbandmodeWorked.insert(items[4]+q.band+q.mode,_ituzbandmodeWorked.value(items[4]+q.band+q.mode,0)+1);
         addState (items[1], q.call, q.gridsquare, q.band, q.mode);   /* CE3TSK: Worked All States */
     }
-    if (q.gridsquare.length() > 3) {
+    if (brings && q.gridsquare.length() > 3) {
         _gridsWorked.insert(q.gridsquare.left(4).toUpper(),_gridsWorked.value(q.gridsquare.left(4).toUpper(),0)+1);
         _gridsbandWorked.insert(q.gridsquare.left(4).toUpper()+q.band,_gridsbandWorked.value(q.gridsquare.left(4).toUpper()+q.band,0)+1);
         _gridsmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.mode,_gridsmodeWorked.value(q.gridsquare.left(4).toUpper()+q.mode,0)+1);
