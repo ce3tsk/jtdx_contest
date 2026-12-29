@@ -8382,6 +8382,21 @@ Nastaviti ovaj log ili započeti novi?</translation>
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - Q65 postavke dekodiranja ne odgovaraju nijednom predlošku</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>Standardne poruke: Tx 1 do Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>Poruke tipkama, po jedna za svaki korak QSO-a, i slobodan tekst</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: tekst i makroi za slanje</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

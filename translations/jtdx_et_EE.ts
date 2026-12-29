@@ -8391,6 +8391,21 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - Q65 dekodeerimise seaded ei vasta ühelegi eelseadele</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>Standardsõnumid: Tx 1 kuni Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>Sõnumid nuppudega, üks QSO iga sammu jaoks, ja vaba tekst</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: saadetav tekst ja makrod</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8378,6 +8378,21 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - az Q65 dekódolási beállításai egyik előbeállításnak sem felelnek meg</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>Szabványos üzenetek: Tx 1 – Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>Üzenetek gombokkal, egy a QSO minden lépéséhez, és szabad szöveg</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: a küldendő szöveg és a makrók</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

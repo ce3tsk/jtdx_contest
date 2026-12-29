@@ -8378,6 +8378,21 @@ Dit log voortzetten of een nieuw beginnen?</translation>
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - de Q65-decodeerinstellingen passen bij geen enkele voorinstelling</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>Standaardberichten: Tx 1 tot en met Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>Berichten met knoppen, één voor elke stap van een QSO, en vrije tekst</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: de tekst en de macro's om te zenden</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -8377,6 +8377,21 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - Q65 dekodēšanas iestatījumi neatbilst nevienam priekšiestatījumam</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>Standarta ziņojumi: no Tx 1 līdz Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>Ziņojumi ar pogām, pa vienai katram QSO solim, un brīvs teksts</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: raidāmais teksts un makro</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

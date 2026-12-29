@@ -8386,6 +8386,21 @@ QSO que contiene: %3
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - los ajustes de decodificación de Q65 no coinciden con ningún preajuste</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>Mensajes estándar: Tx 1 a Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>Mensajes con botones, uno para cada paso del QSO, y texto libre</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: el texto y las macros para transmitir</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

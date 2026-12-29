@@ -8377,6 +8377,21 @@ Continue this log, or start a new one?</source>
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - Q65 的解码设置与任何预设都不匹配</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>标准信息：Tx 1 至 Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>用按钮发送的信息（通联每一步一个按钮）和自由文本</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY：要发送的文本和宏</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

@@ -7108,6 +7108,7 @@ namespace
 {
   // the pages that are among the tabs in their mode alone - J, M and Q - carry this property: their tabs are coloured
   char const * const mode_page {"modePage"};
+  char const * const tab_tip {"tabTip"};   // (2026-12-29) and what a page's tab says under the pointer
 
   /* (2026-12-29, the operator: "highlighted and make it easier to select it") the colour of those tabs, laid over the tab bar:
      the light style draws the tabs itself and the dark style's sheet draws them, and a tab has no background to set in
@@ -7130,6 +7131,17 @@ namespace
     bool eventFilter (QObject * object, QEvent * event) override
     {
       if (event->type () == QEvent::Resize) setGeometry (tabs_->tabBar ()->rect ());
+      /* the tabs' tips: from the pages, not setTabToolTip () - J, M and Q are taken out of the tabs and put back, and a tab's
+         own tip goes with it */
+      if (event->type () == QEvent::ToolTip)
+        {
+          auto const * const help = static_cast<QHelpEvent *> (event);
+          int const tab {tabs_->tabBar ()->tabAt (help->pos ())};
+          auto const text = tab < 0 ? QString {} : tabs_->widget (tab)->property (tab_tip).toString ();
+          if (text.isEmpty ()) QToolTip::hideText ();
+          else QToolTip::showText (help->globalPos (), wrap_tooltip (text), tabs_->tabBar (), tabs_->tabBar ()->tabRect (tab));
+          return true;
+        }
       return QWidget::eventFilter (object, event);
     }
 
@@ -7305,6 +7317,11 @@ void MainWindow::mskPageSetup ()
   page.pick (row, "mskPageFTol", ui->menuMSK144_FTol);
   page.lines->addWidget (page.button (ui->actionMSK144_Sh));
   page.lines->addStretch (1);
+  ui->tabWidget->widget (0)->setProperty (tab_tip, tr ("Standard messages: Tx 1 to Tx 6"));
+  ui->tabWidget->widget (1)->setProperty (tab_tip, tr ("Messages by button, one for each step of a QSO, and free text"));
+  m_hopTab->setProperty (tab_tip, m_hopButton->text ());
+  m_q65Page->setProperty (tab_tip, menu_words (ui->menuQ65_decoding->title ()));
+  m_mskPage->setProperty (tab_tip, menu_words (ui->menuMSK144_decoding->title ()));
   new ModeTabColour {ui->tabWidget, m_useDarkStyle};   // the tab bar's child: over the tabs of J, M and Q, whichever is there
 }
 
@@ -13657,6 +13674,7 @@ void MainWindow::jttyTxSetup ()
   m_jttyTab = new QWidget {ui->tabWidget};
   m_jttyTab->hide ();   // CE3TSK 2026-12-28: no page of the message tabs until the mode is on (jttyTxMode ())
   m_jttyTab->setProperty (mode_page, true);   // CE3TSK 2026-12-29: its tab is coloured (ModeTabColour)
+  m_jttyTab->setProperty (tab_tip, tr ("JTTY: the text and the macros to send"));
   auto * const layout = new QVBoxLayout {m_jttyTab};
   layout->setContentsMargins (4, 4, 4, 4);
   layout->setSpacing (4);

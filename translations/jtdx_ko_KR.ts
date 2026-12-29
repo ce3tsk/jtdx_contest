@@ -8378,6 +8378,21 @@ QSO 수: %3
         <source>Custom - the Q65 decoding settings match no preset</source>
         <translation>Custom - Q65의 디코딩 설정이 어떤 프리셋과도 맞지 않습니다</translation>
     </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Standard messages: Tx 1 to Tx 6</source>
+        <translation>표준 메시지: Tx 1 ~ Tx 6</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>Messages by button, one for each step of a QSO, and free text</source>
+        <translation>QSO 단계별 버튼으로 보내는 메시지와 자유 텍스트</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp"/>
+        <source>JTTY: the text and the macros to send</source>
+        <translation>JTTY: 송신할 텍스트와 매크로</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
