@@ -38,6 +38,7 @@ contains
 ! decode of ft8b is held to, whose message unpacks; iaptype 0, or 1 when CQ was assumed.
     use packjt77, only : unpack77,losdslice
     use ft8_mod1, only : mcq
+    use ft8ensemble, only : nbgrun,lbgabort,bg_lock_gone
     complex, intent(in) :: c0(0:3199)
     integer, intent(in) :: ibest,nthr
     integer*1, intent(out) :: message77(77)
@@ -50,6 +51,8 @@ contains
     real, parameter :: fshift(NTRY)=[0.,0.,0.,-0.25,0.25]       ! Hz
     real, parameter :: ERRMORE=35.   ! the bit errors the network itself expects, at the first try: up to this many the other
     real, parameter :: ERRCQ=48.     ! four places are tried, and below this many CQ is assumed as a last try
+! CE3TSK 2026-12-30: giving a candidate of 48 or more up before the LDPC and the OSD was tried and dropped, and
+! so was the size (rms, below) of the CQ try without the bits assumed: each cost a decode now and then
     real, parameter :: RMSOWN=2.83   ! the size of ft8b's own metrics, which the limit on nharderrors+dmin was made for
     real :: llr(174),llr0(174),rms,expected,apmag
     integer*1 :: apmask(174),cw(174)
@@ -63,6 +66,9 @@ contains
       if(itry.le.NTRY) then
         if(itry.gt.1 .and. expected.gt.ERRMORE) cycle
         iaptype=0
+! CE3TSK 2026-12-30: a pass of the TX background asks at its start only whether the GUI wants the next decode; the network makes the
+! pass longer, so it asks too, before each of its calls - the wait is then the one without it
+        if(nbgrun.eq.1) then; if(bg_lock_gone()) then; lbgabort=.true.; return; endif; endif
         if(ft8nn_llr(c0,3200,ibest+ishift(itry),fshift(itry),llr).ne.1) return
         if(itry.eq.1) then; llr0=llr; expected=sum(1./(1.+exp(abs(llr)))); endif
       else   ! CQ ??? ???, type 1, as ft8b's own a priori pass has it
