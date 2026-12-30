@@ -905,6 +905,7 @@ set (TOP_LEVEL_RESOURCES
   us-license-states.txt   # CE3TSK 2026-10-03: tools/make_license_states.py, from the FCC's licence file
   ybdxpi.txt   # CE3TSK 2026-11-04: the YBDXPI members, https://contest.ybdxpi.net/ft8/software/udc-files/
   dmc-members.txt   # CE3TSK 2026-12-29, TODO.md 3.-445: the Digital Modes Club's members, https://digitalmodes.club/dmc-members.txt
+  dmc-stations.txt   # (2026-12-29, TODO.md 3.-446) and its stations, https://digitalmodes.club/dmc-stations.txt
   sat.dat   # CE3TSK 2026-11-13 (TODO.md 3.-247): the Log QSO's satellites, WSJT-X 3.0.2's (GPL-3.0), ":/sat.dat"
   geodata/worldmap.bin   # CE3TSK 2026-11-16 (TODO.md 3.-260): the Reception map's world, Natural Earth (public domain), geodata/make_world_map.py, ":/worldmap.bin"
   icons/Darwin/jtdx.iconset/icon_128x128.png

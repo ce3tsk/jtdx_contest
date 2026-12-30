@@ -212,7 +212,7 @@ FT4 QSO, the grid in Tx1 and then the signal reports. Each has its own log, its 
 | Exchange | the grid | the grid | the grid | the grid in Tx1, then reports; *Skip Tx1* off | as the FT Challenge | as the FT Challenge | as the FT Challenge |
 | CQ | `CQ WW` | `CQ TEST` | `CQ WW` | plain `CQ` | plain `CQ` | plain `CQ` | plain `CQ` |
 | QSO points | 1 + km/3000 | 1 + 1 for each started 500 km | member 5, own country 1, own continent 2, another 3 | 1 + km/3000, 1 with no grid | 1 a km, 10 in the same square | 1 a km, 10 in the same square | 1 a km, 10 in the same square, 50 more with a club member |
-| Multipliers | the 2-character field, per band | none | the WPX prefix and the DXCC country, per band | the 2-character field, per band | none | the 4-character square, once in the contest | the 4-character square, the DXCC country and each station whose call ends in DMC, per band |
+| Multipliers | the 2-character field, per band | none | the WPX prefix and the DXCC country, per band | the 2-character field, per band | none | the 4-character square, once in the contest | the 4-character square, the DXCC country and each of the club's own stations, per band |
 | Autoselect prefers | a new field, then points | the most points | a new DXCC, a new prefix, then points | a new field, then points | the farthest, in 500 km steps | a new square, then the farthest, in 1000 km steps | the most new multipliers, then the farthest, in 1000 km steps |
 
 The distance is the program's own, between the centres of the 4-character squares; the FT4 Field Day's and the 160m's
@@ -224,7 +224,7 @@ whatever its points. A station already worked
 on the band keeps its points on the screen but ranks below every new call, since it adds nothing to the score.
 *AnsB4* stays on and *Hide FT contest messages* off while a contest runs; both come back as they were afterwards.
 Each contest has its own notification colours, starting at the recommended ones; yours come back when you switch it off.
-In the DMC WW FT8 a station counts once in the contest, whatever the band: worked on one band, it ranks last on every other.
+In the DMC WW FT8 a station counts once on each band. The club's own stations are those on its list (`dmc-stations.txt`), downloaded together with the member list.
 The YBDXPI and Digital Modes Club member lists are bundled with the program; the club's is updated with a button in Settings > General > Data files. File > Export Cabrillo log... writes a contest's log as the file its sponsors ask for: every QSO in the log, the organisers doing the checking, the end of each QSO as its time, and says what it could not include and why.
 In the FT Challenge a station that sends no grid still counts, for 1 point: its contest log says `ZZ00` for the grid, as the
 contest asks, and the everyday log stays without one. Its Cabrillo file carries the reports with the grids, and offers the

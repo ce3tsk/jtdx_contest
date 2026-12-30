@@ -10,6 +10,10 @@
    The list is some 10,000 calls people typed in: a line that is no call is passed over, not the whole list for it - but a file with no
    version line, with few calls or with more than one odd line in a hundred is not the list, and the bundled one stands in.
 
+   (2026-12-29, TODO.md 3.-446) The club's stations, https://digitalmodes.club/dmc-stations.txt, the same format and the same class: each is
+   a multiplier of its own on every band ("not every call ending in DMC counts", the organiser), and brings the member's 50 points. A short
+   list, so stationsVersion () asks for one call at least, and passes over one odd line in ten.
+
    Part of JTDX_CONTEST.  Copyright (C) 2026 Tihomir Sokcevic CE3TSK.  This program is free software: you may
    redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software
    Foundation, either version 3 or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY. */
@@ -51,7 +55,7 @@ public:
   }
 
   // the date of the list's version line, or an invalid one when the content is not the list; members: its calls
-  static QDate read (QByteArray const& content, QSet<QString> * members = nullptr)
+  static QDate read (QByteArray const& content, QSet<QString> * members = nullptr, bool stations = false)
   {
     QSet<QString> calls;
     QDate version;
@@ -73,21 +77,23 @@ public:
         if (ContestMembers::looksLikeCall (line)) {++good; calls.insert (home_call (QString::fromLatin1 (line)));}
         else ++odd;
       }
-    if (good < minimum_members || odd * 100 > good) return QDate {};
+    if (stations ? good < 1 || odd * 10 > good : good < minimum_members || odd * 100 > good) return QDate {};
     if (members) *members = calls;
     return version;
   }
   static QDate version (QByteArray const& content) {return read (content);}
+  static QDate stationsVersion (QByteArray const& content) {return read (content, nullptr, true);}
 
-  void load (QString const& filename, QString const& bundled = QStringLiteral (":/dmc-members.txt"))
+  void load (QString const& filename, QString const& bundled = QStringLiteral (":/dmc-members.txt"), bool stations = false)
   {
     _members.clear ();
     QFile f {filename};
-    if (f.open (QIODevice::ReadOnly) && read (f.readAll (), &_members).isValid ()) return;
-    qWarning () << "the DMC member list" << filename << "is not the list, using the bundled one";
+    if (f.open (QIODevice::ReadOnly) && read (f.readAll (), &_members, stations).isValid ()) return;
+    qWarning () << "the DMC list" << filename << "is not the list, using the bundled one";
     QFile b {bundled};
-    if (b.open (QIODevice::ReadOnly)) read (b.readAll (), &_members);
+    if (b.open (QIODevice::ReadOnly)) read (b.readAll (), &_members, stations);
   }
+  void loadStations (QString const& filename) {load (filename, QStringLiteral (":/dmc-stations.txt"), true);}
   bool contains (QString const& call) const {return _members.contains (home_call (call));}
   int size () const {return _members.size ();}
 

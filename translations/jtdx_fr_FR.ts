@@ -1047,6 +1047,10 @@ Format:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>Le fichier téléchargé n'est pas la liste des membres du DMC.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>Le fichier téléchargé n&apos;est pas la liste des stations du DMC.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12857,16 +12861,16 @@ Seulement les QSO enregistrés à partir de maintenant : signez les plus anciens
         <translation>Concours DMC WW FT8</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concours DMC WW FT8 du Digital Modes Club, FT8 uniquement, sur 160, 80, 40, 20, 15 et 10 m. Le QSO normal : votre locator dans Tx1, puis les rapports de signal, donc Sauter Tx 1 est désactivé et ne peut pas être activé. Un QSO vaut 1 point par km entre les centres des deux carrés de locator à 4 caractères, et 10 points dans le même carré. Un QSO avec un membre du club vaut 50 points de plus. Une station compte une fois dans tout le concours, quelle que soit la bande. Les multiplicateurs, chacun une fois par bande, sont les carrés de locator à 4 caractères, les pays DXCC et les stations dont l'indicatif se termine par DMC.&lt;/p&gt;&lt;p&gt;La liste des membres se met à jour dans Paramètres &gt; Général &gt; Fichiers de données.&lt;/p&gt;&lt;p&gt;Tant que ceci est sélectionné, la mise en évidence des locators et des DXCC ci-dessous est fixée par bande, les nouveaux indicatifs sont mis en évidence une fois pour toutes les bandes et rien de cela ne peut être modifié à la main. Vos propres réglages sont rétablis lorsque vous revenez à Aucun.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concours DMC WW FT8 du Digital Modes Club, FT8 uniquement, sur 160, 80, 40, 20, 15 et 10 m. Le QSO normal : votre locator dans Tx1, puis les rapports de signal, donc Sauter Tx 1 est désactivé et ne peut pas être activé. Un QSO vaut 1 point par km entre les centres des deux carrés de locator à 4 caractères, et 10 points dans le même carré. Un QSO avec un membre du club vaut 50 points de plus. Une station compte une fois sur chaque bande. Les multiplicateurs, chacun une fois par bande, sont les carrés de locator à 4 caractères, les pays DXCC et les stations du club.&lt;/p&gt;&lt;p&gt;La liste des membres se met à jour dans Paramètres &gt; Général &gt; Fichiers de données.&lt;/p&gt;&lt;p&gt;Tant que ceci est sélectionné, la mise en évidence des locators et des DXCC ci-dessous est fixée par bande, les nouveaux indicatifs sont mis en évidence une fois sur chaque bande et rien de cela ne peut être modifié à la main. Vos propres réglages sont rétablis lorsque vous revenez à Aucun.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>Membres du DMC :</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>Télécharger depuis digitalmodes.club la dernière liste des membres du Digital Modes Club. Dans le concours DMC WW FT8, un QSO avec un membre vaut 50 points de plus. Le club met la liste à jour au fil des adhésions : téléchargez-la de nouveau peu avant le concours.</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>Télécharger depuis digitalmodes.club la dernière liste des membres du Digital Modes Club. Dans le concours DMC WW FT8, un QSO avec un membre vaut 50 points de plus. Le club met la liste à jour au fil des adhésions : téléchargez-la de nouveau peu avant le concours. La liste des stations du club, chacune un multiplicateur de plus, est téléchargée en même temps.</translation>
     </message>
 </context>
 <context>

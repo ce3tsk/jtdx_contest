@@ -1047,6 +1047,10 @@ Indeling:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>Het gedownloade bestand is niet de ledenlijst van de DMC.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>Het gedownloade bestand is niet de stationslijst van de DMC.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12847,16 +12851,16 @@ Alleen QSO's die vanaf nu gelogd worden: onderteken oudere in TQSL zelf met ‘S
         <translation>DMC WW FT8-contest</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8-contest van de Digital Modes Club, alleen FT8, op 160, 80, 40, 20, 15 en 10 m. De normale QSO: uw locator in Tx1, daarna de signaalrapporten, dus Tx 1 overslaan staat uit en kan niet worden aangezet. Een QSO telt voor 1 punt per km tussen de middelpunten van de twee locatorvierkanten van 4 tekens, en 10 punten in hetzelfde vierkant. Een QSO met een clublid telt voor 50 punten extra. Een station telt één keer in de hele contest, ongeacht de band. De multipliers, elk één keer per band, zijn de locatorvierkanten van 4 tekens, de DXCC-landen en de stations waarvan de roepletters op DMC eindigen.&lt;/p&gt;&lt;p&gt;De ledenlijst wordt bijgewerkt in Instellingen &gt; Algemeen &gt; Gegevensbestanden.&lt;/p&gt;&lt;p&gt;Zolang dit is geselecteerd, staat de markering van locators en DXCC hieronder vast op per band, worden nieuwe roepletters één keer voor alle banden gemarkeerd en kan dit niet met de hand worden gewijzigd. Uw eigen instellingen worden hersteld wanneer u terugschakelt naar Geen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8-contest van de Digital Modes Club, alleen FT8, op 160, 80, 40, 20, 15 en 10 m. De normale QSO: uw locator in Tx1, daarna de signaalrapporten, dus Tx 1 overslaan staat uit en kan niet worden aangezet. Een QSO telt voor 1 punt per km tussen de middelpunten van de twee locatorvierkanten van 4 tekens, en 10 punten in hetzelfde vierkant. Een QSO met een clublid telt voor 50 punten extra. Een station telt één keer op elke band. De multipliers, elk één keer per band, zijn de locatorvierkanten van 4 tekens, de DXCC-landen en de clubstations.&lt;/p&gt;&lt;p&gt;De ledenlijst wordt bijgewerkt in Instellingen &gt; Algemeen &gt; Gegevensbestanden.&lt;/p&gt;&lt;p&gt;Zolang dit is geselecteerd, staat de markering van locators en DXCC hieronder vast op per band, worden nieuwe roepletters één keer op elke band gemarkeerd en kan dit niet met de hand worden gewijzigd. Uw eigen instellingen worden hersteld wanneer u terugschakelt naar Geen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>DMC-leden:</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>Download de nieuwste ledenlijst van de Digital Modes Club van digitalmodes.club. In de DMC WW FT8-contest telt een QSO met een lid voor 50 punten extra. De club werkt de lijst bij als er leden bij komen; download hem dus kort voor de contest opnieuw.</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>Download de nieuwste ledenlijst van de Digital Modes Club van digitalmodes.club. In de DMC WW FT8-contest telt een QSO met een lid voor 50 punten extra. De club werkt de lijst bij als er leden bij komen; download hem dus kort voor de contest opnieuw. De lijst van de clubstations, elk een extra multiplier, wordt tegelijk gedownload.</translation>
     </message>
 </context>
 <context>

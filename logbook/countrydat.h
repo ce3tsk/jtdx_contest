@@ -66,8 +66,11 @@ public:
   int memberCount () const {return _members.size ();}
   /* CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's members, the same way */
   void loadDmcMembers (QString const& filename) {_dmcMembers.load (filename);}
-  bool isDmcMember (QString const& call) const {return _dmcMembers.contains (call);}
+  void loadDmcStations (QString const& filename) {_dmcStations.loadStations (filename);}   // (2026-12-29, TODO.md 3.-446) and its stations: members too, whether or not that list has them
+  bool isDmcStation (QString const& call) const {return _dmcStations.contains (call);}
+  bool isDmcMember (QString const& call) const {return _dmcMembers.contains (call) || _dmcStations.contains (call);}
   int dmcMemberCount () const {return _dmcMembers.size ();}
+  int dmcStationCount () const {return _dmcStations.size ();}
    
 private:
   QString _extractName(const QString line);
@@ -85,7 +88,7 @@ private:
   bool _translated = false;   /* CE3TSK: see tr() */
   LicenseStates _licenses;    /* CE3TSK 2026-10-03: see licenseState () */
   ContestMembers _members;
-  DmcMembers _dmcMembers;
+  DmcMembers _dmcMembers, _dmcStations;
 };
 
 #endif

@@ -245,6 +245,8 @@ namespace
   // CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's members (logbook/dmcmembers.h), kept up to date by the club at this address
   char const * const dmc_url {"https://digitalmodes.club/dmc-members.txt"};
   char const * const dmc_file_name {"dmc-members.txt"};
+  char const * const dmc_stations_url {"https://digitalmodes.club/dmc-stations.txt"};   // (2026-12-29, TODO.md 3.-446)
+  char const * const dmc_stations_file_name {"dmc-stations.txt"};
 
   // these undocumented flag values when stored in (Qt::UserRole - 1)
   // of a ComboBox item model index allow the item to be enabled or
@@ -893,6 +895,7 @@ private:
   FileDownload call3_download_;     // CE3TSK 2026-10-23 (TODO.md 3.-199)
   FileDownload eqsl_download_;      // CE3TSK 2026-11-23 (TODO.md 3.-283, stage 2): eQSL's member list
   FileDownload dmc_download_;       // CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's member list
+  FileDownload dmc_stations_download_;   // (3.-446) and its stations, with the same button
   bool eqsl_members_automatic_ {false};   // (3.-286) the last download started is the program's own (set at each start): its failure on the row, no message box
   QString eqsl_members_error_;            // (3.-286) the last automatic download's failure, worded; "" after a good one
   FileDownload clublog_download_;   // CE3TSK 2026-11-21 (TODO.md 3.-280)
@@ -1411,9 +1414,6 @@ private:
     /* (2026-12-29, TODO.md 3.-445) the DXCC country on each band a multiplier beside the square (the DMC WW FT8): its tier the same way */
     if (&Ui::configuration_dialog::newDXCC_check_box == t.self.box && contest_rules_of (activity).countryMultipliers)
       return (&o == &t.self || &o == &t.band) ? Forced::On : Forced::Off;
-    /* and a station counts once in the whole contest: "new call" is new on every band or not at all */
-    if (&Ui::configuration_dialog::newCall_check_box == t.self.box && &o == &t.band && contest_rules_of (activity).oncePerContest)
-      return Forced::Off;
     return o.contest;
   }
   SpecialOpSettings own_settings () const;  // the operator's own set, as the members hold it
@@ -2634,7 +2634,7 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
   on_countryName_check_box_clicked (countryName_);
 
   // CE3TSK: data file updates - exactly one of complete() or error() arrives per download
-  for (FileDownload * download : {&cty_download_, &lotw_download_, &license_download_, &call3_download_, &eqsl_download_, &dmc_download_})
+  for (FileDownload * download : {&cty_download_, &lotw_download_, &license_download_, &call3_download_, &eqsl_download_, &dmc_download_, &dmc_stations_download_})
     {
       connect (download, &FileDownload::complete, this, [this, download] (QString const& file) {
           if (download == &call3_download_)   // (3.-202) the version a download brought, for the label (call3file.h)
@@ -2678,6 +2678,7 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
                                      : download == &lotw_download_ ? lotw_file_name
                                      : download == &license_download_ ? license_file_name
                                      : download == &dmc_download_ ? dmc_file_name
+                                     : download == &dmc_stations_download_ ? dmc_stations_file_name
                                      : download == &eqsl_download_ ? eqsl_members::file_name : call3_file::file_name, failure, detail);
         });
     }
@@ -5657,6 +5658,8 @@ void Configuration::impl::on_dmc_download_push_button_clicked (bool)
 {
   start_data_file_download (dmc_download_, dmc_url, dmc_file_name, &DmcMembers::version,
                             tr ("The downloaded file is not the DMC member list."));
+  start_data_file_download (dmc_stations_download_, dmc_stations_url, dmc_stations_file_name, &DmcMembers::stationsVersion,   // (3.-446)
+                            tr ("The downloaded file is not the DMC station list."));
 }
 
 /* CE3TSK 2026-10-23 (TODO.md 3.-199, call3file.h): CALL3.TXT from where WSJT-X and WS take theirs. The copy in use is
@@ -6991,6 +6994,11 @@ void Configuration::impl::update_data_file_labels ()
   show (ui_->lotw_file_status_label, ui_->lotw_download_push_button, lotw_download_, lotw_file_name, &CountryDat::lotwVersion);
   show (ui_->license_file_status_label, ui_->license_download_push_button, license_download_, license_file_name, &LicenseStates::version);
   show (ui_->dmc_file_status_label, ui_->dmc_download_push_button, dmc_download_, dmc_file_name, &DmcMembers::version);   // CE3TSK 2026-12-29
+  if (dmc_stations_download_.running ())   // (3.-446) one button, two files: free when both are done
+    {
+      ui_->dmc_download_push_button->setEnabled (false);
+      ui_->dmc_file_status_label->setText (tr ("downloading..."));
+    }
 
   /* (2026-11-23, TODO.md 3.-283) eQSL's member list: the copy in the log directory alone - none is bundled - its newest
      upload, or none yet. Before CALL3.TXT's row, which returns while its download runs. (3.-286) An automatic download's

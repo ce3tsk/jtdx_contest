@@ -8516,7 +8516,7 @@ void MainWindow::openContestLog (QString const& want, bool reload)
   m_contestLogFile = want;
   if (!want.isEmpty () && (reload || changed))
     {
-      m_contestLog.oncePerContest (m_contest.oncePerContest);   // CE3TSK 2026-12-29 (TODO.md 3.-445): which QSOs mark a multiplier as worked
+      m_contestLog.validQsosOnly (m_contest.validQsosOnly);   // CE3TSK 2026-12-29 (TODO.md 3.-445): which QSOs mark a multiplier as worked
       m_contestLog.init (m_config.callNotif () ? m_config.my_callsign () : "",
                          m_config.gridNotif () ? m_config.my_grid () : "",
                          m_config.timeFrom (), want, m_logBook.countryData ());

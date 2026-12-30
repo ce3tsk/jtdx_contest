@@ -1047,6 +1047,10 @@ Format:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>下載的檔案不是 DMC 會員名單。</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>下載的檔案不是 DMC 電台名單。</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12848,16 +12852,16 @@ Only QSOs logged from now on: sign older ones in TQSL with its Sign a log.</sour
         <translation>DMC WW FT8 競賽</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Digital Modes Club 的 DMC WW FT8 競賽。僅限 FT8，160、80、40、20、15 和 10 m 波段。普通 QSO：在 Tx1 中發送你的網格，然後交換信號報告，因此“跳過 Tx 1”關閉且無法打開。每個 QSO 按兩個 4 字符網格方塊中心之間的距離每 1 km 得 1 分，同一方塊內得 10 分。與俱樂部會員的 QSO 另加 50 分。同一電台在整個競賽中只計一次，不論波段。乘數為 4 字符網格方塊、DXCC 實體以及呼號以 DMC 結尾的電台，每個在每個波段計一次。&lt;/p&gt;&lt;p&gt;會員名單在 設定 &gt; 一般 &gt; 數據檔案 中更新。&lt;/p&gt;&lt;p&gt;選中此項期間，下面的網格和 DXCC 高亮固定為按波段，新呼號對所有波段只高亮一次，且均無法手動更改。切換回“無”時會恢復你自己的設置。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Digital Modes Club 的 DMC WW FT8 競賽。僅限 FT8，160、80、40、20、15 和 10 m 波段。普通 QSO：在 Tx1 中發送你的網格，然後交換信號報告，因此“跳過 Tx 1”關閉且無法打開。每個 QSO 按兩個 4 字符網格方塊中心之間的距離每 1 km 得 1 分，同一方塊內得 10 分。與俱樂部會員的 QSO 另加 50 分。同一電台在每個波段計一次。乘數為 4 字符網格方塊、DXCC 實體以及俱樂部電台，每個在每個波段計一次。&lt;/p&gt;&lt;p&gt;會員名單在 設定 &gt; 一般 &gt; 數據檔案 中更新。&lt;/p&gt;&lt;p&gt;選中此項期間，下面的網格和 DXCC 高亮固定為按波段，新呼號在每個波段高亮一次，且均無法手動更改。切換回“無”時會恢復你自己的設置。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>DMC 會員：</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>從 digitalmodes.club 下載 Digital Modes Club 的最新會員名單。在 DMC WW FT8 競賽中，與會員的 QSO 另加 50 分。俱樂部會隨會員加入更新名單，請在競賽前不久再次下載。</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>從 digitalmodes.club 下載 Digital Modes Club 的最新會員名單。在 DMC WW FT8 競賽中，與會員的 QSO 另加 50 分。俱樂部會隨會員加入更新名單，請在競賽前不久再次下載。俱樂部電台名單會一併下載，每個電台都是一個額外的乘數。</translation>
     </message>
 </context>
 <context>

@@ -24,9 +24,9 @@ namespace contest_rules
     bool missingGridScores = false;    // (2026-11-07) a QSO with no grid still counts, 1 point and no multiplier; the contest log says ZZ00 for it
     bool ft4Only = false;              // (2026-12-15) FT8 is not allowed: greyed, and left for FT4 on entering (the FT4 Field Day)
     bool squareMultipliers = false;    // (2026-12-15) the 4 character square is the multiplier, once in the contest: the new-grid tier at the head of the chain asks for it (the 160m FT8)
-    bool oncePerContest = false;       // (2026-12-29) a station counts once in the whole contest, whatever the band: the new-call tier is not per band, and a station worked on another band ranks as worked
+    bool validQsosOnly = false;        // (2026-12-29) only a QSO that scores marks its station, square and country as worked - on a band of the contest, with a square, no repeat - and the countries are DXCC's (Sicily is Italy)
     bool countryMultipliers = false;   // (2026-12-29) beside squareMultipliers: the DXCC country is a multiplier too, and both count once on each band, not once in the contest; the country heads the chain
-    bool dmcScore = false;             // (2026-12-29) the Digital Modes Club's: 50 points for a member of its list, and a call ending in DMC a multiplier of its own on each band (contestpoints.h)
+    bool dmcScore = false;             // (2026-12-29) the Digital Modes Club's: 50 points for a member of its list, and each station on its list of club stations a multiplier of its own on each band (contestpoints.h)
   };
 
   inline Rules ww_digi ()
@@ -95,14 +95,15 @@ namespace contest_rules
   }
 
   /* CE3TSK 2026-12-29 (TODO.md 3.-445, DMC_WW_FT8_SUPPORT.md): the DMC WW FT8 contest (https://digitalmodes.club/dmc-ww-ft8-contest/rules/): FT8
-     alone on 160 to 10 m, the 160m FT8's QSO and its point a kilometre, plus 50 for a member of the Digital Modes Club. A station counts once in
-     the contest, on whatever band. Multipliers, each once on each band: the 4 character square, the DXCC country, and each call ending in DMC. */
+     alone on 160 to 10 m, the 160m FT8's QSO and its point a kilometre, plus 50 for a member of the Digital Modes Club. A station counts once on
+     each band (the organiser, 2026-12-29, and rule 8 since that evening; it was once in the contest). Multipliers, each once on each band: the 4
+     character square, the DXCC country, and each of the club's stations. */
   inline Rules dmc_ft8 ()
   {
     Rules r;
     r.running = r.finishesQsoFirst = r.workedRanksLast = r.humanChoosesPartner = true;   // as every contest
     r.forbidsSkipTx1 = r.ft8Only = r.squareMultipliers = true;
-    r.oncePerContest = r.countryMultipliers = r.dmcScore = true;
+    r.validQsosOnly = r.countryMultipliers = r.dmcScore = true;
     return r;
   }
 

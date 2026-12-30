@@ -1047,6 +1047,10 @@ Formátum:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>A letöltött fájl nem a DMC taglistája.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>A letöltött fájl nem a DMC állomáslistája.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12845,16 +12849,16 @@ Csak a mostantól naplózott QSO-k: a régebbieket magában a TQSL-ben írja al�
         <translation>DMC WW FT8 verseny</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A Digital Modes Club DMC WW FT8 versenye, csak FT8, a 160, 80, 40, 20, 15 és 10 m-es sávon. A szokásos QSO: a saját lokátor a Tx1-ben, utána a jelentések, ezért az Ugrás Tx 1 ki van kapcsolva, és nem kapcsolható be. Egy QSO kilométerenként 1 pontot ér a két 4 karakteres lokátornégyzet középpontja között, ugyanabban a négyzetben 10 pontot. Egy klubtaggal folytatott QSO 50 ponttal többet ér. Egy állomás az egész versenyben egyszer számít, sávtól függetlenül. A szorzók, mindegyik sávonként egyszer, a 4 karakteres lokátornégyzetek, a DXCC-országok és azok az állomások, amelyek hívójele DMC-re végződik.&lt;/p&gt;&lt;p&gt;A taglista itt frissíthető: Beállítások &gt; Általános &gt; Adatfájlok.&lt;/p&gt;&lt;p&gt;Amíg ez van kiválasztva, az alábbi lokátor- és DXCC-kiemelés sávonkéntire van állítva, az új hívójelek az összes sávra egyszer vannak kiemelve, és ezek kézzel nem módosíthatók. A saját beállításai visszaállnak, amikor visszavált a Nincs értékre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A Digital Modes Club DMC WW FT8 versenye, csak FT8, a 160, 80, 40, 20, 15 és 10 m-es sávon. A szokásos QSO: a saját lokátor a Tx1-ben, utána a jelentések, ezért az Ugrás Tx 1 ki van kapcsolva, és nem kapcsolható be. Egy QSO kilométerenként 1 pontot ér a két 4 karakteres lokátornégyzet középpontja között, ugyanabban a négyzetben 10 pontot. Egy klubtaggal folytatott QSO 50 ponttal többet ér. Egy állomás sávonként egyszer számít. A szorzók, mindegyik sávonként egyszer, a 4 karakteres lokátornégyzetek, a DXCC-országok és a klub saját állomásai.&lt;/p&gt;&lt;p&gt;A taglista itt frissíthető: Beállítások &gt; Általános &gt; Adatfájlok.&lt;/p&gt;&lt;p&gt;Amíg ez van kiválasztva, az alábbi lokátor- és DXCC-kiemelés sávonkéntire van állítva, az új hívójelek sávonként egyszer vannak kiemelve, és ezek kézzel nem módosíthatók. A saját beállításai visszaállnak, amikor visszavált a Nincs értékre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>DMC-tagok:</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>A Digital Modes Club legújabb taglistájának letöltése a digitalmodes.club oldalról. A DMC WW FT8 versenyen egy taggal folytatott QSO 50 ponttal többet ér. A klub új tagok belépésekor frissíti a listát, ezért röviddel a verseny előtt töltse le újra.</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>A Digital Modes Club legújabb taglistájának letöltése a digitalmodes.club oldalról. A DMC WW FT8 versenyen egy taggal folytatott QSO 50 ponttal többet ér. A klub új tagok belépésekor frissíti a listát, ezért röviddel a verseny előtt töltse le újra. Vele együtt letöltődik a klub saját állomásainak listája is; mindegyik egy további szorzó.</translation>
     </message>
 </context>
 <context>

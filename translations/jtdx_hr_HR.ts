@@ -1047,6 +1047,10 @@ Format:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>Preuzeta datoteka nije popis članova DMC-a.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>Preuzeta datoteka nije popis stanica DMC-a.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12854,16 +12858,16 @@ Samo QSO-i upisani od sada: starije potpišite u samom TQSL-u s „Sign a log“
         <translation>DMC WW FT8 natjecanje</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 natjecanje kluba Digital Modes Club, samo FT8, na 160, 80, 40, 20, 15 i 10 m. Uobičajeni QSO: vaš lokator u Tx1, zatim izvješća o signalu, stoga je Preskoči TX1 isključeno i ne može se uključiti. QSO vrijedi 1 bod za svaki km između središta dvaju kvadrata lokatora od 4 znaka, a u istom kvadratu 10 bodova. QSO s članom kluba vrijedi 50 bodova više. Stanica se računa jednom u cijelom natjecanju, bez obzira na pojas. Množitelji, svaki jednom po pojasu, su kvadrati lokatora od 4 znaka, DXCC zemlje i stanice čiji pozivni znak završava na DMC.&lt;/p&gt;&lt;p&gt;Popis članova ažurira se u Postavke &gt; Općenito &gt; Datoteke podataka.&lt;/p&gt;&lt;p&gt;Dok je ovo odabrano, isticanje lokatora i DXCC-a ispod postavljeno je po pojasu, novi pozivni znakovi ističu se jednom za sve pojaseve i ništa od toga ne može se mijenjati ručno. Vaše vlastite postavke vraćaju se kada se vratite na Ništa.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 natjecanje kluba Digital Modes Club, samo FT8, na 160, 80, 40, 20, 15 i 10 m. Uobičajeni QSO: vaš lokator u Tx1, zatim izvješća o signalu, stoga je Preskoči TX1 isključeno i ne može se uključiti. QSO vrijedi 1 bod za svaki km između središta dvaju kvadrata lokatora od 4 znaka, a u istom kvadratu 10 bodova. QSO s članom kluba vrijedi 50 bodova više. Stanica se računa jednom na svakom pojasu. Množitelji, svaki jednom po pojasu, su kvadrati lokatora od 4 znaka, DXCC zemlje i klupske stanice.&lt;/p&gt;&lt;p&gt;Popis članova ažurira se u Postavke &gt; Općenito &gt; Datoteke podataka.&lt;/p&gt;&lt;p&gt;Dok je ovo odabrano, isticanje lokatora i DXCC-a ispod postavljeno je po pojasu, novi pozivni znakovi ističu se jednom na svakom pojasu i ništa od toga ne može se mijenjati ručno. Vaše vlastite postavke vraćaju se kada se vratite na Ništa.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>Članovi DMC-a:</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>Preuzmi najnoviji popis članova kluba Digital Modes Club s digitalmodes.club. U DMC WW FT8 natjecanju QSO s članom vrijedi 50 bodova više. Klub dopunjuje popis kako se članovi učlanjuju, stoga ga preuzmite ponovno neposredno prije natjecanja.</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>Preuzmi najnoviji popis članova kluba Digital Modes Club s digitalmodes.club. U DMC WW FT8 natjecanju QSO s članom vrijedi 50 bodova više. Klub dopunjuje popis kako se članovi učlanjuju, stoga ga preuzmite ponovno neposredno prije natjecanja. S njim se preuzima i popis klupskih stanica, od kojih je svaka dodatni množitelj.</translation>
     </message>
 </context>
 <context>

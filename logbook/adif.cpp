@@ -141,7 +141,7 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
                     _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode, _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode,0)+1);
                     _counts.insert(q.mode,_counts.value(q.mode,0)+1);
                     QString country = _countries.find(q.call);
-                    if (_oncePerContest) country = _countries.dxcc (country);   /* CE3TSK 2026-12-29 */
+                    if (_validQsosOnly) country = _countries.dxcc (country);   /* CE3TSK 2026-12-29 */
                     if (brings && !country.isEmpty ()) { //  country was found
                         QStringList items = country.split(',');
                         _countriesWorked.insert(items[0]+','+items[1]+','+items[2], _countriesWorked.value(items[0]+','+items[1]+','+items[2],0)+1);
@@ -208,13 +208,13 @@ void ADIF::load(const QString mycall,const QString mygrid,const QString mydate)
 }
 
 
-/* CE3TSK 2026-12-29 (TODO.md 3.-445): see adif.h - every QSO, but in a contest that counts a station once the first that counts alone */
+/* CE3TSK 2026-12-29 (TODO.md 3.-445): see adif.h - every QSO, but in a contest of valid QSOs only the first on each band that counts */
 bool ADIF::bringsMultipliers (QSO const& q) const
 {
-    if (!_oncePerContest) return true;
+    if (!_validQsosOnly) return true;
     auto const counts = [] (QSO const& x) {return contest_score::is_square (x.gridsquare) && contest_score::is_contest_band (x.band);};
     if (!counts (q)) return false;
-    for (auto const& before : _data.values (q.call)) if (counts (before)) return false;
+    for (auto const& before : _data.values (q.call)) if (before.band == q.band && counts (before)) return false;
     return true;
 }
 
@@ -245,7 +245,7 @@ void ADIF::add(const QString call, const QString band, const QString mode, const
     _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode, _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode,0)+1);
     _counts.insert(q.mode,_counts.value(q.mode,0)+1);
     QString country = _countries.find(q.call);
-    if (_oncePerContest) country = _countries.dxcc (country);   /* CE3TSK 2026-12-29 */
+    if (_validQsosOnly) country = _countries.dxcc (country);   /* CE3TSK 2026-12-29 */
     if (brings && !country.isEmpty ()) {
         QStringList items = country.split(',');
         _countriesWorked.insert(items[0]+','+items[1]+','+items[2], _countriesWorked.value(items[0]+','+items[1]+','+items[2],0)+1);

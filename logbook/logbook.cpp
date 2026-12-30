@@ -41,6 +41,7 @@ void LogBook::init(const QString mycall,const QString mygrid,const QString mydat
       _countries.loadMembers (CountryDat::fileToUse (dataPath, QStringLiteral ("ybdxpi.txt"), &ContestMembers::version));
       /* CE3TSK 2026-12-29 (TODO.md 3.-445): the Digital Modes Club's, the newer of the downloaded and the bundled list */
       _countries.loadDmcMembers (CountryDat::fileToUse (dataPath, QStringLiteral ("dmc-members.txt"), &DmcMembers::version));
+      _countries.loadDmcStations (CountryDat::fileToUse (dataPath, QStringLiteral ("dmc-stations.txt"), &DmcMembers::stationsVersion));   // (2026-12-29, TODO.md 3.-446)
     }
 
   /* CE3TSK 2026-11-22 (TODO.md 3.-280): no name, no file - an empty book (the windows' confirmations when no source's file

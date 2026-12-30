@@ -1037,6 +1037,10 @@ Format:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>O ficheiro transferido não é a lista de membros do DMC.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>O ficheiro transferido não é a lista de estações do DMC.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12837,16 +12841,16 @@ Só os QSO registados a partir de agora: assine os mais antigos no próprio TQSL
         <translation>Concurso DMC WW FT8</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concurso DMC WW FT8 do Digital Modes Club, apenas FT8, em 160, 80, 40, 20, 15 e 10 m. O QSO normal: o seu locator no Tx1 e depois os relatórios de sinal, por isso Saltar Tx 1 fica desligado e não pode ser ligado. Um QSO vale 1 ponto por cada km entre os centros dos dois quadrados de locator de 4 caracteres, e 10 pontos no mesmo quadrado. Um QSO com um membro do clube vale mais 50 pontos. Uma estação conta uma vez em todo o concurso, seja qual for a banda. Os multiplicadores, cada um uma vez por banda, são os quadrados de locator de 4 caracteres, os países DXCC e as estações cujo indicativo termina em DMC.&lt;/p&gt;&lt;p&gt;A lista de membros é atualizada em Configurações &gt; Geral &gt; Ficheiros de dados.&lt;/p&gt;&lt;p&gt;Enquanto isto estiver selecionado, o destaque de locators e DXCC abaixo fica definido por banda, os indicativos novos são destacados uma vez para todas as bandas e nada disso pode ser alterado à mão. As suas definições são repostas quando voltar a Nenhum.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Concurso DMC WW FT8 do Digital Modes Club, apenas FT8, em 160, 80, 40, 20, 15 e 10 m. O QSO normal: o seu locator no Tx1 e depois os relatórios de sinal, por isso Saltar Tx 1 fica desligado e não pode ser ligado. Um QSO vale 1 ponto por cada km entre os centros dos dois quadrados de locator de 4 caracteres, e 10 pontos no mesmo quadrado. Um QSO com um membro do clube vale mais 50 pontos. Uma estação conta uma vez em cada banda. Os multiplicadores, cada um uma vez por banda, são os quadrados de locator de 4 caracteres, os países DXCC e as estações do clube.&lt;/p&gt;&lt;p&gt;A lista de membros é atualizada em Configurações &gt; Geral &gt; Ficheiros de dados.&lt;/p&gt;&lt;p&gt;Enquanto isto estiver selecionado, o destaque de locators e DXCC abaixo fica definido por banda, os indicativos novos são destacados uma vez em cada banda e nada disso pode ser alterado à mão. As suas definições são repostas quando voltar a Nenhum.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>Membros do DMC:</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>Transfere de digitalmodes.club a lista mais recente de membros do Digital Modes Club. No concurso DMC WW FT8, um QSO com um membro vale mais 50 pontos. O clube atualiza a lista à medida que entram membros, por isso transfira-a de novo pouco antes do concurso.</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>Transfere de digitalmodes.club a lista mais recente de membros do Digital Modes Club. No concurso DMC WW FT8, um QSO com um membro vale mais 50 pontos. O clube atualiza a lista à medida que entram membros, por isso transfira-a de novo pouco antes do concurso. A lista das estações do clube, cada uma mais um multiplicador, é transferida ao mesmo tempo.</translation>
     </message>
 </context>
 <context>

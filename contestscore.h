@@ -35,8 +35,8 @@ namespace contest_score
     return 4 == g.size () && g[0] >= 'A' && g[0] <= 'R' && g[1] >= 'A' && g[1] <= 'R' && g[2] >= '0' && g[2] <= '9' && g[3] >= '0' && g[3] <= '9' && g != "RR73";
   }
 
-  // (2026-12-29, TODO.md 3.-445, the code review) the bands of the contest that counts a station once, the DMC WW FT8 (its rule 2: 60, 30, 17 and
-  // 12 m "are not used"): a QSO on another would take the place of the station's first valid one
+  // (2026-12-29, TODO.md 3.-445, the code review) the bands of the DMC WW FT8 (its rule 2: 60, 30, 17 and
+  // 12 m "are not used"): a QSO on another scores nothing and brings no multiplier
   inline bool is_contest_band (QString const& band)
   {
     static QSet<QString> const bands {"160m", "80m", "40m", "20m", "15m", "10m"};
@@ -47,16 +47,16 @@ namespace contest_score
   // of them). A QSO with no grid has no exchange: it scores nothing and takes no place from a later QSO with the grid.
   // (2026-11-07) missingGridScores: a contest where it still counts (the FT Challenge), so it is the first QSO like any other.
   // qsos: oldest first for each call (LogBook::contestQsos ()).
-  // (2026-12-29) oncePerContest: once in the whole contest, whatever the band, of its bands alone (the DMC WW FT8).
-  inline QList<Qso> counted (QList<Qso> const& qsos, bool missingGridScores = false, bool oncePerContest = false)
+  // (2026-12-29) contestBandsOnly: of the contest's bands alone (the DMC WW FT8).
+  inline QList<Qso> counted (QList<Qso> const& qsos, bool missingGridScores = false, bool contestBandsOnly = false)
   {
     QList<Qso> c;
     QSet<QString> worked;
     for (auto const& q : qsos)
       {
         if (!is_square (q.grid) && !missingGridScores) continue;   // (3.-392's review) a square, not 4 characters of anything
-        if (oncePerContest && !is_contest_band (q.band)) continue;
-        QString const key = oncePerContest ? q.call.toUpper () : q.call.toUpper () + ' ' + q.band;
+        if (contestBandsOnly && !is_contest_band (q.band)) continue;
+        QString const key = q.call.toUpper () + ' ' + q.band;
         if (worked.contains (key)) continue;
         worked.insert (key);
         c << q;
@@ -85,11 +85,11 @@ namespace contest_score
 
   // (2026-11-04) a contest whose points and multipliers come from the call: pointsOf (Qso), multipliersOf (Qso) their keys, each once on each band
   template <class PointsOf, class MultipliersOf>
-  inline Score sum_by_call (QList<Qso> const& qsos, PointsOf pointsOf, MultipliersOf multipliersOf, bool oncePerContest = false)
+  inline Score sum_by_call (QList<Qso> const& qsos, PointsOf pointsOf, MultipliersOf multipliersOf, bool contestBandsOnly = false)
   {
     Score s;
     QSet<QString> multipliers;
-    for (auto const& q : counted (qsos, false, oncePerContest))
+    for (auto const& q : counted (qsos, false, contestBandsOnly))
       {
         s.points += pointsOf (q);
         for (auto const& key : multipliersOf (q)) multipliers.insert (key + ' ' + q.band);

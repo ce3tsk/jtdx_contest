@@ -1047,6 +1047,10 @@ Formāts:
         <source>The downloaded file is not the DMC member list.</source>
         <translation>Lejupielādētais fails nav DMC biedru saraksts.</translation>
     </message>
+    <message>
+        <source>The downloaded file is not the DMC station list.</source>
+        <translation>Lejupielādētais fails nav DMC staciju saraksts.</translation>
+    </message>
 </context>
 <context>
     <name>CountryDat</name>
@@ -12847,16 +12851,16 @@ Tikai no šī brīža ierakstītie QSO: vecākos parakstiet pašā TQSL ar “Si
         <translation>DMC WW FT8 sacensības</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once in the contest, whatever the band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the stations whose call ends in DMC.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once for all bands, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Digital Modes Club rīkotās DMC WW FT8 sacensības, tikai FT8, 160, 80, 40, 20, 15 un 10 m joslās. Parasts QSO: jūsu lokators Tx1, pēc tam signāla ziņojumi, tāpēc Izlaist Tx 1 ir izslēgts un to nevar ieslēgt. QSO dod 1 punktu par katru km starp abu 4 rakstzīmju lokatora kvadrātu centriem un 10 punktus tajā pašā kvadrātā. QSO ar kluba biedru dod par 50 punktiem vairāk. Stacija tiek skaitīta vienreiz visās sacensībās neatkarīgi no joslas. Reizinātāji, katrs vienreiz katrā joslā, ir 4 rakstzīmju lokatora kvadrāti, DXCC valstis un stacijas, kuru izsaukuma signāls beidzas ar DMC.&lt;/p&gt;&lt;p&gt;Biedru saraksts tiek atjaunināts sadaļā Iestatījumi &gt; Vispārīgi &gt; Datu faili.&lt;/p&gt;&lt;p&gt;Kamēr šis ir izvēlēts, zemāk esošā lokatoru un DXCC izcelšana ir iestatīta pa joslām, jauni izsaukuma signāli tiek izcelti vienreiz visām joslām, un neko no tā nevar mainīt ar roku. Jūsu pašu iestatījumi tiek atjaunoti, kad atgriežaties pie Nav.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;DMC WW FT8 contest of the Digital Modes Club, FT8 only, on 160, 80, 40, 20, 15 and 10 m. The normal QSO: your grid in Tx1, then the signal reports, so Skip Tx 1 is off and cannot be switched on. A QSO scores 1 point for each km between the centres of the two 4 character grid squares, 10 points in the same square, and 50 points more with a club member. A station counts once on each band. The multipliers, each once per band, are the 4 character grid squares, the DXCC countries and the club&apos;s own stations.&lt;/p&gt;&lt;p&gt;The member list is updated in Settings &gt; General, Data files.&lt;/p&gt;&lt;p&gt;While this is selected the grid and DXCC highlighting below is set to per band, new calls are highlighted once on each band, and none of it can be changed by hand. Your own settings are restored when you switch back to None.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Digital Modes Club rīkotās DMC WW FT8 sacensības, tikai FT8, 160, 80, 40, 20, 15 un 10 m joslās. Parasts QSO: jūsu lokators Tx1, pēc tam signāla ziņojumi, tāpēc Izlaist Tx 1 ir izslēgts un to nevar ieslēgt. QSO dod 1 punktu par katru km starp abu 4 rakstzīmju lokatora kvadrātu centriem un 10 punktus tajā pašā kvadrātā. QSO ar kluba biedru dod par 50 punktiem vairāk. Stacija tiek skaitīta vienreiz katrā joslā. Reizinātāji, katrs vienreiz katrā joslā, ir 4 rakstzīmju lokatora kvadrāti, DXCC valstis un kluba stacijas.&lt;/p&gt;&lt;p&gt;Biedru saraksts tiek atjaunināts sadaļā Iestatījumi &gt; Vispārīgi &gt; Datu faili.&lt;/p&gt;&lt;p&gt;Kamēr šis ir izvēlēts, zemāk esošā lokatoru un DXCC izcelšana ir iestatīta pa joslām, jauni izsaukuma signāli tiek izcelti vienreiz katrā joslā, un neko no tā nevar mainīt ar roku. Jūsu pašu iestatījumi tiek atjaunoti, kad atgriežaties pie Nav.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>DMC members:</source>
         <translation>DMC biedri:</translation>
     </message>
     <message>
-        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest.</source>
-        <translation>Lejupielādēt jaunāko Digital Modes Club biedru sarakstu no digitalmodes.club. DMC WW FT8 sacensībās QSO ar biedru dod par 50 punktiem vairāk. Klubs papildina sarakstu, kad pievienojas jauni biedri, tāpēc lejupielādējiet to vēlreiz īsi pirms sacensībām.</translation>
+        <source>Download the latest member list of the Digital Modes Club from digitalmodes.club. In the DMC WW FT8 contest a QSO with a member scores 50 points more. The club updates the list as members join, so download it again shortly before the contest. The list of the club&apos;s own stations, each an extra multiplier, is downloaded with it.</source>
+        <translation>Lejupielādēt jaunāko Digital Modes Club biedru sarakstu no digitalmodes.club. DMC WW FT8 sacensībās QSO ar biedru dod par 50 punktiem vairāk. Klubs papildina sarakstu, kad pievienojas jauni biedri, tāpēc lejupielādējiet to vēlreiz īsi pirms sacensībām. Kopā ar to tiek lejupielādēts kluba staciju saraksts; katra stacija ir papildu reizinātājs.</translation>
     </message>
 </context>
 <context>
