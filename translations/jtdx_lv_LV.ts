@@ -8404,6 +8404,11 @@ Turpināt šo žurnālu vai sākt jaunu?</translation>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: raidāmais teksts un makro</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>neironu tīkls: vēl viens mēģinājums ar signāliem, kurus visas citas pārejas palaida garām (vairāk CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

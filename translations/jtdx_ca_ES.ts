@@ -8414,6 +8414,11 @@ Continuar aquest log o començar-ne un de nou?</translation>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: el text i les macros per transmetre</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>xarxa neuronal: un intent més amb els senyals que totes les altres passades han perdut (més CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

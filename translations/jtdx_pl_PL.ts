@@ -8405,6 +8405,11 @@ Kontynuować ten log czy zacząć nowy?</translation>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: tekst i makra do nadania</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>sieć neuronowa: jeszcze jedna próba z sygnałami pominiętymi przez wszystkie inne przebiegi (więcej CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

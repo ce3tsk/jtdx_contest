@@ -8404,6 +8404,11 @@ QSO 数：%3
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: 送信するテキストとマクロ</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>ニューラルネットワーク: 他のすべてのパスで取り逃した信号をもう一度試行（CPU負荷増）</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

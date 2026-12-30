@@ -8418,6 +8418,11 @@ Kas jätkata seda logi või alustada uut?</translation>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: saadetav tekst ja makrod</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>närvivõrk: veel üks katse signaalidega, mille kõik teised läbimised vahele jätsid (rohkem CPU-d)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

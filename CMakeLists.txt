@@ -558,6 +558,7 @@ set (wsjt_FSRCS
   lib/ft8apset.f90
   lib/ft4b.f90
   lib/thread_ladder.f90
+  lib/ft8nn_mod.f90
   lib/ft8b.f90
   lib/ft8mf1.f90
   lib/ft8mfcq.f90
@@ -773,6 +774,30 @@ if (CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   set_source_files_properties (lib/q65/q65_fast.c PROPERTIES COMPILE_FLAGS -ffp-contract=off)
 endif ()
 
+# CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network. Its weights are compiled into the decoder (lib/ft8nn.c), so a
+# file that is missing or not the one the code was tested with has to stop the build: 3.4 MB of wrong numbers would decode
+# nothing and say nothing. ft8nn_avx2.c is the same arithmetic for processors with AVX2 and FMA, chosen when the program
+# runs; it is compiled only where the build is for a 64-bit PC (asked of the compiler: a Mac may build for either).
+set (ft8nn_weights "${CMAKE_CURRENT_SOURCE_DIR}/lib/ft8nn.weights")
+if (NOT EXISTS "${ft8nn_weights}")
+  message (FATAL_ERROR "lib/ft8nn.weights is missing: the weights of FT8's neural network")
+endif ()
+file (MD5 "${ft8nn_weights}" ft8nn_md5)
+if (NOT ft8nn_md5 STREQUAL "ab98a7d84541038584fb0a41a9ccfaa6")
+  message (FATAL_ERROR "lib/ft8nn.weights is not the file the program was tested with (MD5 ${ft8nn_md5})")
+endif ()
+include (CheckCSourceCompiles)
+set (CMAKE_REQUIRED_FLAGS "-mavx2 -mfma")
+check_c_source_compiles ("#ifndef __x86_64__\n#error not a 64-bit PC\n#endif\nint main (void) { return __builtin_cpu_supports (\"avx2\") ? 0 : 1; }" FT8NN_HAVE_AVX2)
+unset (CMAKE_REQUIRED_FLAGS)
+set (ft8nn_defines "FT8NN_WEIGHTS=\"${ft8nn_weights}\"")
+if (FT8NN_HAVE_AVX2)
+  list (APPEND ft8nn_defines FT8NN_AVX2)
+  set_source_files_properties (lib/ft8nn_avx2.c PROPERTIES COMPILE_FLAGS "-O3 -mavx2 -mfma")
+endif ()
+set_source_files_properties (lib/ft8nn_any.c PROPERTIES COMPILE_FLAGS -O3)
+set_source_files_properties (lib/ft8nn.c PROPERTIES COMPILE_DEFINITIONS "${ft8nn_defines}" OBJECT_DEPENDS "${ft8nn_weights}")
+
 # CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): WSJT-X's own flag for this file of its - the table of 65536 sines is one
 # array constructor, and GNU Fortran's limit when none is given is one entry below that (WSJT-X 3.3.0-beta11,
 # CMake/Sources.cmake: "-fmax-array-constructor=65536"). test/jtty_wiring.sh
@@ -825,6 +850,10 @@ set (wsjt_CSRCS
   lib/q65/q65_subs.c
   lib/q65/qracodes.c
   lib/q65/q65_fast.c
+# CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network - see the block below that names its weights
+  lib/ft8nn.c
+  lib/ft8nn_any.c
+  lib/ft8nn_avx2.c
   lib/q65/qra15_65_64_irr_e23.c
   lib/q65/npfwht.c
   lib/q65/pdmath.c

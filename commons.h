@@ -121,6 +121,7 @@ typedef struct dec_data {
     bool lft8deeposd;   // CE3TSK: OSD order 2 for every FT8 candidate (weak-signal mode)
     bool lft8twopass;   // CE3TSK: second slicing pass, thread slices offset by half a slice
     bool lft8altpass;   // CE3TSK: alternate-approach pass (7 cycles + OSD order 2) on the subtracted band
+    bool lft8nn;        // CE3TSK 2026-12-30: FT8's neural network, a last try at the candidates every pass failed on (lib/ft8nn_mod.f90)
     bool lbgswl;        // CE3TSK: the TX background recipe: SWL mode, OSD order 2, second slicing pass,
     bool lbgdeeposd;    //   alternate-approach pass, low thresholds, subpass
     bool lbgtwopass;

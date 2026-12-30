@@ -4986,6 +4986,8 @@ list. The list can be maintained in Settings (F2).</string>
      </widget>
      <addaction name="menuFT8_preset"/>
      <addaction name="separator"/>
+     <addaction name="actionFT8Neural"/>
+     <addaction name="separator"/>
      <addaction name="menuFT8_expert"/>
     </widget>
     <widget class="QMenu" name="menuFT4_decoding">
@@ -6562,6 +6564,14 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="text">
     <string>6 members  (+100, 39% - only 2 more than five)</string>
+   </property>
+  </action>
+  <action name="actionFT8Neural">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>neural network: one more try at signals every other pass missed (more CPU)</string>
    </property>
   </action>
   <action name="actionFT8AltPass">

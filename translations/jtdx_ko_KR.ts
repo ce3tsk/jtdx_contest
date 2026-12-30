@@ -8405,6 +8405,11 @@ QSO 수: %3
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: 송신할 텍스트와 매크로</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>신경망: 다른 모든 패스가 놓친 신호를 한 번 더 시도 (CPU 사용 증가)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

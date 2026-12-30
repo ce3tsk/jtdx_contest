@@ -18,6 +18,7 @@ subroutine multimode_decoder(params)
   use thread_ladder, only : decoder_threads   ! CE3TSK item 63: the one thread ladder, both mode paths
   use ft8ensemble, only : NENSMAX,NENSBASE,ens_perturb,ensdtcorr,ensfreqcorr,ensswl,enscycles,ensalt   ! CE3TSK: ensemble members
   use ft8ensemble, only : ens_merge_tones,ens_residual_refined
+  use ft8nn_mod, only : lft8nn,ft8nn_set   ! CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network
   use ft8ensemble, only : nbgrun,nbgunits,lbgabort,tdecstart,bgsyncscale,lretrymode,lbgtones,ens_residual,   &
                           ens_reset_period,bg_lock_gone,ntones,nfail,nretried,nretrystage,   &
                           nrxmembers   ! CE3TSK: pipeline ensemble, P8
@@ -408,6 +409,7 @@ subroutine multimode_decoder(params)
      lcommonft8b=params%lcommonft8b; lagcc=params%nagcc; lhound=params%lhound
      nft8cycles=params%nft8cycles; nft8swlcycles=params%nft8swlcycles; forcedt=0.
      lft8deeposd=params%lft8deeposd   ! CE3TSK
+     call ft8nn_set(logical(params%lft8nn))   ! CE3TSK 2026-12-30: the period's decode and its TX background
 ! CE3TSK: SuperFox receive (SUPERFOX_PLAN.md). In Hound mode with SuperHound on, the even slot -
 ! the Fox's - is decoded by the SuperFox receiver and the FT8 decoder does not run in it
 ! (WSJT-X's and MSHV's semantics): a SuperFox occupies 750-2250 Hz with a waveform the FT8
@@ -478,6 +480,7 @@ subroutine multimode_decoder(params)
         sf_forcesync=params%lforcesync; sf_candthin=params%ncandthin
         params%nswl=.false.; params%nft8cycles=3; nft8cycles=3; params%lft8altpass=.false.   ! round B1
         params%lft8twopass=.false.; params%lft8deeposd=.false.; lft8deeposd=.false.; nsftried=0
+        lft8nn=.false.   ! CE3TSK 2026-12-30: the remover's recipe is fixed, without the network
         params%nft8ensemble=0; params%nft8bgeffort=0; params%nfilter=.false.; params%nagainfil=.false.
         params%nfa=max(params%nfa,params%nfqso-100); params%nfb=min(params%nfb,params%nfqso+1650)
         lagcc=.false.; params%lforcesync=.false.
@@ -1650,6 +1653,7 @@ contains
           write(97,*) 'lft8deeposd=',params%lft8deeposd
           write(97,*) 'lft8twopass=',params%lft8twopass
           write(97,*) 'lft8altpass=',params%lft8altpass
+          write(97,*) 'lft8nn=',params%lft8nn
           write(97,*) 'nft8ensemble=',params%nft8ensemble
           write(97,*) 'nsftol=',params%nsftol
           close(97)
@@ -2030,7 +2034,7 @@ contains
 ! the operator's recipe back in force, and the slot closed as any other Fox slot
     params%nswl=sf_nswl; params%nft8swlcycles=sf_swlcycles; nft8swlcycles=sf_swlcycles
     params%nft8cycles=sf_cycles; nft8cycles=sf_cycles; params%lft8twopass=sf_twopass
-    params%lft8deeposd=sf_deeposd; lft8deeposd=sf_deeposd
+    params%lft8deeposd=sf_deeposd; lft8deeposd=sf_deeposd; lft8nn=logical(params%lft8nn)
     params%lft8altpass=sf_altpass; params%nft8ensemble=sf_ensemble; params%nft8bgeffort=sf_bgeffort
     params%nfilter=sf_filter; params%nagainfil=sf_againfil; params%nfa=sf_nfa; params%nfb=sf_nfb
     lagcc=sf_lagcc; params%lforcesync=sf_forcesync; params%ncandthin=sf_candthin

@@ -8404,6 +8404,11 @@ Continue this log, or start a new one?</source>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY：要發送的文字和宏</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>神經網絡：對其他所有解碼過程都漏掉的訊號再試一次（佔用更多 CPU）</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

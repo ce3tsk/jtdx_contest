@@ -8407,6 +8407,11 @@ Fortsätta denna logg eller börja en ny?</translation>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: texten och makrona att sända</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>neuralt nätverk: ett försök till med signaler som alla andra pass missade (mer CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

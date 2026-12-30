@@ -8413,6 +8413,11 @@ QSO que contiene: %3
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: el texto y las macros para transmitir</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>red neuronal: un intento más con las señales que ninguna otra pasada decodificó (más CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

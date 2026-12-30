@@ -7,6 +7,7 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
 !  use timer_module, only: timer
   use packjt77, only : unpack77,losdslice,remhit,remember_hide   ! CE3TSK 2026-10-15: the remembered compound calls
   use ft8_mod1, only : lft8deeposd   ! CE3TSK
+  use ft8nn_mod, only : lft8nn,ft8nn_decode   ! CE3TSK 2026-12-30 (TODO.md 3.-447): the neural network
   use ft8ensemble, only : ift8stage,nretrydither,ens_dither_cd0,ens_store_tone,lbgtones   ! CE3TSK: pipeline ensemble
   use ft8_mod1, only : ft8res,nft8res,lft8buffered,ft8used,ihint8,khint8,ldectr2   ! CE3TSK: the emission merge buffer
   use ft8_mod1, only : NDEC8MAX   ! CE3TSK: the length of msgsrcvd, see where it is filled
@@ -50,6 +51,10 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
              lcqdxcnssig,lqsocandave,lcall1hash,lqsosigtype3,lqso73,lqsorr73,lqsorrr,lfoxspecrpt,lfoxstdr73,lapcqonly, &
              lcall2hash,lskipnotap
 
+  complex cd0nn(-800:4000)   ! CE3TSK 2026-12-30: the candidate as its first search found it, for the network
+  real s8nn(0:7,79)
+  logical lnnhave,lnnfound
+
   type tmpcqdec_struct
     real freq
     real xdt
@@ -90,7 +95,7 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
   ldeepsync=.false.; if(lft8lowth .or. lft8subpass .or. swl) ldeepsync=.true.
   lcallsstd=.true.; if(.not.lmycallstd .or. .not.lhiscallstd) lcallsstd=.false.
 
-  xdt0=xdt; f10=f1
+  xdt0=xdt; f10=f1; lnnhave=.false.; lnnfound=.false.
 ! apply last freq f1 and last DT criteria here  
   nqso=1
   if(lqsothread .and. .not. lft8sdec .and. .not.lqsomsgdcd .and. .not.stophint .and. nlasttx.ge.1 &
@@ -347,6 +352,9 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
       endif
     enddo
 128 continue
+    if(lft8nn .and. iqso.eq.1) then   ! CE3TSK 2026-12-30: kept for the network, the hint paths below change all of it
+      lnnhave=.true.; s8nn=s8; cd0nn=cd0; f1nn=f1; xdtnn=xdt; ibestnn=ibest; i0nn=i0; dfqsonn=dfqso
+    endif
 
     if(ldectr2 .and. iqso.eq.4) then   ! CE3TSK diagnostic: the hint path's inputs
       block
@@ -602,7 +610,7 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
         endif
       endif
     endif
-    if(iqso.eq.4) then; nbadcrc=1; go to 2; endif
+    if(iqso.eq.4) then; nbadcrc=1; exit; endif   ! CE3TSK 2026-12-30: was go to 2 - the same, but for the network below
 
     synclev=0.0; snoiselev=1.0
     do k=1,7
@@ -1700,6 +1708,26 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
     if(nbadcrc.eq.0) exit
   enddo !nqso sync
 
+! CE3TSK 2026-12-30 (TODO.md 3.-447): every pass has failed on a candidate that has the signs of a signal - the neural network,
+! when it is on (lib/ft8nn_mod.f90). Not where the sync checks above gave the candidate up: tried, and nothing came of it.
+  if(lnnhave .and. nbadcrc.eq.1) then
+    ift8stage=2
+    call ft8nn_decode(cd0nn(0),ibestnn,nthr,message77,msg37,i3,n3,nharderrors,dmin,iaptype,lnnfound)
+    if(lnnfound) then
+      s8=s8nn; cd0=cd0nn; f1=f1nn; xdt=xdtnn; ibest=ibestnn; i0=i0nn; dfqso=dfqsonn; rrxdt=xdt-0.5
+      nbadcrc=0; lft8s=.false.; lft8sd=.false.
+      lcall1hash=(msg37(1:1).eq.'<'); cremhit=remhit(nthr)
+      call get_tones_from_77bits(message77,itone)
+      i3bit=0; if(i3.eq.0 .and. n3.eq.1) i3bit=1
+      lFreeText=(i3.eq.0 .and. n3.eq.0)
+      lcall2hash=.false.
+      if(.not.lFreeText .and. i3bit.ne.1 .and. index(msg37,'<').gt.0) then
+        if(index(msg37,'<').gt.4) lcall2hash=.true.
+        lhashmsg=.true.; call delbraces(msg37)
+      endif
+    endif
+  endif
+
 2 if(nbadcrc.eq.0) then
 ! check for the false FT8S decode
     if(lft8s .and. lrepliedother) then; msg37=''; nbadcrc=1; return; endif
@@ -1749,7 +1777,10 @@ subroutine ft8b(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub,tm
           if(.not.lfound) then; nbadcrc=1; msg37=''; return; endif
         endif
       endif
-    else if(qual.lt.0.39 .or. xsnr.lt.-20.5 .or. rxdt.lt.-0.5 .or. rxdt.gt.1.9 .or. (iaptype.gt.0 .and. iaptype.lt.4) .or. &
+! CE3TSK 2026-12-30 (TODO.md 3.-447): the neural network's decodes are always judged - its likelihoods agree with what it read, so
+! qual says nothing of them, and a third of them passed this by
+    else if(lnnfound .or. &
+            qual.lt.0.39 .or. xsnr.lt.-20.5 .or. rxdt.lt.-0.5 .or. rxdt.gt.1.9 .or. (iaptype.gt.0 .and. iaptype.lt.4) .or. &
             iaptype.eq.11 .or. iaptype.eq.21 .or. iaptype.eq.40 .or. iaptype.eq.41) then
 ! CE3TSK 2026-11-01 (TODO.md 3.-216): a DXpedition message that names my call, and whose other call has a prefix the
 ! table lists as not allocated - check 12 of the record (lib/chkprefix.f90, chkdxpedmine). Asked before the skips: the

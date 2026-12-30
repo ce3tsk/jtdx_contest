@@ -56,8 +56,9 @@ program jt9
   integer, external :: msk144_search_threads   ! CE3TSK 2026-11-30: -j with --msk144
   integer, external :: msk144_place_threads    ! CE3TSK 2026-12-17 (MSK144_PLAN.md 23p): ... and the additions' places
   character(len=12) :: cmskadd
+  logical :: lneural=.false.   ! CE3TSK 2026-12-30 (TODO.md 3.-447): --neural
   logical :: read_files = .true., tx9 = .false., display_help = .false.
-  type (option) :: long_options(61) = [ &
+  type (option) :: long_options(62) = [ &
     option ('help', .false., 'h', 'Display this help message', ''),          &
     option ('version', .false., 'v',                                      &
         'Print name, version and shared-memory interface fingerprint',     &
@@ -124,6 +125,8 @@ program jt9
     option ('two-slicings', .false., 'z', 'second slicing pass, thread slices offset by half a slice (threads > 1)', ''), &
     option ('alt-pass', .false., 'X',                                          &
         'alternate-approach pass: 7 cycles + OSD order 2 on the subtracted band (threads > 1)', ''), &
+    option ('neural', .false., '+',                                            &
+        'FT8: the neural network, a last try at the candidates every pass failed on', ''), &
     option ('agc-comp', .false., 'Q',                                          &
         'AGC compensation as the GUI option (agccft8 + the AGC sync metric)', ''), &
     option ('ensemble', .true., 'M',                                           &
@@ -182,7 +185,7 @@ program jt9
   wisfile=C_NULL_CHAR
   mycall=''; hiscall=''; mygrid=''; hisgrid=''
   do
-     call getopt('hvs:e:a:b:r:m:p:d:f:w:t:9642TL:S:H:c:G:x:g:8C:K:E:R:A:WN:j:OyuzXQM:l:B:k:I:D:F:J:P:U:V:Y:Z:n:o:1i:q3:5:70:',   &
+     call getopt('hvs:e:a:b:r:m:p:d:f:w:t:9642TL:S:H:c:G:x:g:8C:K:E:R:A:WN:j:OyuzXQM:l:B:k:I:D:F:J:P:U:V:Y:Z:n:o:1i:q3:5:70:+',   &
           long_options,c,   &
           optarg,arglen,stat,offset,remain,.true.)
      if (stat .ne. 0) then
@@ -263,6 +266,8 @@ program jt9
            ltwo = .true.
         case ('X')
            lalt = .true.
+        case ('+')   ! CE3TSK 2026-12-30 (TODO.md 3.-447)
+           lneural = .true.
         case ('Q')
            lagcccomp = .true.
         case ('M')
@@ -425,7 +430,7 @@ program jt9
      call jt9files(offset,remain,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,   &
           nswlcycles,nsens,nrxfsens,naggr,lswl,ncandthin,nthreads,ldeeposd,learly,lhidedupes,ltwo,lalt,lagcccomp,   &
           nensemble,nbgeffort,nbgswl,nbgcycles,nbgswlcycles,nbgosd,nbgtwo,nbgalt,nbgens,nbgsens,nbgrxf,nbgbudget,nrxbudget,   &
-          nbgclassic,lrxbudgetset,nsftol,   &
+          nbgclassic,lrxbudgetset,nsftol,lneural,   &
           mycall,mygrid,hiscall,hisgrid)
      endif
   endif
@@ -453,7 +458,7 @@ end program jt9
 subroutine jt9files(offset,nfiles,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,   &
      nswlcycles,nsens,nrxfsens,naggr,lswl,ncandthin,nthreads,ldeeposd,learly,lhidedupes,ltwo,lalt,lagcccomp,   &
      nensemble,nbgeffort,nbgswl,nbgcycles,nbgswlcycles,nbgosd,nbgtwo,nbgalt,nbgens,nbgsens,nbgrxf,nbgbudget,nrxbudget,   &
-          nbgclassic,lrxbudgetset,nsftol,   &
+          nbgclassic,lrxbudgetset,nsftol,lneural,   &
      mycall,mygrid,hiscall,hisgrid)
   use prog_args
   use ft8ensemble, only : nbgrun,nbgunits   ! CE3TSK: pipeline ensemble
@@ -474,6 +479,7 @@ subroutine jt9files(offset,nfiles,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,
   logical, intent(in) :: lswl
   logical, intent(in) :: lrxbudgetset   ! CE3TSK item 80
   integer, intent(in) :: nsftol   ! CE3TSK: -o, SuperFox receive
+  logical, intent(in) :: lneural   ! CE3TSK 2026-12-30: --neural
   character(len=12), intent(in) :: mycall,hiscall
   character(len=6), intent(in) :: mygrid,hisgrid
   type(params_block) :: params
@@ -830,6 +836,7 @@ subroutine jt9files(offset,nfiles,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,
      params%lft4deeposd=ldeeposd   ! CE3TSK: -O reaches FT4's deep OSD too (item 58; ft4bg.sh checks the reach)
      params%lft8twopass=ltwo
      params%lft8altpass=lalt
+     params%lft8nn=lneural
      params%nft8ensemble=nensemble
      params%nft8bgeffort=merge(nbgeffort,0,modecur.eq.8)   ! item 78: -B reaches one mode's switch, as the GUI sends it
      params%nbgmargin=10; params%nbgbudget=nbgbudget

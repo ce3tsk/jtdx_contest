@@ -8419,6 +8419,11 @@ QSO в нём: %3
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: текст и макросы для передачи</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>нейронная сеть: ещё одна попытка для сигналов, пропущенных всеми остальными проходами (больше CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>

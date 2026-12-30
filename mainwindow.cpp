@@ -1774,6 +1774,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("FT8DecodeBandwidth",m_decodeBandwidth);   // CE3TSK
   m_settings->setValue("FT8TwoSlicings",m_ft8TwoSlicings);
   m_settings->setValue("FT8AltPass",m_ft8AltPass);
+  m_settings->setValue("FT8NeuralNetwork",m_ft8Neural);   // CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network
   m_settings->setValue("FT4AltPass",m_ft4AltPass);   // CE3TSK
   m_settings->setValue("FT4DeepOSD",m_ft4DeepOSD);   // CE3TSK item 58
   m_settings->setValue("FT4BgEnsemble",m_ft4BgEnsemble);   // CE3TSK item 59
@@ -2229,6 +2230,7 @@ void MainWindow::readSettings()
   ui->actionFT8DeepOSD->setChecked(m_ft8DeepOSD);   // CE3TSK
   m_ft8TwoSlicings=m_settings->value("FT8TwoSlicings",false).toBool();   // CE3TSK
   m_ft8AltPass=m_settings->value("FT8AltPass",false).toBool();
+  m_ft8Neural=m_settings->value("FT8NeuralNetwork",false).toBool();   // CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network, off by default
   m_ft4AltPass=m_settings->value("FT4AltPass",false).toBool(); ui->actionFT4AltPass->setChecked(m_ft4AltPass);   // CE3TSK
   m_ft4DeepOSD=m_settings->value("FT4DeepOSD",false).toBool(); ui->actionFT4DeepOSD->setChecked(m_ft4DeepOSD);   // CE3TSK item 58
   // CE3TSK items 59/73: -1 = auto. The bound is decodepreset.h's predicate, not a hand-written
@@ -2356,6 +2358,7 @@ void MainWindow::readSettings()
   ui->actionFT4TwoSlicings->setChecked(m_ft4TwoSlicings);
   ui->actionFT8TwoSlicings->setChecked(m_ft8TwoSlicings);
   ui->actionFT8AltPass->setChecked(m_ft8AltPass);
+  ui->actionFT8Neural->setChecked(m_ft8Neural);
   // CE3TSK: ensemble effort: -1 auto (by thread count), 0 off, 1-5 members; the earlier boolean
   // FT8Ensemble key, if present, becomes auto
   m_ft8EnsembleEffort=m_settings->value("FT8EnsembleEffort",m_settings->value("FT8Ensemble",false).toBool() ? -1 : 0).toInt();
@@ -8867,6 +8870,7 @@ void MainWindow::setDecodeBandwidthAction()
 void MainWindow::on_actionFT8DeepOSD_toggled(bool checked) { m_ft8DeepOSD=checked; }   // CE3TSK
 void MainWindow::on_actionFT8TwoSlicings_toggled(bool checked) { m_ft8TwoSlicings=checked; }   // CE3TSK
 void MainWindow::on_actionFT8AltPass_toggled(bool checked) { m_ft8AltPass=checked; }   // CE3TSK
+void MainWindow::on_actionFT8Neural_toggled(bool checked) { m_ft8Neural=checked; }   // CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network
 void MainWindow::on_actionFT4AltPass_toggled(bool checked) { m_ft4AltPass=checked; }   // CE3TSK: FT4 expert
 void MainWindow::on_actionFT4DeepOSD_toggled(bool checked) { m_ft4DeepOSD=checked; }   // CE3TSK item 58
 
@@ -9387,6 +9391,7 @@ void MainWindow::parkDecodePreset(bool park)
       applyDecodeRecipe (m_parkedRecipe, m_parkedEnsembleEffort, m_parkedEarlyStart, m_parkedWideDxSearch);
     }
   for (auto * a : presets) a->setEnabled (!m_decodeParked);
+  ui->actionFT8Neural->setEnabled (!m_decodeParked);   // CE3TSK 2026-12-30: that recipe is without the network (decode ())
 }
 
 /* CE3TSK: the RX and TX timing lamps, between the Contest and Preset lamps.
@@ -9807,6 +9812,7 @@ void MainWindow::decode()                                       //decode()
   dec_data.params.lft8deeposd=m_ft8DeepOSD ? 1 : 0;   // CE3TSK: OSD order 2 for every candidate
   dec_data.params.lft8twopass=m_ft8TwoSlicings ? 1 : 0;   // CE3TSK: second slicing pass
   dec_data.params.lft8altpass=m_ft8AltPass ? 1 : 0;   // CE3TSK: alternate-approach pass
+  dec_data.params.lft8nn=(m_ft8Neural && !m_decodeParked) ? 1 : 0;   // CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network
   /* CE3TSK step 5: FT2 shares every one of these fields with FT4 - it is the same decoder - but
      carries its OWN values, so the recipe that fills them is the active mode's. */
   FT4Recipe const fr = (m_mode=="FT2") ? m_ft2Recipe : currentFT4Recipe();

@@ -295,6 +295,7 @@ private slots:
   void on_actionFT8DeepOSD_toggled(bool checked);   // CE3TSK
   void on_actionFT8TwoSlicings_toggled(bool checked);   // CE3TSK
   void on_actionFT8AltPass_toggled(bool checked);   // CE3TSK
+  void on_actionFT8Neural_toggled(bool checked);   // CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network
   void on_actionFT4AltPass_toggled(bool checked);   // CE3TSK: FT4 expert
   void on_actionFT4DeepOSD_toggled(bool checked);   // CE3TSK item 58
   void on_actionFT4EnsembleOff_triggered();   // CE3TSK: FT4 ensemble members, as FT8 counts its own
@@ -786,6 +787,7 @@ private:
   bool m_ft8DeepOSD;   // CE3TSK: OSD order 2 for every FT8 candidate
   int m_decodeBandwidth;   // CE3TSK: FT8/FT4 decode range choice (decoderange.h): 0 waterfall, 1-9 fixed, 10 full band
   bool m_ft8TwoSlicings;   // CE3TSK: second slicing pass for threaded FT8 decoding
+  bool m_ft8Neural = false;   // CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network, no part of a preset
   bool m_ft8AltPass;   // CE3TSK: alternate-approach pass (7 cycles + OSD) after the others
   bool m_ft4AltPass;   // CE3TSK: FT4 alternate pass on the residual
   bool m_ft4DeepOSD;   // CE3TSK: FT4 deep OSD (item 58)

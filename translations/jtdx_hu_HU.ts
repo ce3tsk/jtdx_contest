@@ -8405,6 +8405,11 @@ Folytatja ezt a logot, vagy újat kezd?</translation>
         <source>JTTY: the text and the macros to send</source>
         <translation>JTTY: a küldendő szöveg és a makrók</translation>
     </message>
+    <message>
+        <location filename="../mainwindow.ui"/>
+        <source>neural network: one more try at signals every other pass missed (more CPU)</source>
+        <translation>neurális hálózat: még egy próbálkozás azokkal a jelekkel, amelyeket minden más menet kihagyott (több CPU)</translation>
+    </message>
 </context>
 <context>
     <name>Modes</name>
