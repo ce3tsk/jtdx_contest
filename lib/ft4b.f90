@@ -23,6 +23,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
   use ft4_mod1, only : xdtvirt,nft4rxfsens   ! CE3TSK item 75: the virtual candidate
   use omp_lib, only : omp_get_wtime
   use ft4_sync_mod, only : ft4_sync_twiddle
+  use ft4nn_mod, only : lft4nn,ft4nn_decode   ! CE3TSK 2026-12-31 (TODO.md 3.-448): the neural network
   include 'ft4/ft4_params.f90'
   real, intent(in) :: f0,snrc
   integer, intent(in) :: nQSOProgress,nfqso,ndepth,nthr,isp,max_iterations
@@ -56,6 +57,9 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
   real(8) sumdit
   integer :: imemb,ikind,imdt,ibm
   real smax2g
+  logical lnnsweep                 ! CE3TSK 2026-12-31: the network's sweep, and what the first one left for it: the place of each
+  integer nnib(4),nnidf(4)         ! segment (-9999: none) that had the signs of a signal and gave no message
+  real nnsmax(4)
   integer ib2g,idf2g   ! CE3TSK: the coarse scan's runner-up DT peak (item 57)
   integer :: nsyncloc   ! CE3TSK: this candidate's sync4d_tw calls, added to the shared counter once
   real :: fmoff
@@ -189,12 +193,17 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
 ! segment would have made with better sync (measured: 8 decodes lost that way for 32 gained)
     nharderror=-1; smax2g=-99.; ib2g=-9999; idf2g=0
     nsweeps=2+nft4ens   ! CE3TSK: sweeps 3.. = the ensemble members (JTDX_FT4_DITHER=N, N=1 is the dither alone)
-    do isweep=1,nsweeps
+! CE3TSK 2026-12-31 (TODO.md 3.-448): one sweep more, the last, when the neural network is on (lib/ft4nn_mod.f90): where every pass,
+! hint and member failed, it reads the places the first sweep found once more. What it reads goes on as any decode of the passes.
+    nnib=-9999; nnidf=0; nnsmax=0.
+    do isweep=1,nsweeps+merge(1,0,lft4nn)
+    lnnsweep=(isweep.gt.nsweeps)
     if(isweep.ge.2 .and. nharderror.ge.0) exit
     if(isweep.eq.2 .and. (nft4hintdepth.le.0 .or. .not.ft4hint_near(f0))) cycle   ! no hint to try near this candidate
     do iseg=1,4                ! DT search: 3 segments, then the second near-DT peak (item 57)
+      if(lnnsweep .and. nnib(iseg).lt.-9000) cycle
       if(lvirt .and. iseg.ge.2) exit   ! item 75: the virtual candidate has one window, around the partner's DT
-      if(iseg.eq.4) then
+      if(iseg.eq.4 .and. .not.lnnsweep) then
 ! CE3TSK: FT8's second-DT-peak-per-bin (DECODER_IMPROVEMENTS item 2) mapped to FT4's
 ! architecture. FT4 has no per-bin DT surface - the DT search lives here, per candidate - so
 ! the coarse scan's runner-up (32 samples / ~48 ms or more from the winner, kept by
@@ -204,7 +213,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
         if(isweep.ne.1 .or. nft4dt2.eq.0 .or. smax2g.lt.1.2 .or. ib2g.lt.-900) exit
         idfbest=idf2g; ibest=ib2g; smax=smax2g
       endif
-      do isync=1,2
+      do isync=merge(3,1,lnnsweep),2   ! CE3TSK 2026-12-31: no search in the network's sweep
         if(iseg.eq.4 .and. isync.eq.1) cycle   ! the coarse result is the runner-up itself
         if(isync.eq.1) then
           idfmin=-12
@@ -274,6 +283,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
         t4sync_s(nthr)=t4sync_s(nthr)+omp_get_wtime()-tw0
         n4sync_s(nthr)=n4sync_s(nthr)+nsyncloc
       enddo
+      if(lnnsweep) then; ibest=nnib(iseg); idfbest=nnidf(iseg); smax=nnsmax(iseg); smax1=smax; endif
       if(iseg.eq.1) smax1=smax
       if(smax.lt.1.2 .and. .not.lvirt) cycle   ! item 75: the virtual candidate trusts the partner's DT, as FT8's does, not a sync score
       if(iseg.gt.1 .and. iseg.ne.4 .and. smax.lt.smax1) cycle   ! CE3TSK: the runner-up is weaker by definition 
@@ -284,7 +294,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
 ! frequency shift moves the candidate onto f1, so the signal really sat at f1 + the offset and
 ! the reported frequency follows that.
       ikind=0; imdt=0; fmoff=0.
-      if(isweep.ge.3) then
+      if(isweep.ge.3 .and. .not.lnnsweep) then
         imemb=isweep-2+nft4ensfrom-1   ! CE3TSK: the background continues where the RX members stopped (item 59)
         ikind=mod(imemb-1,6)+1
         select case(ikind)
@@ -338,6 +348,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
       ns4=count(hbits(199:206).eq.(/1,0,1,1,0,0,0,1/))
       nsync_qual=ns1+ns2+ns3+ns4
       if(nsync_qual.lt.nft4syncqual .and. .not.lvirt) cycle   ! CE3TSK: 20 by default; item 75: not for the virtual candidate
+      if(isweep.eq.1) then; nnib(iseg)=ibest; nnidf(iseg)=idfbest; nnsmax(iseg)=smax; endif   ! CE3TSK 2026-12-31: for the network
 
       scalefac=2.83
       llra(  1: 58)=bitmetrics(  9: 66, 1)
@@ -380,12 +391,13 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
       endif
       ipass0=1; if(isweep.eq.2) then; if(.not.lhint) cycle; ipass0=npasst; endif   ! sweep 2: the hint pass alone
       if(isweep.ge.3) then; lhint=.false.; npasst=npasses; endif   ! members: the ordinary passes on the perturbed candidate
+      if(lnnsweep) then; ipass0=99; npasst=99; endif   ! CE3TSK 2026-12-31: one pass, the network's
       do ipass=ipass0,npasst
         if(ipass.eq.1) llr=llra; if(ipass.eq.2) llr=llrb; if(ipass.eq.3) llr=llrc
         if(ipass.le.3) then; apmask=0; iaptype=0; endif
         if(lhint .and. ipass.eq.npasst) then   ! CE3TSK: the hint pass
           llrd=llra; iaptype=7; apmask=0; apmask(1:77)=1; llrd(1:77)=apmag*hintbits(1:77); llr=llrd
-        else if(ipass.gt.3) then
+        else if(ipass.gt.3 .and. .not.lnnsweep) then
           llrd=llra
           iaptype=naptypes(nQSOProgress,ipass-3)
           if(stophint) iaptype=1
@@ -404,6 +416,10 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
           llr=llrd
         endif
         message77=0; dmin=0.0
+        if(lnnsweep) then
+          call ft4nn_decode(cb,NDMAX,ibest,mcq,rvec,nthr,message77,cw,nharderror,dmin,iaptype,lviaosd)
+          if(nharderror.lt.0) cycle
+        else
         tw0=omp_get_wtime(); n4bp_s(nthr)=n4bp_s(nthr)+1
         call bpdecode174_91(llr,apmask,max_iterations,message77,cw,nharderror,niterations)
         t4bp_s(nthr)=t4bp_s(nthr)+omp_get_wtime()-tw0
@@ -425,6 +441,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
           call osd174_91(llr,apmask,ndeep,message77,cw,nharderror,dmin,nthr)
           t4osd_s(nthr)=t4osd_s(nthr)+omp_get_wtime()-tw0
         endif
+        endif   ! not the network
 
         if(lft4timing .and. lvirt) write(0,9015) ipass,iaptype,isweep,idfbest,ibest,smax,nharderror,dmin   ! item 75 trace
 9015    format('ft4 virt pass ',i2,' ap ',i1,' sweep ',i1,' idf ',i3,' ib ',i5,' smax ',f6.2,' nhard ',i4,' dmin ',f7.2)
@@ -530,7 +547,9 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
 ! plain-decoded ghost with an impossible prefix/grid pair passed. The full-AP types 4-6 and the
 ! hint pass (7) are known messages, nothing to check. SNR gate: -17.5 on FT4's scale, as -20.5
 ! sits 3.5 dB above FT8's floor (JTDX_FT4_FALSEGATE overrides).
-          if(iaptype.lt.4 .and. (xsnr.lt.ft4falsegate+merge(ft2snroff,0.0,lft2) .or. (iaptype.ge.1 .and. iaptype.le.3))) then
+! CE3TSK 2026-12-31 (TODO.md 3.-448): the network's decodes are judged at any strength, as in ft8b.
+          if(iaptype.lt.4 .and. (lnnsweep .or. &
+             xsnr.lt.ft4falsegate+merge(ft2snroff,0.0,lft2) .or. (iaptype.ge.1 .and. iaptype.le.3))) then
 ! CE3TSK 2026-11-03 (TODO.md 3.-219): FT8's check 12 (ft8b.f90; lib/chkprefix.f90, chkdxpedmine). Types 2 and 3 fix my call
 ! and leave the message type free, so a guess can read "CE3TSK RR73; X5KPD <V26JJ> -12", whose first half is an RR73 to me.
 ! Asked first, as there: the skip below passes over a message naming my call. msgparser rewrites what it is given: a copy.

@@ -19,6 +19,7 @@ subroutine multimode_decoder(params)
   use ft8ensemble, only : NENSMAX,NENSBASE,ens_perturb,ensdtcorr,ensfreqcorr,ensswl,enscycles,ensalt   ! CE3TSK: ensemble members
   use ft8ensemble, only : ens_merge_tones,ens_residual_refined
   use ft8nn_mod, only : lft8nn,ft8nn_set   ! CE3TSK 2026-12-30 (TODO.md 3.-447): FT8's neural network
+  use ft4nn_mod, only : ft4nn_set   ! CE3TSK 2026-12-31 (TODO.md 3.-448): FT4's and FT2's
   use ft8ensemble, only : nbgrun,nbgunits,lbgabort,tdecstart,bgsyncscale,lretrymode,lbgtones,ens_residual,   &
                           ens_reset_period,bg_lock_gone,ntones,nfail,nretried,nretrystage,   &
                           nrxmembers   ! CE3TSK: pipeline ensemble, P8
@@ -818,6 +819,7 @@ endif
       endif
     endif
     llagcc=params%nagcc; nFT4decd=0; sumxdtt(1)=0.0; nft4cand=0; nseen4=0   ! CE3TSK: nothing printed yet this period
+    call ft4nn_set(logical(params%lft4nn))   ! CE3TSK 2026-12-31: the period's decode and its TX background
     call fillhash(1,.false.)
     call ft4hint_rotate(params%nutc)   ! CE3TSK: the finished period's decodes become hints for the same parity
     nft4rxfsens=max(0,min(3,params%nft4rxfsens))   ! CE3TSK item 75: the RX phase's level, then the DT to try at the QSO frequency
@@ -1654,6 +1656,7 @@ contains
           write(97,*) 'lft8twopass=',params%lft8twopass
           write(97,*) 'lft8altpass=',params%lft8altpass
           write(97,*) 'lft8nn=',params%lft8nn
+          write(97,*) 'lft4nn=',params%lft4nn
           write(97,*) 'nft8ensemble=',params%nft8ensemble
           write(97,*) 'nsftol=',params%nsftol
           close(97)
@@ -1741,6 +1744,7 @@ contains
           enddo
 !$omp end parallel do
           call my_ft4%emit(nslpass4b)
+          if(lbgabort) exit   ! CE3TSK 2026-12-31: the network stops within a slicing (ft4nn_mod); its cost would be learned short
           call cost_learn(7,imc4,real(omp_get_wtime()-tsl0)); ndone4=ndone4+1
        enddo
        ft4syncmin=syncmin0

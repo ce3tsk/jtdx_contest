@@ -556,6 +556,7 @@ set (wsjt_FSRCS
   lib/ft8_mod1.f90
   lib/ft8ensemble.f90
   lib/ft8apset.f90
+  lib/ft4nn_mod.f90
   lib/ft4b.f90
   lib/thread_ladder.f90
   lib/ft8nn_mod.f90
@@ -786,6 +787,15 @@ file (MD5 "${ft8nn_weights}" ft8nn_md5)
 if (NOT ft8nn_md5 STREQUAL "ab98a7d84541038584fb0a41a9ccfaa6")
   message (FATAL_ERROR "lib/ft8nn.weights is not the file the program was tested with (MD5 ${ft8nn_md5})")
 endif ()
+# CE3TSK 2026-12-31 (TODO.md 3.-448): FT4's and FT2's, the same code once more (lib/ft4nn.c) and weights of our own
+set (ft4nn_weights "${CMAKE_CURRENT_SOURCE_DIR}/lib/ft4nn.weights")
+if (NOT EXISTS "${ft4nn_weights}")
+  message (FATAL_ERROR "lib/ft4nn.weights is missing: the weights of FT4's and FT2's neural network")
+endif ()
+file (MD5 "${ft4nn_weights}" ft4nn_md5)
+if (NOT ft4nn_md5 STREQUAL "0a599468b81258816caf9e4ff78b1b17")
+  message (FATAL_ERROR "lib/ft4nn.weights is not the file the program was tested with (MD5 ${ft4nn_md5})")
+endif ()
 include (CheckCSourceCompiles)
 set (ft8nn_avx2 "-mavx2 -mfma")
 if (WIN32)
@@ -797,12 +807,15 @@ set (CMAKE_REQUIRED_FLAGS "${ft8nn_avx2}")
 check_c_source_compiles ("#ifndef __x86_64__\n#error not a 64-bit PC\n#endif\nint main (void) { return __builtin_cpu_supports (\"avx2\") ? 0 : 1; }" FT8NN_HAVE_AVX2)
 unset (CMAKE_REQUIRED_FLAGS)
 set (ft8nn_defines "FT8NN_WEIGHTS=\"${ft8nn_weights}\"")
+set (ft4nn_defines "FT8NN_WEIGHTS=\"${ft4nn_weights}\"")
 if (FT8NN_HAVE_AVX2)
   list (APPEND ft8nn_defines FT8NN_AVX2)
-  set_source_files_properties (lib/ft8nn_avx2.c PROPERTIES COMPILE_FLAGS "-O3 ${ft8nn_avx2}")
+  list (APPEND ft4nn_defines FT8NN_AVX2)
+  set_source_files_properties (lib/ft8nn_avx2.c lib/ft4nn_avx2.c PROPERTIES COMPILE_FLAGS "-O3 ${ft8nn_avx2}")
 endif ()
-set_source_files_properties (lib/ft8nn_any.c PROPERTIES COMPILE_FLAGS -O3)
+set_source_files_properties (lib/ft8nn_any.c lib/ft4nn_any.c PROPERTIES COMPILE_FLAGS -O3)
 set_source_files_properties (lib/ft8nn.c PROPERTIES COMPILE_DEFINITIONS "${ft8nn_defines}" OBJECT_DEPENDS "${ft8nn_weights}")
+set_source_files_properties (lib/ft4nn.c PROPERTIES COMPILE_DEFINITIONS "${ft4nn_defines}" OBJECT_DEPENDS "${ft4nn_weights}")
 
 # CE3TSK 2026-12-07 (JTTY_PLAN.md step 0): WSJT-X's own flag for this file of its - the table of 65536 sines is one
 # array constructor, and GNU Fortran's limit when none is given is one entry below that (WSJT-X 3.3.0-beta11,
@@ -860,6 +873,10 @@ set (wsjt_CSRCS
   lib/ft8nn.c
   lib/ft8nn_any.c
   lib/ft8nn_avx2.c
+# CE3TSK 2026-12-31 (TODO.md 3.-448): and FT4's and FT2's
+  lib/ft4nn.c
+  lib/ft4nn_any.c
+  lib/ft4nn_avx2.c
   lib/q65/qra15_65_64_irr_e23.c
   lib/q65/npfwht.c
   lib/q65/pdmath.c

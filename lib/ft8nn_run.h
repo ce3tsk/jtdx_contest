@@ -140,7 +140,7 @@ static int run(const ft8nn_net *n, const float *seg, float *llr)
   /* two empty rows on either side of x and u, for the convolutions */
   float *x=mem+2*NN_D, *u=mem+NX+2*NN_D, *t=mem+2*NX, *w=t+NT, *att=w+NW, *p=att+NN_SYM*NC, *o=p+NC*NN_SYM;
 
-  /* 24 half-tone bins of each symbol; their middle power is made 1 */
+  /* the half-tone bins of each symbol; their middle power is made 1 */
   mul(NN_SYM,64,NN_IN,seg,64,n->dft,0,w,NN_IN+NR);
   int pw[NN_SYM*NN_IN/2];
   for (int s=0; s<NN_SYM; s++) for (int q=0; q<NN_IN/2; q++) {
@@ -163,10 +163,11 @@ static int run(const ft8nn_net *n, const float *seg, float *llr)
     mul(NN_SYM,NN_D,NN_F,t,NN_D,n->up[l],n->upb[l],w,NN_F); gelu(w,NW);
     mul(NN_SYM,NN_F,NN_D,w,NN_F,n->down[l],n->downb[l],u,NN_D); add(x,u,NT);
   }
-  /* the 58 symbols between the three Costas arrays, three bits each */
-  norm(x+7*NN_D,29,n->nw,n->nb,t); norm(x+43*NN_D,29,n->nw,n->nb,t+29*NN_D);
-  mul(NN_DATA,NN_D,3,t,NN_D,n->out,0,o,NR);
-  for (int s=0; s<NN_DATA; s++) for (int b=0; b<3; b++) llr[3*s+b]=o[s*NR+b]+n->outb[b];
+  /* the data symbols between the Costas arrays */
+  static const int first[NN_RUNS]=NN_STARTS;
+  for (int r=0; r<NN_RUNS; r++) norm(x+first[r]*NN_D,NN_RUN,n->nw,n->nb,t+r*NN_RUN*NN_D);
+  mul(NN_DATA,NN_D,NN_BITS,t,NN_D,n->out,0,o,NR);
+  for (int s=0; s<NN_DATA; s++) for (int b=0; b<NN_BITS; b++) llr[NN_BITS*s+b]=o[s*NR+b]+n->outb[b];
   free(room);
   return 1;
 }

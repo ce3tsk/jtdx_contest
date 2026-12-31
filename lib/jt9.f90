@@ -126,7 +126,7 @@ program jt9
     option ('alt-pass', .false., 'X',                                          &
         'alternate-approach pass: 7 cycles + OSD order 2 on the subtracted band (threads > 1)', ''), &
     option ('neural', .false., '+',                                            &
-        'FT8: the neural network, a last try at the candidates every pass failed on', ''), &
+        'FT8, FT4, FT2: the neural network, a last try at the candidates every pass failed on', ''), &
     option ('agc-comp', .false., 'Q',                                          &
         'AGC compensation as the GUI option (agccft8 + the AGC sync metric)', ''), &
     option ('ensemble', .true., 'M',                                           &
@@ -837,6 +837,7 @@ subroutine jt9files(offset,nfiles,mode,ndepth,flow,fsplit,fhigh,nrxfreq,ncycles,
      params%lft8twopass=ltwo
      params%lft8altpass=lalt
      params%lft8nn=lneural
+     params%lft4nn=lneural   ! CE3TSK 2026-12-31: FT4 and FT2
      params%nft8ensemble=nensemble
      params%nft8bgeffort=merge(nbgeffort,0,modecur.eq.8)   ! item 78: -B reaches one mode's switch, as the GUI sends it
      params%nbgmargin=10; params%nbgbudget=nbgbudget

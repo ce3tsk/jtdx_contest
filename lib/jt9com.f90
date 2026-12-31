@@ -92,6 +92,7 @@
      logical(c_bool) :: lft8twopass   ! CE3TSK: second slicing pass with the thread slices offset by half a slice
      logical(c_bool) :: lft8altpass   ! CE3TSK: alternate-approach pass (7 cycles + OSD order 2) on the subtracted band
      logical(c_bool) :: lft8nn        ! CE3TSK 2026-12-30: FT8's neural network (commons.h)
+     logical(c_bool) :: lft4nn        ! CE3TSK 2026-12-31: FT4's or FT2's, by the mode
      logical(c_bool) :: lbgswl        ! CE3TSK: the TX background recipe: SWL mode, OSD order 2, second slicing pass,
      logical(c_bool) :: lbgdeeposd    !   alternate-approach pass, low thresholds, subpass
      logical(c_bool) :: lbgtwopass
