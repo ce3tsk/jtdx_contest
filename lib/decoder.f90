@@ -1546,6 +1546,14 @@ contains
     endif
   end subroutine cost_learn
 
+  ! CE3TSK 2026-12-31 (TODO.md 3.-448, the review): the unit was stopped before its end. The time it had only says that it costs more, so
+  ! it can raise the estimate, never lower it. Without it a slow PC started a slicing it had no time for after every single decode.
+  subroutine cost_atleast(kind,im,tmeas)
+    integer, intent(in) :: kind,im
+    real, intent(in) :: tmeas
+    if(tmeas.gt.bg_cost(kind,im)) bgcost(kind,im)=tmeas
+  end subroutine cost_atleast
+
   integer function slice_count(nhalf,nw)   ! CE3TSK: slices of the anchored grid over nfa-nfb, boundaries shifted by half a cell for nhalf=1
     integer, intent(in) :: nhalf,nw   ! CE3TSK: nw is the cell width - FT8 passes nslicew, FT4 nf4w
     integer :: k,nb
@@ -1744,7 +1752,9 @@ contains
           enddo
 !$omp end parallel do
           call my_ft4%emit(nslpass4b)
-          if(lbgabort) exit   ! CE3TSK 2026-12-31: the network stops within a slicing (ft4nn_mod); its cost would be learned short
+          if(lbgabort) then   ! CE3TSK 2026-12-31: the network stops within a slicing (ft4nn_mod): the time it had is less than its cost
+             call cost_atleast(7,imc4,real(omp_get_wtime()-tsl0)); exit
+          endif
           call cost_learn(7,imc4,real(omp_get_wtime()-tsl0)); ndone4=ndone4+1
        enddo
        ft4syncmin=syncmin0

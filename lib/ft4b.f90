@@ -503,6 +503,9 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
 ! found it in this list, and the candidate ended; so did the virtual candidate's type 3, before its type 6. Only the
 ! filter's rejects are marked: the other checks judge messages no whole-message pass decodes - CQs, rogers with a
 ! grid, i3=2, "TU;", DXpedition messages.
+! CE3TSK 2026-12-31 (TODO.md 3.-448, the review): and what the gate below rejects of the neural network's leaves no text here. Its decodes
+! are judged at any strength, an ordinary pass's only when they are weak: one that reads the same text later is judged by its own rules, as
+! with the network off. The entry stays, empty: the count is what the next subtraction pass is run for, and this one was subtracted.
           idupe=0; irej=0
           do i=1,ndecodes
             if(decodes(i).eq.message) then
@@ -560,6 +563,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
                 ndelfreq=nint(f1); if(lft2) ndelfreq=nint(2.0*f1)
                 call deleted_note(nthr,merge(msgchk,msg37_2,ndxhalf.eq.1),nsnr,xdt,ndelfreq,-12)
                 if(lft4timing) write(0,9020) i3,n3,iaptype,nsnr,msgchk(1:26)
+                if(lnnsweep .and. idec.gt.0) decodes(idec)=' '
                 message=''; cycle
               endif
             endif
@@ -584,6 +588,7 @@ subroutine ft4b(f0,snrc,nQSOProgress,nfqso,ndepth,stophint,swl,lswl,nthr,isp,dob
                 if(lft4timing) write(0,9020) i3,n3,iaptype,nsnr,msg37_2(1:26)
 9020                format('ft4 reject i3 ',i2,' n3 ',i2,' iaptype ',i2,' snr ',i4,' ',a)
                 if(idec.gt.0) decrej(idec)=.true.   ! 2026-11-09 (TODO 3.-242): a whole-message pass may still take it
+                if(lnnsweep .and. idec.gt.0) decodes(idec)=' '   ! and any pass a text of the network's
                 message=''; cycle
               endif
             endif

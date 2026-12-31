@@ -36,6 +36,8 @@ contains
     use ft4_mod1, only : NCAND4MAX,nft4maxcand,nft4cand   ! CE3TSK: the candidate cap and count
     use ft4_mod1, only : nft4osddeep,nft4syncqual,nft4nsp,nft4bpiter,nft4idfstp,ft4syncmin,nft4alt,nft4ens,ft4falsegate,ft4ensfreq   ! CE3TSK: hooks
     use ft4_mod1, only : xdtvirt   ! CE3TSK item 75
+    use ft4_mod1, only : nbg4run
+    use ft8ensemble, only : lbgabort
     use ft4_mod1, only : t4sync,t4bits,t4bp,t4osd,t4sub,t4cand,t4down,n4sync,n4bp,n4osd   ! CE3TSK: timing
     use omp_lib, only : omp_get_wtime
     use ft4_sync_mod, only : ft4_sync_twiddle   ! CE3TSK: the hoisted sync twiddle
@@ -127,6 +129,9 @@ contains
       endif
       dobigfft=.true.
       do icand=1,ncand
+        ! CE3TSK 2026-12-31 (TODO.md 3.-448, the review): the network has seen that the GUI wants the next decode: every slice stops
+        ! here - the ordinary passes over the rest of the candidates kept that decode waiting
+        if(nbg4run.eq.1 .and. lbgabort) exit
         call ft4b(candidate(1,icand),candidate(2,icand),nQSOProgress,nfqso,ndepth,stophint, &
                   swl,lswl,nthr,isp,dobigfft,dosubtract,doosd,max_iterations,decodes,ndecodes, &
                   lft4timing,icand.eq.nvirt,decrej)
